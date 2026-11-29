@@ -10,8 +10,19 @@ for (const key of [
   'BOLRELAY_MODEL',
   'BOLRELAY_MODEL_API_KEY',
   'BOLRELAY_ACCESS_TOKEN',
-]) env[key] = ''; // Keep a local .env file from enabling an external provider in this check.
-const child = spawn(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'server/index.ts'], {
+  'VOBIZ_AUTH_ID',
+  'VOBIZ_AUTH_TOKEN',
+  'VOBIZ_CALLER_ID',
+  'SARVAM_API_KEY',
+  'BOLRELAY_PUBLIC_URL',
+  'BOLRELAY_PHONE_SECRET',
+  'BOLRELAY_PHONE_ACCESS_TOKEN',
+  'BOLRELAY_PHONE_ALLOWED_NUMBERS',
+  'BOLRELAY_PHONE_PARSER',
+])
+  env[key] = ''; // Keep a local .env file from enabling an external provider in this check.
+env.BOLRELAY_PHONE_DB_PATH = ':memory:';
+const child = spawn(process.execPath, ['--import', 'tsx', 'server/index.ts'], {
   cwd: process.cwd(),
   env,
   stdio: ['ignore', 'pipe', 'pipe'],
@@ -69,6 +80,12 @@ try {
   assert.equal(data.localRulesAvailable, true);
   assert.equal(status.headers.get('cache-control'), 'no-store');
   assert.equal((await request('/api/health')).status, 200);
+  const phoneStatus = await request('/api/phone/status');
+  assert.equal(phoneStatus.status, 200);
+  const phone = await phoneStatus.json();
+  assert.equal(phone.liveConfigured, false);
+  assert.equal(phone.rehearsalAvailable, true);
+  assert.equal(phone.provider, 'vobiz');
 
   const disabled = await request('/api/analyze', {
     method: 'POST',
@@ -85,7 +102,7 @@ try {
   console.log(
     'Production smoke passed: HTML, assets, headers, status, health, disabled model, methods, and 404s.',
   );
-  console.log('External model calls: 0.');
+  console.log('External model and phone calls: 0. Keyless phone rehearsal is available.');
 } finally {
   if (child.exitCode === null && child.signalCode === null) {
     const exited = once(child, 'exit');

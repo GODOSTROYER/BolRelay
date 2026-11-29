@@ -2,6 +2,8 @@ import express from 'express';
 import { resolve } from 'node:path';
 import { existsSync } from 'node:fs';
 import { handleApi } from './http.ts';
+import { createServer } from 'node:http';
+import { attachPhoneServer } from './phone/runtime.ts';
 
 // Explicit local configuration; process-injected values take precedence.
 for (const path of ['.env.local', '.env']) if (existsSync(path)) process.loadEnvFile(path);
@@ -33,4 +35,6 @@ const host = process.env.HOST ?? '127.0.0.1';
 const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535)
   throw new Error('PORT must be a valid port number.');
-app.listen(port, host, () => console.log(`BolRelay is listening on http://${host}:${port}`));
+const server = createServer(app);
+attachPhoneServer(server);
+server.listen(port, host, () => console.log(`BolRelay is listening on http://${host}:${port}`));

@@ -1,0 +1,18 @@
+services:
+  bolrelay:
+    build: .
+    ports:
+      - '${APP_PORT:-3000}:3000'
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      BOLRELAY_PHONE_DB_PATH: /app/.bolrelay/phone.sqlite
+    volumes:
+      - phone-data:/app/.bolrelay
+    init: true
+
+volumes:
+  phone-data:

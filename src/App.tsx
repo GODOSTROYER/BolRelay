@@ -69,6 +69,8 @@ import { Modal, publishDialogNotice } from './components/Modal';
 import { VoiceComposer } from './components/VoiceComposer';
 import { SpokenHandover, type SpokenHandoverDraft } from './components/SpokenHandover';
 import { RecipientGuide } from './components/RecipientGuide';
+import { PhoneHandoverPanel } from './components/PhoneHandoverPanel';
+import { instructionKey } from './phone/types';
 import { crossLanguageExampleLabel, currentQuestion, ui } from './lib/language';
 import type { CapturedAudio } from './hooks/useVoiceCapture';
 import './styles.css';
@@ -416,6 +418,29 @@ export default function App() {
       fail(messageOf(cause));
       return false;
     }
+  };
+
+  const applyPhoneResult = (snapshot: HandoverState, sourceInstructionKey: string): boolean => {
+    if (snapshot.id !== activeIdRef.current) {
+      fail('This phone result belongs to another handover. Open that handover to review it.');
+      return false;
+    }
+    return commit(snapshot.id, (current) => {
+      if (
+        instructionKey(current) !== sourceInstructionKey ||
+        instructionKey(snapshot) !== sourceInstructionKey
+      )
+        throw new Error(
+          'Instructions changed. Publish the current plan and get a fresh explanation before applying this phone result.',
+        );
+      // A synchronous local transition may occur before React has rendered the
+      // new board. Never replace it using a button from the older rendered view.
+      if (current.updatedAt !== active.updatedAt)
+        throw new Error(
+          'The board changed while this result was being applied. Review the latest work first.',
+        );
+      return snapshot;
+    });
   };
 
   /** False when the handover was not added (stale tab or full workspace). */
@@ -1025,6 +1050,14 @@ export default function App() {
                 {ui(language, 'fullView')}
               </button>
             </div>
+            {(role === 'outgoing' || !guided) && (
+              <PhoneHandoverPanel
+                key={active.id}
+                state={active}
+                onApply={applyPhoneResult}
+                disabled={savingBlocked || staleWorkspace}
+              />
+            )}
             <div className={`workspace-grid ${guided ? 'guided-workspace' : ''}`}>
               <div className="conversation-column">
                 {guided && role === 'incoming' && (

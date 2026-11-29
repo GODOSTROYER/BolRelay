@@ -6,6 +6,14 @@ BolRelay checks whether a worker’s independently stated next actions match a w
 
 The first version focuses on a small dispatch desk. It is a working, single-browser prototype with an optional server-side model extraction adapter. The default local-rule workflow requires no API key.
 
+## Experimental Vobiz phone channel
+
+This test branch adds a persistent phone-session service and a **Phone handover** panel: requested Vobiz calls, a per-session inbound route, Sarvam speech, explicit acknowledgment, and guarded application of results to the browser board. The phone service checks a reviewed snapshot of one to three instructions; the existing browser workspace remains local.
+
+Start with `docker compose up --build` and open `http://localhost:3000`. With no credentials, use the explicitly labelled typed rehearsal. Live calling requires server configuration and an explicit call action. **Actual PSTN/Sarvam operation has not yet been verified for this branch.**
+
+See [Vobiz setup and testing](docs/VOBIZ_TESTING.md) for the full workflow, supported scope and live-test steps, and [the comparative assessment](docs/VOBIZ_COMPARISON.md) for evidence and limitations.
+
 ## Run locally
 
 Use Node.js 24 (see `.nvmrc`).

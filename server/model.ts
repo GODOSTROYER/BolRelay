@@ -395,11 +395,14 @@ export async function extractWithModel(
   input: ExtractionRequest,
   config: ModelConfiguration,
   fetcher: typeof fetch = fetch,
+  signal?: AbortSignal,
 ): Promise<ParsedTranscript> {
   const response = await fetcher(config.endpoint, {
     method: 'POST',
     redirect: 'error',
-    signal: AbortSignal.timeout(25_000),
+    signal: signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(25_000)])
+      : AbortSignal.timeout(25_000),
     headers: {
       'Content-Type': 'application/json',
       ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}),
