@@ -1,6 +1,6 @@
-# BolRelay with Vobiz: provisional independent comparison
+# BolRelay with Vobiz: comparative assessment
 
-**Status: provisional.** Prepared for `codex/vobiz-handover-test-2026-11-30` on 30 November 2026 IST. The reviewed changes were not yet a finalized, CI-verified commit. Update the release evidence row below with the exact commit and run before treating this document as a release assessment.
+**Status: implementation and automated release checks verified; live operation unverified.** Prepared for `codex/vobiz-handover-test-2026-11-30` on 30 November 2026 IST. The implementation revision is [`b1decbc83bafa0b95ea15b3ae6d51b189e544a68`](https://github.com/GODOSTROYER/BolRelay/commit/b1decbc83bafa0b95ea15b3ae6d51b189e544a68). Its [Actions run](https://github.com/GODOSTROYER/BolRelay/actions/runs/46311058036) completed successfully. This assessment update changes documentation only.
 
 This review was performed by a separate reviewer within the implementation team. The reviewer inspected the competing repositories, wrote adversarial service tests, and reported a confirmation defect for the implementer to fix. This is not an external certification or an organizer assessment.
 
@@ -10,7 +10,7 @@ BolRelay has a credible, specific product proposition: compare a recipient's ind
 
 The strongest distinction in this sample is the combination of quantity/time/hold comparison, original transcript evidence, explicit acknowledgment, and rejection of stale answers after instructions change. The browser domain also preserves unaffected confirmations when a particular item changes. **The phone channel currently reopens the entire published plan after a change.** These are different behaviors and must be presented separately.
 
-The branch has substantial implementation and automated evidence. It has no observed real PSTN call, real speech-provider round trip, or target-worker evaluation in this review. Its delivery score and placement remain provisional pending final CI. Even a completely green CI run will not establish those live outcomes.
+The branch has substantial implementation and automated evidence, including exact-revision browser and Docker checks. It has no observed real PSTN call, real speech-provider round trip, or target-worker evaluation in this review. The delivery score below reflects that boundary. Green CI does not establish those live outcomes.
 
 The largest remaining product risk is excessive clarification, not a missing integration. Rerunning the existing synthetic text corpus produced 62 false alarms among 123 expected-agreement item judgments. Asking for a complete phone explanation after every failed attempt can magnify that friction. A narrow, honestly described phone demonstration is appropriate; broad natural-language reliability is not established.
 
@@ -27,24 +27,26 @@ The largest remaining product risk is excessive clarification, not a missing int
 | Access and calling  | Per-session owner capability, operator token for live-call controls, explicit allowed numbers, call-request identity, and visible failure states | This is a bounded test channel, not a complete organizational identity, administration, or deployment system.            |
 | No-key path         | Clearly labeled typed rehearsal using the same domain checks                                                                                     | Rehearsal is not telephone, microphone, or provider evidence.                                                            |
 
-The intended live test scope is one to three short instructions, with complete explanations under twenty seconds. The audio implementation rejects an overlong utterance rather than accepting a partial fragment. Confirm that the item limit and prompts are enforced consistently in the finalized branch. The fallback parser remains bounded; unsupported wording can require another explanation.
+The intended live test scope is one to three short instructions, with complete explanations under twenty seconds. The item limit is enforced in both the control panel and server; the introduction is capped at 2,400 characters. The audio implementation rejects an overlong utterance rather than accepting a partial fragment. These bounds do not guarantee that every permitted plan is easy to explain within twenty seconds. The fallback parser remains bounded; unsupported wording can require another explanation.
 
-## Verified evidence and pending gates
+## Verified evidence and remaining live checks
 
-The table separates reviewer-observed checks, team-reported checks, and work still awaiting a suitable environment. Test totals can change while this branch is being completed; do not copy a checkpoint total into a final release claim.
+The implementation lead inspected the completed Actions jobs and browser artifact. The exact implementation commit is recorded above; the PR test-merge commit `c4858c540eeb5f2e1cb64f456df1b56be006dba0` has the same Git tree as that implementation commit. Results are bound to this revision, not inferred from historical main-branch runs.
 
 | Gate                       | Current evidence                                                                                           | What it establishes                                                                                                                                                                                          |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Independent service audit  | Reviewer observed **38/38 service tests passing** at the review checkpoint                                 | Multilingual supported paraphrases; wrong quantity/time/holds; explicit consent; retries; publication changes; revision rollback; disconnect/reconnect; delayed interpretation; persistence and owner access |
-| TypeScript                 | Reviewer observed `npx tsc --noEmit` pass                                                                  | Static consistency of the then-current application, server, and tests                                                                                                                                        |
-| Full local check           | Implementation lead reported a passing `npm run check` checkpoint                                          | Build and automated checks at that checkpoint; repeat and bind to the final commit                                                                                                                           |
-| HTTP and provider tests    | Source inspected; implementation team reported passing local suites                                        | Access boundaries, outbound request idempotency, callback/media contracts, cancellation, and injected speech-provider behavior                                                                               |
+| Independent service audit  | Separate reviewer wrote adversarial tests; the final service file has **45 passing tests**, included in CI | Supported paraphrases; wrong quantity/time/holds; explicit acknowledgment; retries; publication changes; revision rollback; reconnect; delayed interpretation; persistence and owner access |
+| Full automated check      | **1,182 tests passed across 38 files**, TypeScript passed, production build passed, locally and in CI       | Existing and new automated behavior at the inspected revision; 95 tests were added by this branch                                                                                                          |
+| HTTP and provider tests    | Included in the passing CI suite; provider responses are fixtures                                           | Access boundaries, outbound request idempotency, callback/media contracts, cancellation, and injected speech-provider behavior                                                                               |
+| Browser checks            | **67/67 Chromium scenarios passed**, including five new phone scenarios; mobile artifact visually inspected | Rehearsal, reload/publishing, guarded result application, mocked live controls, and readable mobile layout; no real phone or speech provider used                                                            |
+| Production HTTP smoke     | Passed with provider credentials disabled                                                                 | Built server starts and serves its keyless routes without external model or telephone calls                                                                                                                |
+| Docker startup            | The Actions Docker job built and started Compose **without `.env`**, then checked the homepage, health and phone capabilities | The keyless entry point is reproducible in the tested CI environment                                                                                                                                       |
 | Existing text evaluation   | Reviewer reran identical domain source, runner, and cases in an isolated temporary directory               | Results below apply to this synthetic text corpus; repository evaluation output was not overwritten                                                                                                          |
-| Final release verification | **PENDING: exact commit, Actions run, job conclusions, test totals, browser evidence, and Docker startup** | Required before giving a final delivery score or comparison placement                                                                                                                                        |
+| Exact-revision CI          | [Run 46311058036](https://github.com/GODOSTROYER/BolRelay/actions/runs/46311058036): `verify` and `docker` both **success** | Automated release gates passed for the implementation tree; this does not certify live provider compatibility                                                                                              |
 | Real Vobiz/Sarvam call     | **Not observed**                                                                                           | Still needed to establish telephone operation, original recognized words, audio pacing, interruption handling, and hangup on the presentation device                                                         |
 | Target-worker use          | **Not observed**                                                                                           | Still needed to establish comprehension of the interaction, acceptable effort, and benefit over the team's existing handover                                                                                 |
 
-The local environment did not provide usable browser/Docker execution for this review. The branch adds an Actions Docker job for no-key startup and a browser workflow. Their presence in YAML is not a passing result. Historical main-branch CI results are useful context but cannot validate new phone changes.
+The local environment did not provide usable browser/Docker execution. Those gates were subsequently executed successfully in Actions, and the implementation lead inspected the captured [mobile browser artifact](https://github.com/GODOSTROYER/BolRelay/actions/runs/46311058036/artifacts/15330177137). This resolves the packaging/browser evidence gap, while leaving real carrier, speech, and worker outcomes open.
 
 ### Existing corpus result, independently rerun
 
@@ -123,21 +125,32 @@ Values below follow the component order in the rubric. The decimal totals are ar
 | Kirana Voice Ledger | 8, 8, 5, 7, 8        | 7, 5.5, 5, 5.5, 8   |
 | KaamSathi           | 8, 8.5, 6, 5.5, 7.5  | 5.5, 4, 6, 2, 7     |
 
-## BolRelay's provisional rating
+## BolRelay's rating and sampled placement
 
 **Product potential: 7.9/10.** Component ratings are `8.5, 8.5, 7.5, 6, 8.5`. A narrow costly-mistake scenario is clear; voice suits the recipient's work; consequences and stale acknowledgments can be demonstrated and measured. Teach-back and telephony have direct prior art. Repeated full-plan explanation, false alarms, and unmeasured worker acceptance reduce adoption confidence.
 
-**Delivery estimate before final CI: 7.5/10, provisional and unplaced.** Component ratings are `8, 8, 7, 6.5, 8`. Source and focused tests support a substantial implementation. Final reproducibility, browser rendering, and Docker execution are pending; live speech and user benefit remain unobserved. Do not promote this estimate to a final ranking just because a large test total is available.
+**Delivery evidence: 7.9/10.** Component ratings are `8, 8, 9, 6.5, 8`. Relative to the pre-CI estimate of 7.5, only reproducibility changed, from 7 to 9, based on actual browser, production, and Docker results at the implementation revision. Validation quality remains 6.5 because speech-provider and target-worker evidence are missing. The score did not rise because of the raw number of tests.
 
-After final CI, reassess reproducibility using its actual job results and inspect the browser evidence. Do not automatically raise voice reliability, user validation, novelty, or adoption ratings: Docker and browser checks cannot establish those properties. A real telephone test can substantiate channel delivery, but a single successful self-call still cannot demonstrate worker benefit or a population success rate.
+**Single review index: 7.9/10** (unrounded arithmetic: 7.91). Under these chosen weights BolRelay is numerically first among the seven inspected projects, narrowly ahead of ASHA-Voice at 7.81. A difference of 0.10 is too small to claim a decisive lead. The practical assessment is a close leading group with ASHA, with MYNAH stronger on voice necessity. This is a ranking of the inspected sample under this rubric, not the whole event, an organizer ranking, or a probability of winning.
 
-Within the inspected sample, ASHA provides the strongest current packaging/CI benchmark, MYNAH the strongest voice necessity, Bolo a serious transport and evaluation benchmark, and KaamSathi the most direct warning against an overly broad novelty claim. BolRelay's final placement is deliberately withheld until its new branch has comparable release evidence.
+| Numerical position in this sample | Project | Product potential /10 | Delivery evidence /10 | Review index /10 |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | BolRelay + Vobiz | 7.9 | 7.9 | 7.9 |
+| 2 | ASHA-Voice | 7.8 | 7.8 | 7.8 |
+| 3 | MYNAH | 8.2 | 7.3 | 7.6 |
+| 4 | Bolo | 7.3 | 7.5 | 7.4 |
+| 5 | GallaVoice | 7.5 | 6.2 | 6.7 |
+| 6 | Kirana Voice Ledger | 7.3 | 6.0 | 6.5 |
+| Reference only | KaamSathi (different event) | 7.3 | 4.7 | 5.7 |
+
+Indices use unrounded component totals before rounding to one decimal. The same-event comparison contains six self-declared entries including BolRelay; KaamSathi is a seventh, domain-only reference. Competitors can change after the pinned revisions. None were subjected to the same complete local test campaign as BolRelay, so unseen strengths or defects remain possible.
+
+Within the inspected sample, ASHA provides a strong packaging/CI benchmark, MYNAH the strongest voice necessity, Bolo a serious transport and evaluation benchmark, and KaamSathi the most direct warning against an overly broad novelty claim. A real telephone test can substantiate channel delivery, but one successful self-call still cannot demonstrate worker benefit or a population success rate. CI has not raised the novelty, adoption, or voice-reliability assessment.
 
 ## Highest-impact remaining work
 
-1. **Complete the exact-revision gates.** Record final commit, green jobs, no-key Compose behavior, browser failures if any, and inspected screenshots. Fix concrete failures rather than increasing the number of tests for its own sake.
-2. **Exercise one authentic phone workflow.** With an authorized test participant, use the real service number and actual speech providers. Demonstrate one wrong quantity/time/hold, a corrected explanation, explicit acknowledgment, and a changed publication that cannot inherit the old answer. Retain original recognized words and measured elapsed times. Describe failures as failures.
-3. **Measure clarification burden.** Ask a target worker to complete a short exception handover without coaching. Compare the ordinary handover with BolRelay on the same task, including time and false alarms. The current synthetic false-alarm result is a reason to measure this, not a reason to hide it or loosen acceptance checks just before submission.
-4. **Keep the claim narrow.** Present a versioned handover checker reachable by phone. Avoid claiming general multilingual understanding, proof of human comprehension, automatic dispatch, tamper-proof operational evidence, or a complete synchronized team platform.
+1. **Exercise one authentic phone workflow.** With an authorized test participant, use the real service number and actual speech providers. Demonstrate one wrong quantity/time/hold, a corrected explanation, explicit acknowledgment, and a changed publication that cannot inherit the old answer. Retain original recognized words and measured elapsed times. Describe failures as failures.
+2. **Measure clarification burden.** Ask a target worker to complete a short exception handover without coaching. Compare the ordinary handover with BolRelay on the same task, including time and false alarms. The current synthetic false-alarm result is a reason to measure this, not a reason to hide it or loosen acceptance checks just before submission.
+3. **Keep the claim narrow.** Present a versioned handover checker reachable by phone. Avoid claiming general multilingual understanding, proof of human comprehension, automatic dispatch, tamper-proof operational evidence, or a complete synchronized team platform.
 
 The next useful product improvement is the one demonstrated by those observations. More providers, a generic receptionist flow, or additional dashboards would not resolve the current uncertainty about whether the recipient can complete the handover accurately and comfortably.
