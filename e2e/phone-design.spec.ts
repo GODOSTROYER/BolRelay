@@ -234,6 +234,60 @@ for (const viewport of [
       await expect(
         plan.getByText('Until address confirmed', { exact: true }).first(),
       ).toBeVisible();
+      if (viewport.name === 'mobile') await plan.locator(':scope > summary').click();
+
+      // A mismatch needs a specific clarification and typed guidance; the exact
+      // telephone-agent prompt stays intact in its explicitly labeled disclosure.
+      await reply(page, DEMO_TRANSCRIPTS['en-IN'].mistaken);
+      await expect(page.getByTestId('phone-session-status')).toContainText('Clarification needed');
+      await expect(page.getByTestId('phone-next-reply-instruction')).toBeFocused();
+      await expect(page.getByTestId('phone-next-reply-instruction')).toContainText('Joshi');
+      await expect(page.getByTestId('phone-next-reply-instruction')).toContainText(
+        'Type the complete plan',
+      );
+      await expect(page.getByTestId('phone-next-reply-instruction')).not.toContainText(
+        /pause|hash|seconds/,
+      );
+      await capture(page, testInfo, 'phone-clarification-' + viewport.name + '.png');
+      await page.locator('.phone-full-prompt > summary').click();
+      await expect(page.locator('.phone-full-prompt p')).toHaveText(phone.session().currentPrompt);
+      await page.locator('.phone-full-prompt > summary').click();
+      expect(phone.calls).toBe(0);
+      expect(errors).toEqual([]);
+    },
+  );
+}
+
+for (const language of [
+  { code: 'hi-IN', label: 'हिन्दी', typed: 'लिखें', spoken: /सेकंड|हैश/ },
+  { code: 'mr-IN', label: 'मराठी', typed: 'लिहा', spoken: /सेकंद|हॅश/ },
+] as const) {
+  test(
+    'typed phone clarification uses the selected language: ' + language.code,
+    async ({ page, phone }, testInfo) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const errors = watchErrors(page);
+      await page.goto('/');
+      await page.getByRole('button', { name: 'English', exact: true }).click();
+      await page.getByRole('option', { name: language.label, exact: true }).click();
+      await page.getByTestId('phone-channel').click();
+      await page.getByTestId('phone-approve').check();
+      await page.getByTestId('phone-publish').click();
+      await expect(page.getByTestId('phone-rehearsal-text')).toBeVisible();
+      expect(phone.session().language).toBe(language.code);
+      await reply(page, DEMO_TRANSCRIPTS[language.code].mistaken);
+      await expect(page.getByTestId('phone-session-status')).toContainText('Clarification needed');
+      const prompt = page.getByTestId('phone-next-reply-instruction');
+      await expect(prompt).toContainText(language.typed);
+      await expect(prompt).not.toContainText(language.spoken);
+      await expect(prompt).toBeFocused();
+      await capture(page, testInfo, 'phone-clarification-' + language.code + '-mobile.png');
+      await page.locator('.phone-full-prompt > summary').click();
+      await expect(page.locator('.phone-full-prompt p')).toHaveText(phone.session().currentPrompt);
+      await page.locator('.phone-full-prompt > summary').click();
+      await reply(page, DEMO_TRANSCRIPTS[language.code].corrected);
+      await expect(page.getByTestId('phone-session-status')).toContainText('confirmation needed');
+      await expect(prompt).toContainText(language.typed);
       expect(phone.calls).toBe(0);
       expect(errors).toEqual([]);
     },

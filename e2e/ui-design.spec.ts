@@ -39,40 +39,8 @@ async function expectFocusContrast(control: Locator) {
   expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(3);
 }
 
-async function start(page: Page) {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
-  await expect(page).toHaveTitle(/BolRelay/);
-  await expect(page.getByTestId('plan-comparison-visual')).toBeVisible();
-  await expect(page.locator('vite-error-overlay')).toHaveCount(0);
-  await page.evaluate(() => document.fonts.ready);
-  return errors;
-}
-
-test('the rendered type and enabled supporting text remain legible on their actual surfaces', async ({
-  page,
-}, testInfo) => {
-  const errors = await start(page);
-  const fonts = await page.evaluate(() =>
-    [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family),
-  );
-  expect(fonts.some((font) => /Manrope Variable/.test(font))).toBe(true);
-  await page.locator('.capture-help > summary').click();
-  const selectors = [
-    '.role-tabs [aria-selected="true"]',
-    '.role-tabs [aria-selected="false"]',
-    '.item-revision',
-    '.confirmation-disclosure',
-    '.workspace-note p',
-    '.page-footer > button',
-    '.page-footer > span:nth-child(2)',
-    '.workspace-note button',
-    '.capture-note',
-    '.comparison-visual-identity',
-    '.comparison-visual-chip.is-unresolved',
-  ];
-  const measurements = await page.evaluate((selectors) => {
+async function measureTextContrast(page: Page, selectors: string[]) {
+  return page.evaluate((selectors) => {
     type Color = [number, number, number, number];
     const color = (value: string): Color => {
       const parts = value.match(/[\d.]+/g)!.map(Number);
@@ -92,21 +60,72 @@ test('the rendered type and enabled supporting text remain legible on their actu
           return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
         })
         .reduce((total, value, index) => total + value * [0.2126, 0.7152, 0.0722][index]!, 0);
-    return selectors.map((selector) => {
-      const element = document.querySelector(selector)!;
-      const ancestors: Element[] = [];
-      for (let node: Element | null = element; node; node = node.parentElement)
-        ancestors.unshift(node);
-      const background = ancestors.reduce<Color>(
-        (back, node) => over(color(getComputedStyle(node).backgroundColor), back),
-        [255, 255, 255, 1],
-      );
-      const foreground = over(color(getComputedStyle(element).color), background);
-      const a = luminance(foreground),
-        b = luminance(background);
-      return { selector, contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
-    });
+    return selectors.flatMap((selector) =>
+      [...document.querySelectorAll(selector)].map((element) => {
+        const ancestors: Element[] = [];
+        for (let node: Element | null = element; node; node = node.parentElement)
+          ancestors.unshift(node);
+        const background = ancestors.reduce<Color>(
+          (back, node) => over(color(getComputedStyle(node).backgroundColor), back),
+          [255, 255, 255, 1],
+        );
+        const foreground = over(color(getComputedStyle(element).color), background);
+        const a = luminance(foreground),
+          b = luminance(background);
+        return {
+          selector,
+          text: element.textContent?.trim(),
+          contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+        };
+      }),
+    );
   }, selectors);
+}
+
+async function start(page: Page) {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await expect(page).toHaveTitle(/BolRelay/);
+  await expect(page.getByTestId('plan-comparison-visual')).toBeVisible();
+  await expect(page.locator('vite-error-overlay')).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
+  return errors;
+}
+
+test('the rendered type and enabled supporting text remain legible on their actual surfaces', async ({
+  page,
+}, testInfo) => {
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      json: {
+        ok: true,
+        modelConfigured: true,
+        modelName: 'Synthetic test adapter',
+        requiresToken: false,
+      },
+    }),
+  );
+  const errors = await start(page);
+  const fonts = await page.evaluate(() =>
+    [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family),
+  );
+  expect(fonts.some((font) => /Manrope Variable/.test(font))).toBe(true);
+  await page.locator('.capture-help > summary').click();
+  const selectors = [
+    '.role-tabs [aria-selected="true"]',
+    '.role-tabs [aria-selected="false"]',
+    '.item-revision',
+    '.confirmation-disclosure',
+    '.workspace-note p',
+    '.page-footer > button',
+    '.page-footer > span:nth-child(2)',
+    '.workspace-note button',
+    '.capture-note',
+    '.comparison-visual-identity',
+    '.comparison-visual-chip.is-unresolved',
+  ];
+  const measurements = await measureTextContrast(page, selectors);
   for (const measurement of measurements)
     expect(measurement.contrast, measurement.selector).toBeGreaterThanOrEqual(4.5);
   await testInfo.attach('Computed rendered text contrast', {
@@ -120,6 +139,28 @@ test('the rendered type and enabled supporting text remain legible on their actu
   await expectFocusContrast(page.locator('.comparison-evidence > summary'));
   await page.getByTestId('edit-NAGPUR').click();
   await expectFocusContrast(page.getByRole('dialog').getByLabel('Item name', { exact: true }));
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Settings & privacy', exact: true }).click();
+  const settingsMeasurements = [];
+  for (const name of [/Local rule checks/, /Model-assisted extraction/]) {
+    await page.getByRole('radio', { name }).check();
+    const pairs = await measureTextContrast(page, [
+      '.settings-section > p',
+      '.mode-option:not(.unavailable) small',
+    ]);
+    expect(pairs.length).toBeGreaterThanOrEqual(5);
+    for (const pair of pairs) expect(pair.contrast, pair.text).toBeGreaterThanOrEqual(4.5);
+    settingsMeasurements.push({ selected: name.source, pairs });
+  }
+  await testInfo.attach('Settings rendered text contrast', {
+    body: JSON.stringify(settingsMeasurements, null, 2),
+    contentType: 'application/json',
+  });
+  await page.screenshot({
+    path: testInfo.outputPath('settings-readable-descriptions.png'),
+    animations: 'disabled',
+  });
   await page.keyboard.press('Escape');
   expect(errors).toEqual([]);
 });
@@ -141,7 +182,13 @@ test('instruction editing shows the actual quantity and time changes in Activity
   await expect(page.getByTestId('item-NAGPUR')).toHaveAttribute('data-revision', '2');
   await expect(page.getByTestId('item-NAGPUR')).toHaveAttribute('data-confirmed', 'false');
   await expect(page.getByTestId('scope-question')).toBeVisible();
-  await page.getByRole('button', { name: 'Activity', exact: true }).click();
+  await expect(page.getByTestId('scope-question')).toContainText('this item');
+  await expect(page.getByTestId('scope-question')).not.toContainText('each item');
+  await page.getByRole('button', { name: 'Activity', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Handover activity', exact: true })).toBeFocused();
+  await expect(page.locator('#handover-heading')).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   const diff = page.locator('.event-diff').first();
   await expect(diff).toContainText('r1 → r2');
   await expect(diff.locator('.event-change').filter({ hasText: 'Quantity' })).toContainText('8');
@@ -160,6 +207,10 @@ test('instruction editing shows the actual quantity and time changes in Activity
   const source = page.locator('.transcript-archive details').filter({ hasText: 'Outgoing' }).last();
   await source.locator('summary').click();
   await expect(source).toContainText('eight Nagpur parcels');
+  await page.getByRole('button', { name: 'Back to handover', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#handover-heading')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   expect(errors).toEqual([]);
 });
 
@@ -186,6 +237,8 @@ test('release preview preserves cancel and the result never covers the focused r
   const field = page.getByTestId('incoming-transcript');
   await expect(field).toBeFocused();
   await expect(page.getByTestId('scope-question')).toBeVisible();
+  await expect(page.getByTestId('scope-question')).toContainText('this item');
+  await expect(page.getByTestId('scope-question')).not.toContainText('each item');
   const overlaps = await field.evaluate((element) => {
     const field = element.getBoundingClientRect();
     const notice = document.querySelector('.toast')!.getBoundingClientRect();

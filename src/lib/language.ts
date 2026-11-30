@@ -33,6 +33,16 @@ const copy = {
     'अपने शब्दों में बताएं: हर सामान के साथ क्या करेंगे?',
     'स्वतःच्या शब्दांत सांगा: प्रत्येक वस्तूचे काय कराल?',
   ],
+  itemHint: [
+    'In your own words, what will you do with this item?',
+    'अपने शब्दों में बताएं: इस सामान के साथ क्या करेंगे?',
+    'स्वतःच्या शब्दांत सांगा: या वस्तूचे काय कराल?',
+  ],
+  typeItemHint: [
+    'Type what you will do with this item in your own words.',
+    'इस सामान के साथ क्या करेंगे, अपने शब्दों में लिखें।',
+    'या वस्तूचे काय कराल, तुमच्या शब्दांत लिहा.',
+  ],
   outgoingHint: [
     'State the item, quantity, action, time and any prerequisite.',
     'सामान, संख्या, काम, समय और ज़रूरी शर्त बोलें।',
@@ -63,9 +73,9 @@ const copy = {
     'आवाज ऐकवता आला नाही. मजकूर उपलब्ध आहे.',
   ],
   readInstead: [
-    'Voice unavailable in this language. Read the instructions below.',
-    'इस भाषा में आवाज़ उपलब्ध नहीं है। नीचे दिए निर्देश पढ़ें।',
-    'या भाषेत आवाज उपलब्ध नाही. खालील सूचना वाचा.',
+    'Voice unavailable in this language. Read the instructions.',
+    'इस भाषा में आवाज़ उपलब्ध नहीं है। निर्देश पढ़ें।',
+    'या भाषेत आवाज उपलब्ध नाही. सूचना वाचा.',
   ],
   spokenDraft: ['Speak a new handover', 'बोलकर नया काम सौंपें', 'बोलून नवीन काम सोपवा'],
   draftHelp: [
@@ -313,14 +323,22 @@ export function clarificationQuestion(
   item: HandoverItem,
   result: ItemComparison,
   language: Language,
+  responseMode: 'voice' | 'text' = 'voice',
 ): string {
   const field = clarificationField(result);
   const questions: Record<ClaimField, [string, string, string]> = {
-    object: [
-      'Which item do you mean? Say its name or printed ID.',
-      'कौन सा सामान है? उसका नाम या लिखा हुआ आईडी बोलें।',
-      'कोणती वस्तू आहे? तिचे नाव किंवा छापलेला आयडी सांगा.',
-    ],
+    object:
+      responseMode === 'text'
+        ? [
+            'Which item do you mean? Type its name or printed ID.',
+            'कौन सा सामान है? उसका नाम या लिखा हुआ आईडी लिखें।',
+            'कोणती वस्तू आहे? तिचे नाव किंवा छापलेला आयडी लिहा.',
+          ]
+        : [
+            'Which item do you mean? Say its name or printed ID.',
+            'कौन सा सामान है? उसका नाम या लिखा हुआ आईडी बोलें।',
+            'कोणती वस्तू आहे? तिचे नाव किंवा छापलेला आयडी सांगा.',
+          ],
     quantity: ['How many, and in which unit?', 'कितने, और किस इकाई में?', 'किती, आणि कोणत्या एककात?'],
     unit: ['Which unit do you mean?', 'किस इकाई की बात कर रहे हैं?', 'कोणते एकक आहे?'],
     action: [
@@ -340,8 +358,10 @@ export function clarificationQuestion(
     ],
     owner: ['Who is responsible for this?', 'इसकी जिम्मेदारी किसकी है?', 'याची जबाबदारी कोणाची आहे?'],
   };
-  if (result.stale || !field)
-    return `${item.label}. ${ui(language, result.stale ? 'updated' : 'readyToSpeak')}. ${ui(language, 'inputHint')}`;
+  if (result.stale)
+    return `${item.label}. ${ui(language, 'updated')}. ${ui(language, responseMode === 'text' ? 'typeItemHint' : 'itemHint')}`;
+  if (!field)
+    return `${item.label}. ${ui(language, responseMode === 'text' ? 'typeItemHint' : 'itemHint')}`;
   return `${item.label}. ${questions[field][language === 'hi-IN' ? 1 : language === 'mr-IN' ? 2 : 0]}`;
 }
 

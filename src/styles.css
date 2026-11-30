@@ -452,9 +452,14 @@ strong {
   color: #77808d;
   flex-shrink: 0;
 }
-.icon-button:hover {
+.icon-button:hover:not(:disabled) {
   background: #edf0f3;
   color: #333;
+}
+.icon-button:disabled {
+  color: #949b91;
+  background: #eeeee8;
+  box-shadow: none;
 }
 .text-button {
   background: transparent;
@@ -1496,7 +1501,7 @@ strong {
 }
 .settings-section > p {
   font-size: 13px;
-  color: #838d99;
+  color: var(--muted);
   margin-bottom: 9px;
   line-height: 1.9;
 }
@@ -1525,7 +1530,7 @@ strong {
 }
 .mode-option small {
   font-size: 12px;
-  color: #74808b;
+  color: var(--muted);
   line-height: 1.75;
   display: block;
   margin-top: 4px;

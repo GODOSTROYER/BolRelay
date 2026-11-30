@@ -166,7 +166,9 @@ for (const language of [
         .getByRole('button', { name: language.label, exact: true })
         .click();
       await page.getByTestId('new-spoken-instructions').fill(language.transcript);
-      await page.getByTestId('review-new-instructions').click();
+      await page.getByTestId('review-new-instructions').focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('dialog').locator('#dialog-title')).toBeFocused();
       await expect(page.getByTestId('create-spoken-handover')).toBeInViewport({ ratio: 1 });
       await screenshot(page, testInfo, 'draft-review-' + language.code + '-390x844.png', false);
       await createFromReviewedDraft(page);
@@ -278,7 +280,16 @@ test('spoken review keeps original words and unobscured actions in a reduced vie
   await page.getByTestId('new-spoken-instructions').fill(instruction);
   await expect(record).not.toHaveClass(/button-primary/);
   await expect(review).toHaveClass(/button-primary/);
-  await review.click();
+  await review.focus();
+  await page.keyboard.press('Enter');
+  const reviewHeading = page.getByRole('heading', {
+    name: 'Review the proposed handover',
+    exact: true,
+  });
+  await expect(reviewHeading).toBeFocused();
+  await expect(reviewHeading).toHaveAttribute('tabindex', '-1');
+  await expect(reviewHeading).toBeInViewport({ ratio: 1 });
+  await screenshot(page, testInfo, 'draft-review-keyboard-390x844.png', false);
   const source = page.getByTestId('spoken-review-source');
   await source.locator('summary').click();
   await expect(source.locator('blockquote')).toHaveText(instruction);
@@ -312,8 +323,13 @@ test('spoken review keeps original words and unobscured actions in a reduced vie
   expect(content!.y + content!.height).toBeLessThanOrEqual(footer!.y + 1);
   await screenshot(page, testInfo, 'draft-review-reduced-390x480.png', false);
 
-  await page.getByRole('button', { name: 'Edit the words', exact: true }).click();
-  await expect(page.getByTestId('new-spoken-instructions')).toHaveValue(instruction);
+  await page.getByRole('button', { name: 'Edit the words', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  const originalWords = page.getByTestId('new-spoken-instructions');
+  await expect(originalWords).toBeFocused();
+  await expect(originalWords).toHaveValue(instruction);
+  await expect(originalWords).toBeInViewport({ ratio: 1 });
   await expect(page.getByTestId('spoken-draft-preview')).toHaveCount(0);
+  await screenshot(page, testInfo, 'draft-edit-keyboard-390x480.png', false);
   expect(errors).toEqual([]);
 });

@@ -33,7 +33,9 @@ export function ActivityFeed({ state, onBack }: { state: HandoverState; onBack: 
     <section className="panel activity-panel">
       <div className="section-heading">
         <div>
-          <h2>Handover activity</h2>
+          <h2 id="activity-heading" tabIndex={-1}>
+            Handover activity
+          </h2>
           <p className="muted">Instructions, read-backs, and confirmations in order.</p>
         </div>
         <button type="button" className="button button-small" onClick={onBack}>

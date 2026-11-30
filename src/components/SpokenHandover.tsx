@@ -171,6 +171,8 @@ export function SpokenHandover({
   const container = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const errorNotice = useRef<HTMLParagraphElement>(null);
+  const instructionInput = useRef<HTMLTextAreaElement>(null);
+  const focusWordsAfterEdit = useRef(false);
   const voice = useVoiceCapture(
     language,
     setText,
@@ -213,6 +215,23 @@ export function SpokenHandover({
   const copy = reviewCopy[language];
   useEffect(() => {
     body.current?.scrollTo({ top: 0 });
+    if (valid) {
+      // The successful review removes its trigger. Announce the new stage by
+      // focusing the existing localized heading without adding a Tab stop.
+      const heading = container.current
+        ?.closest('[role="dialog"]')
+        ?.querySelector<HTMLElement>('#dialog-title');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    } else if (focusWordsAfterEdit.current) {
+      // Only Edit words requests this focus move. Initial opening and language
+      // selection retain the shared Modal's normal focus behavior.
+      focusWordsAfterEdit.current = false;
+      instructionInput.current?.focus({ preventScroll: true });
+      instructionInput.current?.scrollIntoView({ block: 'nearest' });
+    }
   }, [valid]);
   useEffect(() => {
     if (error) errorNotice.current?.scrollIntoView({ block: 'nearest' });
@@ -252,6 +271,7 @@ export function SpokenHandover({
               <label className="field" htmlFor="new-spoken-instructions">
                 {ui(language, 'outgoing')}
                 <textarea
+                  ref={instructionInput}
                   id="new-spoken-instructions"
                   data-testid="new-spoken-instructions"
                   lang={language}
@@ -363,6 +383,7 @@ export function SpokenHandover({
                   contextKey={draft.parsed!.utteranceId}
                   label={ui(language, 'listenPlan')}
                   testId="listen-new-plan"
+                  unavailable="note"
                 />
               </div>
               <details className="spoken-review-source" data-testid="spoken-review-source">
@@ -431,6 +452,7 @@ export function SpokenHandover({
               className="button"
               disabled={busy}
               onClick={() => {
+                focusWordsAfterEdit.current = true;
                 setDraft(null);
                 setReviewed(false);
               }}

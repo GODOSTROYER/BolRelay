@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { compareHandover, pendingSourceReviewItemIds } from '../domain';
 import type { HandoverItem, HandoverState, Language, WorkAction } from '../domain/types';
-import { describeInstruction, unitLabel } from '../lib/language';
+import { clarificationQuestion, describeInstruction, unitLabel } from '../lib/language';
 import {
   createPhoneSession,
   endPhoneCall,
@@ -248,12 +248,25 @@ export function PhoneHandoverPanel({
       : (session?.currentPrompt ?? '');
   // The rehearsal has a text field, not phone controls. This is interface
   // guidance; the complete original agent prompt remains available below.
+  const unresolvedCheck = comparisons.find((check) => check.status !== 'agreement' || check.stale);
+  const unresolvedItem = session?.state.items.find((item) => item.id === unresolvedCheck?.itemId);
   const displayedPrompt =
-    session?.mode === 'rehearsal' && session.outcome === 'pending' && instructionEnd >= 0
-      ? rehearsalInstructions[session.language].explain
-      : session?.mode === 'rehearsal' && session.outcome === 'awaiting-confirmation'
-        ? rehearsalInstructions[session.language].confirm
-        : promptExcerpt;
+    session?.mode !== 'rehearsal'
+      ? promptExcerpt
+      : session.outcome === 'pending'
+        ? rehearsalInstructions[session.language].explain
+        : session.outcome === 'awaiting-confirmation'
+          ? rehearsalInstructions[session.language].confirm
+          : session.outcome === 'needs-clarification'
+            ? [
+                unresolvedItem && unresolvedCheck
+                  ? clarificationQuestion(unresolvedItem, unresolvedCheck, session.language, 'text')
+                  : '',
+                rehearsalInstructions[session.language].explain,
+              ]
+                .filter(Boolean)
+                .join(' ')
+            : promptExcerpt;
   const showNextAction = !!(
     stale ||
     localWorkChanged ||

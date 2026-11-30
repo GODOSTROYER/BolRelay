@@ -135,6 +135,20 @@ export default function App() {
   const [pendingAudio, setPendingAudio] = useState<CapturedAudio | null>(null);
   const [captureRevision, setCaptureRevision] = useState(0);
   const [view, setView] = useState<'handover' | 'activity'>('handover');
+  const previousView = useRef(view);
+  useEffect(() => {
+    if (previousView.current === view) return;
+    previousView.current = view;
+    // A new view has a new reading position. Run after the navigation drawer's
+    // focus restoration, so keyboard users land on the view they requested.
+    const frame = requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document
+        .getElementById(view === 'activity' ? 'activity-heading' : 'handover-heading')
+        ?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [view]);
   const [channel, setChannel] = useState<'board' | 'phone'>('board');
   const [dialog, setDialog] = useState<Dialog>(null);
   // Why the last action in the open dialog failed (the page banner is covered).
@@ -932,7 +946,9 @@ export default function App() {
               <Menu size={23} />
             </button>
             <div>
-              <h1>{active.title}</h1>
+              <h1 id="handover-heading" tabIndex={-1}>
+                {active.title}
+              </h1>
               <p className="handover-people">
                 <span className="person-mark is-sender" aria-hidden="true">
                   {active.outgoingName.slice(0, 1)}

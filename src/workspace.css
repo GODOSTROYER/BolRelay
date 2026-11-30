@@ -167,12 +167,12 @@
   min-width: 170px;
   justify-content: center;
 }
-.composer-compact .composer-actions .button-record {
+.composer-compact .composer-actions .button-record:not(:disabled) {
   background: #fff;
   color: #565e54;
   border-color: #d2d6ce;
 }
-.composer-compact .composer-actions .button-recording {
+.composer-compact .composer-actions .button-recording:not(:disabled) {
   background: #b83d2c;
   border-color: #b83d2c;
   color: white;

@@ -303,6 +303,7 @@ test('keeps the typed workflow available when microphone permission is denied (m
 test('does not apply a delayed outgoing interpretation to a different handover (mocked model)', async ({
   page,
 }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/api/status', (route) =>
     route.fulfill({
       contentType: 'application/json',
@@ -350,6 +351,23 @@ test('does not apply a delayed outgoing interpretation to a different handover (
     await expect(page.getByTestId('review-instructions')).toContainText('Reviewing instructions');
     await expect(page.getByTestId('review-instructions')).toBeDisabled();
     await expect(page.getByTestId('check-progress')).toContainText('Reviewing instructions');
+    const record = page.getByTestId('record-voice');
+    const edit = page.getByTestId('edit-NAGPUR');
+    await expect(record).toBeDisabled();
+    await expect(edit).toBeDisabled();
+    // Disabled input affordances should look inactive and not gain hover feedback.
+    const appearance = (control: typeof record) =>
+      control.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return [style.color, style.backgroundColor, style.boxShadow];
+      });
+    const beforeHover = { record: await appearance(record), edit: await appearance(edit) };
+    expect(beforeHover.record[1]).not.toBe('rgb(255, 255, 255)');
+    expect(beforeHover.edit[1]).not.toBe('rgba(0, 0, 0, 0)');
+    await record.hover({ force: true });
+    expect(await appearance(record)).toEqual(beforeHover.record);
+    await edit.hover({ force: true });
+    expect(await appearance(edit)).toEqual(beforeHover.edit);
     await page.screenshot({ path: testInfo.outputPath('reviewing-instructions-desktop.png') });
     await page.getByTestId('load-demo').click();
     await expect

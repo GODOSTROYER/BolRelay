@@ -137,12 +137,10 @@ test('dialog traversal skips closed details and recovers after the focused contr
   await page.keyboard.press('Shift+Tab');
   await expect(editWords).toBeFocused();
 
-  // Editing the words removes the review button that held focus. Tab returns
-  // to a visible dialog control rather than continuing into the page behind it.
+  // Editing the words removes the review button that held focus. The text field
+  // becomes the immediate destination, without requiring Tab to recover focus.
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('new-spoken-instructions')).toBeVisible();
-  await page.keyboard.press('Tab');
-  await expect(close).toBeFocused();
+  await expect(page.getByTestId('new-spoken-instructions')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(trigger).toBeFocused();

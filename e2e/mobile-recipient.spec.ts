@@ -272,6 +272,8 @@ for (const viewport of viewports) {
       );
       await page.getByTestId('guide-clarify').tap();
       await transcript.fill('I will send one parcel J7.');
+      await expect(guide.locator('.guide-question')).toContainText('this item');
+      await expect(guide.locator('.guide-question')).not.toContainText('each item');
       await record(page, results, label, 'change-answer', guide.locator('.guide-question'), check);
       await check.tap();
       await expect(page.getByTestId('guide-confirm')).toBeVisible();
