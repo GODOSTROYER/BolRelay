@@ -49,13 +49,13 @@ Phone publication still restarts the **whole-plan** phone check. The browser’s
 
 The reference audit used `GODOSTROYER/Vakya` at commit `6ced56aa9179d7acecd3c15045ef23f509c7814b`, and inspected its publicly rendered home, desk and Try a call screens.
 
-| Reference | Useful pattern | BolRelay change |
-| --- | --- | --- |
-| `frontend/src/components/site/Hero.tsx` | One plain promise and one clear next action | Compact product purpose and example correction action |
-| `frontend/src/app/(app)/desk/page.tsx` | Immediate state and attention before setup | Current discrepancy before phone configuration |
-| `frontend/src/components/live/LiveCall.tsx` | Conversation beside its changing outcome | Source/read-back comparison beside the action board |
-| `frontend/src/components/verify/BookingTimeline.tsx` | Evidence explained through understandable stages | Instructions → Check read-back → Confirm |
-| `frontend/src/components/ReadonlyBanner.tsx` | Disclose the operating mode | Visible synthetic example, rehearsal and live-call distinctions |
+| Reference                                            | Useful pattern                                   | BolRelay change                                                 |
+| ---------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------- |
+| `frontend/src/components/site/Hero.tsx`              | One plain promise and one clear next action      | Compact product purpose and example correction action           |
+| `frontend/src/app/(app)/desk/page.tsx`               | Immediate state and attention before setup       | Current discrepancy before phone configuration                  |
+| `frontend/src/components/live/LiveCall.tsx`          | Conversation beside its changing outcome         | Source/read-back comparison beside the action board             |
+| `frontend/src/components/verify/BookingTimeline.tsx` | Evidence explained through understandable stages | Instructions → Check read-back → Confirm                        |
+| `frontend/src/components/ReadonlyBanner.tsx`         | Disclose the operating mode                      | Visible synthetic example, rehearsal and live-call distinctions |
 
 No Vakya assets, clinic dashboard, booking claims or signed-proof claims were copied. The retained foundation is BolRelay’s instruction revisions, comparisons, guarded confirmations, storage handling and phone-session service.
 
@@ -71,6 +71,8 @@ A generated desktop/mobile concept informed the implementation before coding. It
 - Written status labels alongside color, with a separate confirmation action.
 
 The implementation intentionally keeps the exact stored source quotations instead of the concept’s shortened example wording. It retains the existing participant tabs, browser-recording disclosure, guided recipient view, per-item controls and stale-state warnings. Phone-specific setup uses the same visual tokens but keeps its existing review, access-token and consent requirements.
+
+On a narrow example screen, the concrete mistake takes the place of the repeated general introduction, leaving more room for the actual quotations. In the guided recipient view, opening a short readable plan keeps that plan and its next action visible together when they fit on one screen; longer plans retain their natural reading position.
 
 The generated concept is design guidance, not evidence that a functional application or real call has been executed.
 

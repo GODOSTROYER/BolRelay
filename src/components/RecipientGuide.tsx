@@ -62,6 +62,49 @@ export function RecipientGuide({
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const currentRef = useRef<HTMLDivElement>(null);
+  const instructionScrollFrame = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (instructionScrollFrame.current !== null)
+        window.cancelAnimationFrame(instructionScrollFrame.current);
+    },
+    [],
+  );
+  const keepReadablePlanInView = (details: HTMLDetailsElement) => {
+    if (instructionScrollFrame.current !== null)
+      window.cancelAnimationFrame(instructionScrollFrame.current);
+    instructionScrollFrame.current = null;
+    if (!details.open || !window.matchMedia?.('(max-width: 760px)').matches) return;
+    instructionScrollFrame.current = window.requestAnimationFrame(() => {
+      instructionScrollFrame.current = null;
+      if (
+        !details.isConnected ||
+        !details.open ||
+        !window.matchMedia?.('(max-width: 760px)').matches
+      )
+        return;
+      const check = sectionRef.current
+        ?.closest('.conversation-column')
+        ?.querySelector<HTMLButtonElement>('[data-testid="check-readback"]');
+      if (!check) return;
+      const instructions = details.getBoundingClientRect();
+      const action = check.getBoundingClientRect();
+      if (!instructions.width || !instructions.height || !action.width || !action.height) return;
+      // Include the summary and every instruction, not just the last list item.
+      // Leave focus on the summary, and leave long plans at their reading position.
+      const top = Math.min(instructions.top, action.top);
+      const bottom = Math.max(instructions.bottom, action.bottom);
+      const inset = topInset();
+      if (bottom - top > window.innerHeight - inset) return;
+      const shift =
+        bottom > window.innerHeight
+          ? Math.ceil(bottom - window.innerHeight)
+          : top < inset
+            ? Math.floor(top - inset)
+            : 0;
+      if (shift) window.scrollBy({ top: shift, behavior: scrollMotion() });
+    });
+  };
   // After a read-back, confirmation or instruction change, bring the new step
   // into view and move focus to its heading instead of leaving the worker at
   // the bottom of the page beside the composer they just used.
@@ -173,6 +216,7 @@ export function RecipientGuide({
         className="guide-instructions"
         data-testid="read-current-instructions"
         key={`${state.id}:${language}`}
+        onToggle={(event) => keepReadablePlanInView(event.currentTarget)}
       >
         <summary>{ui(language, 'readPlan')}</summary>
         <ul>

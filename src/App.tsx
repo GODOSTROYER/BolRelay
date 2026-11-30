@@ -893,7 +893,7 @@ export default function App() {
       </aside>
 
       <main
-        className={`main-content ${guided && role === 'incoming' && view === 'handover' && channel === 'board' ? 'is-guided' : ''}`}
+        className={`main-content ${guided && role === 'incoming' && view === 'handover' && channel === 'board' ? 'is-guided' : ''} ${isDemo && !guided && view === 'handover' && channel === 'board' ? 'has-demo-guide' : ''}`}
         id="main-content"
         inert={mobileNav}
       >

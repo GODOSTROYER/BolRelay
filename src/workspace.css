@@ -259,6 +259,11 @@
   }
 }
 @media (max-width: 760px) {
+  /* The concrete example already explains the purpose. Keep its actual source
+     and reply higher on a small screen instead of repeating the introduction. */
+  .main-content.has-demo-guide .handover-purpose {
+    display: none;
+  }
   .page-header {
     margin-bottom: 16px;
     flex-wrap: nowrap;

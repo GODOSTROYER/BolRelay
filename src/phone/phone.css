@@ -446,10 +446,13 @@
     justify-content: center;
   }
   .phone-checks li {
-    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
   .phone-checks li > strong {
-    max-width: 60%;
+    max-width: 100%;
+    text-align: left;
   }
 }
 @media print {

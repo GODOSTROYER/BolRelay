@@ -843,6 +843,7 @@ export function PhoneHandoverPanel({
             </button>
           </div>
           <p className="phone-note">
+            {session.outcome !== 'confirmed' && 'Applying this check keeps confirmation pending. '}
             An explanation match does not prove understanding, identity, or completed work.
           </p>
           <details className="phone-transcript">
