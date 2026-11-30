@@ -5,20 +5,20 @@
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  color: #24272d;
-  background: #f5f6f8;
+  color: #282a27;
+  background: #faf9f6;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   font-weight: 400;
   font-size: 16px;
   line-height: 1.55;
-  --accent: #e96225;
-  --accent-hover: #d65219;
-  --accent-soft: #fff0e8;
-  --ink: #202328;
-  --muted: #70757f;
-  --border: #dfe2e7;
+  --accent: #bb471c;
+  --accent-hover: #9d3814;
+  --accent-soft: #fff0e6;
+  --ink: #252724;
+  --muted: #666b63;
+  --border: #dedfd8;
   --green: #0a8a69;
   --green-soft: #e6f5ef;
   --amber: #925411;

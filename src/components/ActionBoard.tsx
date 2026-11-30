@@ -203,6 +203,7 @@ export function ActionBoard({
           />
         </div>
         <button
+          id="confirm-handover"
           className={`button button-full ${complete ? 'button-success' : 'button-primary'}`}
           type="button"
           data-testid="confirm-handover"

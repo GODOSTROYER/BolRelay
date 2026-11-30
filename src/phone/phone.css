@@ -1,5 +1,5 @@
 .phone-panel {
-  background: #fff;
+  background: #fffefc;
   border: 1px solid var(--border);
   border-top: 3px solid var(--accent);
   border-radius: var(--radius);
@@ -49,7 +49,7 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.phone-mode.is-live {
+.phone-mode.is-connected {
   background: var(--green-soft);
   color: var(--green);
 }
@@ -61,24 +61,70 @@
 .phone-panel > .phone-note {
   margin-top: 12px;
 }
+.phone-provider-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 22px;
+  padding: 14px 0;
+  margin-top: 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+.phone-provider-strip strong {
+  color: var(--ink);
+  font-weight: 600;
+  margin-left: 4px;
+}
+.phone-readiness {
+  margin-left: auto;
+  color: #5d625f;
+}
 .phone-availability {
-  margin: 18px 0;
-  padding: 12px 15px;
-  background: #f5f6f8;
-  border-radius: 7px;
+  margin-top: 10px;
+  color: var(--muted);
   font-size: 13px;
 }
-.phone-availability .phone-note {
-  margin-top: 4px;
+.phone-step-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+.phone-step-heading > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: #a54117;
+  font-size: 12px;
+}
+.phone-review,
+.phone-channel-choice,
+.phone-active-heading {
+  margin-top: 21px;
+}
+.phone-review > .phone-note,
+.phone-channel-choice > .phone-note {
+  margin-top: 7px;
+}
+.phone-review > .phone-consent {
+  margin-top: 13px;
 }
 .phone-mode-choice {
   flex-wrap: wrap;
-  margin: 18px 0;
+  margin: 12px 0 8px;
 }
 .phone-publish {
   display: grid;
-  gap: 15px;
-  margin-top: 18px;
+  gap: 12px;
+  margin-top: 21px;
 }
 .phone-publish > .button {
   justify-self: start;
@@ -96,10 +142,15 @@
   padding: 5px 0;
 }
 .phone-instructions ol {
-  margin: 10px 0 0;
-  padding-left: 23px;
+  margin: 8px 0 0;
+  padding: 12px 14px 12px 34px;
+  background: #f8f5f1;
+  border-radius: 6px;
   display: grid;
   gap: 6px;
+}
+.phone-instructions {
+  margin-top: 8px;
 }
 .phone-consent {
   display: flex;
@@ -178,8 +229,8 @@
   display: flex;
   gap: 20px 50px;
   flex-wrap: wrap;
-  padding: 18px 0;
-  margin-top: 12px;
+  padding: 14px 0;
+  margin-top: 4px;
   border-bottom: 1px solid var(--border);
 }
 .phone-session-status > div {
@@ -188,22 +239,37 @@
 }
 .phone-label {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .phone-session-status strong {
   font-size: 14px;
 }
+.phone-next-action {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--ink);
+}
 .phone-current-prompt {
   margin: 18px 0;
   padding: 16px 18px;
-  background: #f8f9fa;
+  background: #f8f5f1;
   border-left: 3px solid var(--accent);
   border-radius: 0 6px 6px 0;
 }
 .phone-current-prompt p {
   margin-top: 5px;
   font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.phone-latest-reply {
+  padding: 0 0 14px;
+}
+.phone-latest-reply blockquote {
+  margin: 5px 0 0;
+  padding: 0;
+  font-size: 15px;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .phone-rehearsal,
@@ -261,11 +327,25 @@
 }
 .phone-checks li > span {
   overflow-wrap: anywhere;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.phone-item-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+.phone-checks li small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 .phone-checks li > strong {
   text-align: right;
   font-weight: 500;
   color: var(--muted);
+  flex: 0 0 auto;
+  max-width: 42%;
 }
 .phone-checks li[data-status='contradiction'] > strong {
   color: #a54a34;
@@ -275,6 +355,8 @@
 }
 .phone-transcript {
   margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 .phone-transcript > ol {
   list-style: none;
@@ -288,7 +370,7 @@
 }
 .phone-turn {
   padding: 12px 14px;
-  background: #f7f8fa;
+  background: #f8f5f1;
   border-radius: 7px;
 }
 .phone-turn.is-worker {
@@ -306,7 +388,7 @@
 }
 .phone-turn span {
   color: #70757f;
-  font-size: 10px;
+  font-size: 12px;
 }
 .phone-turn p {
   font-size: 13px;
@@ -335,6 +417,17 @@
   .phone-session-status {
     gap: 13px;
     flex-direction: column;
+  }
+  .phone-provider-strip {
+    gap: 6px 16px;
+  }
+  .phone-readiness {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  .phone-mode-choice .button {
+    flex: 1 1 130px;
+    justify-content: center;
   }
   .phone-publish > .button,
   .phone-rehearsal > .button {

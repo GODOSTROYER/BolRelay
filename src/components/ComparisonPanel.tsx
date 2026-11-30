@@ -51,12 +51,14 @@ export function ComparisonPanel({
   state,
   comparisons,
   onClarify,
+  onReviewConfirmation,
   language = 'en-IN',
   busy = false,
 }: {
   state: HandoverState;
   comparisons: ItemComparison[];
   onClarify: (itemId: string) => void;
+  onReviewConfirmation?: () => void;
   language?: Language;
   busy?: boolean;
 }) {
@@ -67,7 +69,9 @@ export function ComparisonPanel({
       <section className="waiting-panel">
         <CircleHelp size={23} />
         <div>
-          <h3>{ui(language, 'inputHint')}</h3>
+          <h3 id="comparison-title" tabIndex={-1}>
+            {ui(language, 'inputHint')}
+          </h3>
           <p>{ui(language, 'readyToSpeak')}</p>
         </div>
       </section>
@@ -77,7 +81,9 @@ export function ComparisonPanel({
       <section className="agreement-panel" role="status">
         <CheckCircle2 size={25} />
         <div>
-          <h3>{ui(language, 'matchedTitle')}</h3>
+          <h3 id="comparison-title" tabIndex={-1}>
+            {ui(language, 'matchedTitle')}
+          </h3>
           <p>
             {ui(
               language,
@@ -85,6 +91,15 @@ export function ComparisonPanel({
             )}
           </p>
           <LanguagePairNote state={state} language={language} />
+          {onReviewConfirmation && !comparisons.every((result) => result.confirmed) && (
+            <button type="button" className="button" onClick={onReviewConfirmation} disabled={busy}>
+              {language === 'hi-IN'
+                ? 'देखें और पुष्टि करें'
+                : language === 'mr-IN'
+                  ? 'पाहा आणि पुष्टी करा'
+                  : 'Review & confirm'}
+            </button>
+          )}
         </div>
       </section>
     );
@@ -92,7 +107,7 @@ export function ComparisonPanel({
     <section className="comparison-panel" aria-labelledby="comparison-title">
       <div className="comparison-heading">
         <TriangleAlert size={24} />
-        <h2 id="comparison-title">
+        <h2 id="comparison-title" tabIndex={-1}>
           {language === 'en-IN'
             ? `${issues.length} ${issues.length === 1 ? 'item needs' : 'items need'} clarification`
             : `${issues.length} ${ui(language, 'items')} · ${ui(language, 'clarifyTitle')}`}

@@ -6,6 +6,12 @@ BolRelay checks whether a worker’s independently stated next actions match a w
 
 The first version focuses on a small dispatch desk. It is a working, single-browser prototype with an optional server-side model extraction adapter. The default local-rule workflow requires no API key.
 
+## Start with the example
+
+The **Handover board** opens with a checked synthetic mistake: two parcels should stay on hold, but the receiver says they will send all ten. The source words, receiver’s words, and item results appear together. **Try corrected reply** fills the real editor; **Check read-back** runs the check, and confirmation remains a separate action. After confirmation, **Try an instruction change** opens the existing J1 change review.
+
+**Phone handover** is a separate workspace for Vobiz calls and typed rehearsal. Switching channels keeps the typed draft and current phone session; leaving the board stops browser recording and playback. See [the judge walkthrough and UI rationale](docs/UI_JUDGE_FLOW.md).
+
 ## Experimental Vobiz phone channel
 
 This test branch adds a persistent phone-session service and a **Phone handover** panel: requested Vobiz calls, a per-session inbound route, selectable Sarvam or Gnani speech, explicit acknowledgment, and guarded application of results to the browser board. The phone service checks a reviewed snapshot of one to three instructions; the existing browser workspace remains local.
@@ -67,10 +73,10 @@ The example starts with the incoming person saying:
 
 > I will send all ten parcels after 3 PM.
 
-1. Inspect the two held Joshi items and their source evidence.
-2. Use **A correct read-back**, or enter: “I will send eight Nagpur parcels after 3 PM. I will hold two Joshi parcels until the address is confirmed.”
-3. Check the read-back and confirm the current items.
-4. Release **J1** after explicitly confirming its prerequisite.
+1. Inspect the two held Joshi items and their source evidence in the first comparison panel.
+2. Use **Try corrected reply**, or enter: “I will send eight Nagpur parcels after 3 PM. I will hold two Joshi parcels until the address is confirmed.” The shortcut fills the editor; it does not check or confirm anything.
+3. Choose **Check read-back**, then **Review & confirm** and explicitly confirm the current items.
+4. Choose **Try an instruction change**, or use **Change to dispatch** on J1, and explicitly confirm its prerequisite.
 5. Observe that J1 needs a fresh read-back while J2 remains held and its valid confirmation is preserved.
 6. Enter “I will send one parcel J1.” for the targeted clarification, then confirm J1.
 

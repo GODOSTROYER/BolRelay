@@ -10,8 +10,10 @@ import {
   Info,
   Languages,
   Laptop,
+  LayoutDashboard,
   Menu,
   Mic,
+  Phone,
   Plus,
   Printer,
   RotateCcw,
@@ -64,6 +66,7 @@ import { exportHandover, importHandover, printHandover } from './lib/export';
 import { ActionBoard, describeItem } from './components/ActionBoard';
 import { ActivityFeed } from './components/ActivityFeed';
 import { ComparisonPanel } from './components/ComparisonPanel';
+import { DemoGuide } from './components/DemoGuide';
 import { ItemEditor, NewHandover } from './components/ItemEditor';
 import { Modal, publishDialogNotice } from './components/Modal';
 import { VoiceComposer } from './components/VoiceComposer';
@@ -73,7 +76,9 @@ import { PhoneHandoverPanel } from './components/PhoneHandoverPanel';
 import { instructionKey } from './phone/types';
 import { crossLanguageExampleLabel, currentQuestion, ui } from './lib/language';
 import type { CapturedAudio } from './hooks/useVoiceCapture';
+import { stopSpeechOutput } from './hooks/useSpeechOutput';
 import './styles.css';
+import './workspace.css';
 
 type Dialog =
   | { kind: 'new' }
@@ -128,6 +133,7 @@ export default function App() {
   const [pendingAudio, setPendingAudio] = useState<CapturedAudio | null>(null);
   const [captureRevision, setCaptureRevision] = useState(0);
   const [view, setView] = useState<'handover' | 'activity'>('handover');
+  const [channel, setChannel] = useState<'board' | 'phone'>('board');
   const [dialog, setDialog] = useState<Dialog>(null);
   // Why the last action in the open dialog failed (the page banner is covered).
   const [dialogError, setDialogError] = useState('');
@@ -251,6 +257,7 @@ export default function App() {
     }
     setLanguage(current.participantLanguages.incoming);
     setGuided(!current.id.startsWith('demo-'));
+    setChannel('board');
     setScope(null);
     setPendingAudio(null);
     setError('');
@@ -520,6 +527,7 @@ export default function App() {
           setCaptureRevision((value) => value + 1);
           // The guided view moves focus to its updated heading instead.
           setToast(guided ? '' : 'Read-back checked against the current instructions.');
+          if (!guided) focusBoardResult('comparison-title');
         }
       }
     } catch (cause) {
@@ -686,6 +694,41 @@ export default function App() {
     if (guided) setToast('');
     window.setTimeout(() => document.getElementById('incoming-transcript')?.focus(), 0);
   };
+  const changeChannel = (next: 'board' | 'phone') => {
+    if (next === channel) return;
+    // A hidden browser composer must not keep recording or speaking. Its text
+    // lives here, so cancelling capture preserves the typed draft.
+    stopSpeechOutput();
+    document
+      .querySelectorAll<HTMLAudioElement>('#board-workspace audio')
+      .forEach((audio) => audio.pause());
+    setPendingAudio(null);
+    setCaptureRevision((value) => value + 1);
+    setChannel(next);
+  };
+  const loadDemoReply = (kind: 'missed' | 'correct', moveFocus = false) => {
+    const incomingLanguage = active.participantLanguages.incoming;
+    setRole('incoming');
+    setLanguage(incomingLanguage);
+    setIncomingText(
+      DEMO_TRANSCRIPTS[incomingLanguage][kind === 'missed' ? 'mistaken' : 'corrected'],
+    );
+    setScope(null);
+    setPendingAudio(null);
+    setCaptureRevision((value) => value + 1);
+    if (moveFocus) {
+      setToast('Example reply loaded. Choose Check read-back; nothing is confirmed yet.');
+      window.setTimeout(() => document.getElementById('incoming-transcript')?.focus(), 0);
+    }
+  };
+  const focusBoardResult = (id: string) => {
+    setGuided(false);
+    window.setTimeout(() => {
+      const target = document.getElementById(id);
+      target?.scrollIntoView({ block: 'center' });
+      target?.focus({ preventScroll: true });
+    }, 0);
+  };
   const importFile = async (file: File | undefined) => {
     if (!file) return;
     try {
@@ -850,7 +893,7 @@ export default function App() {
       </aside>
 
       <main
-        className={`main-content ${guided && role === 'incoming' && view === 'handover' ? 'is-guided' : ''}`}
+        className={`main-content ${guided && role === 'incoming' && view === 'handover' && channel === 'board' ? 'is-guided' : ''}`}
         id="main-content"
         inert={mobileNav}
       >
@@ -878,6 +921,7 @@ export default function App() {
               type="button"
               className="button"
               data-testid="export-handover"
+              aria-label="Export handover"
               onClick={() => {
                 try {
                   exportHandover(active);
@@ -892,8 +936,9 @@ export default function App() {
             </button>
             <button
               type="button"
-              className="button button-primary"
+              className="button header-create"
               data-testid="new-handover"
+              aria-label="New handover"
               onClick={() => setDialog({ kind: 'new' })}
             >
               <Plus size={18} />
@@ -1008,146 +1053,196 @@ export default function App() {
 
         {view === 'handover' ? (
           <>
-            <ol className="steps" aria-label="Handover progress">
-              <li className="done">
-                <span className="step-number">
-                  <Check size={16} />
-                </span>
-                <strong>Instructions</strong>
-              </li>
-              <li
-                className={matches ? 'done' : 'current'}
-                aria-current={!matches ? 'step' : undefined}
-              >
-                <span className="step-number">{matches ? <Check size={16} /> : '2'}</span>
-                <strong>Read-back</strong>
-              </li>
-              <li
-                className={complete ? 'done' : matches ? 'current' : ''}
-                aria-current={matches ? 'step' : undefined}
-              >
-                <span className="step-number">{complete ? <Check size={16} /> : '3'}</span>
-                <strong>Confirm</strong>
-              </li>
-            </ol>
-            <div className="workspace-view-toggle" role="group" aria-label="Handover view">
+            {(!guided || channel === 'phone') && (
+              <div className="handover-purpose">
+                <h2>Catch the mistake before work changes hands.</h2>
+                <p>
+                  Compare the receiver’s plan with your instructions, then confirm what matches.
+                </p>
+              </div>
+            )}
+            <div className="channel-switch" role="group" aria-label="Handover channel">
               <button
-                className={`button button-small ${guided ? 'language-selected' : ''}`}
                 type="button"
-                aria-pressed={guided}
-                onClick={() => setGuided(true)}
-                data-testid="guided-view"
+                data-testid="board-channel"
+                aria-pressed={channel === 'board'}
+                aria-controls="board-workspace"
+                disabled={busy}
+                onClick={() => changeChannel('board')}
               >
-                {ui(language, 'workerView')}
+                <LayoutDashboard size={18} />
+                Handover board
               </button>
               <button
-                className={`button button-small ${!guided ? 'language-selected' : ''}`}
                 type="button"
-                aria-pressed={!guided}
-                onClick={() => setGuided(false)}
-                data-testid="full-view"
+                data-testid="phone-channel"
+                aria-pressed={channel === 'phone'}
+                aria-controls="phone-workspace"
+                disabled={busy}
+                onClick={() => changeChannel('phone')}
               >
-                {ui(language, 'fullView')}
+                <Phone size={18} />
+                Phone handover
               </button>
             </div>
-            {(role === 'outgoing' || !guided) && (
-              <PhoneHandoverPanel
-                key={active.id}
-                state={active}
-                onApply={applyPhoneResult}
-                disabled={savingBlocked || staleWorkspace}
-              />
-            )}
-            <div className={`workspace-grid ${guided ? 'guided-workspace' : ''}`}>
-              <div className="conversation-column">
-                {guided && role === 'incoming' && (
-                  <RecipientGuide
-                    state={active}
-                    comparisons={comparisons}
-                    language={language}
-                    scope={scope}
-                    onClarify={clarifyItem}
-                    onConfirm={confirmOne}
-                    onReview={() => setGuided(false)}
-                    busy={busy}
-                  />
-                )}
-                <VoiceComposer
-                  key={`${active.id}-${role}-${scope ?? 'full'}-${captureRevision}`}
-                  role={role}
-                  setRole={switchRole}
-                  text={role === 'incoming' ? incomingText : outgoingText}
-                  setText={role === 'incoming' ? setIncomingText : setOutgoingText}
-                  language={language}
-                  setLanguage={changeLanguage}
-                  contextKey={`${active.id}:${active.items.map((item) => `${item.id}:${item.revision}`).join(',')}`}
-                  name={role === 'incoming' ? active.incomingName : active.outgoingName}
-                  busy={busy}
-                  onSubmit={() => void checkTranscript()}
-                  onAudio={setPendingAudio}
-                  scope={scope ? active.items.find((item) => item.id === scope)?.label : undefined}
-                  scopeQuestion={scopeQuestion}
-                  clearScope={() => {
-                    setScope(null);
-                    setPendingAudio(null);
-                    setIncomingText('');
-                  }}
-                  onExample={
-                    isDemo && !guided
-                      ? (kind) => {
-                          setIncomingText(
-                            DEMO_TRANSCRIPTS[language][
-                              kind === 'missed' ? 'mistaken' : 'corrected'
-                            ],
-                          );
-                          setScope(null);
-                          setPendingAudio(null);
-                          setCaptureRevision((value) => value + 1);
-                        }
-                      : undefined
-                  }
-                />
-                {!guided && (
-                  <ComparisonPanel
-                    state={active}
-                    comparisons={comparisons}
-                    language={language}
-                    busy={busy}
-                    onClarify={clarifyItem}
-                  />
-                )}
-                <div className="workspace-note">
-                  <Info size={15} />
-                  <p>
-                    {isDemo ? 'Synthetic example · No real parcels or customers. ' : ''}Checks
-                    compare the stated plan and read-back; they do not verify that the work
-                    happened.{' '}
-                    <button type="button" onClick={() => setDialog({ kind: 'settings' })}>
-                      {mode === 'local'
-                        ? 'Local checks · view limits'
-                        : 'Model extraction · view details'}
-                      <ChevronRight size={12} />
-                    </button>
-                  </p>
-                </div>
-              </div>
-              {!guided && (
-                <ActionBoard
+            <div id="board-workspace" hidden={channel !== 'board'}>
+              {isDemo && !guided && (
+                <DemoGuide
                   state={active}
                   comparisons={comparisons}
                   language={language}
-                  busy={busy}
-                  onConfirm={confirmOne}
-                  onConfirmAll={confirmAll}
-                  onEdit={(item) => setDialog({ kind: 'edit', item })}
-                  onRelease={(item) => setDialog({ kind: 'release', item })}
+                  busy={busy || savingBlocked || staleWorkspace}
+                  onCorrectedReply={() => loadDemoReply('correct', true)}
+                  onReviewDifference={() => focusBoardResult('comparison-title')}
+                  onReviewConfirmation={() => focusBoardResult('confirm-handover')}
+                  onTryChange={(item) => setDialog({ kind: 'release', item })}
                 />
               )}
+              <div className="board-tools">
+                <ol className="steps" aria-label="Handover progress">
+                  <li className="done">
+                    <span className="step-number">
+                      <Check size={16} />
+                    </span>
+                    <strong>Instructions</strong>
+                  </li>
+                  <li
+                    className={matches ? 'done' : 'current'}
+                    aria-current={!matches ? 'step' : undefined}
+                  >
+                    <span className="step-number">{matches ? <Check size={16} /> : '2'}</span>
+                    <strong>Check read-back</strong>
+                  </li>
+                  <li
+                    className={complete ? 'done' : matches ? 'current' : ''}
+                    aria-current={matches && !complete ? 'step' : undefined}
+                  >
+                    <span className="step-number">{complete ? <Check size={16} /> : '3'}</span>
+                    <strong>Confirm</strong>
+                  </li>
+                </ol>
+                <div className="workspace-view-toggle" role="group" aria-label="Handover view">
+                  <button
+                    className={`button button-small ${guided ? 'language-selected' : ''}`}
+                    type="button"
+                    aria-pressed={guided}
+                    onClick={() => setGuided(true)}
+                    data-testid="guided-view"
+                  >
+                    {ui(language, 'workerView')}
+                  </button>
+                  <button
+                    className={`button button-small ${!guided ? 'language-selected' : ''}`}
+                    type="button"
+                    aria-pressed={!guided}
+                    onClick={() => setGuided(false)}
+                    data-testid="full-view"
+                  >
+                    {ui(language, 'fullView')}
+                  </button>
+                </div>
+              </div>
+              <div className={`workspace-grid ${guided ? 'guided-workspace' : ''}`}>
+                <div className="conversation-column">
+                  {!guided && role === 'incoming' && (
+                    <ComparisonPanel
+                      state={active}
+                      comparisons={comparisons}
+                      language={language}
+                      busy={busy}
+                      onClarify={clarifyItem}
+                      onReviewConfirmation={() => focusBoardResult('confirm-handover')}
+                    />
+                  )}
+                  {guided && role === 'incoming' && (
+                    <RecipientGuide
+                      state={active}
+                      comparisons={comparisons}
+                      language={language}
+                      scope={scope}
+                      onClarify={clarifyItem}
+                      onConfirm={confirmOne}
+                      onReview={() => setGuided(false)}
+                      busy={busy}
+                    />
+                  )}
+                  <VoiceComposer
+                    key={`${active.id}-${role}-${scope ?? 'full'}-${captureRevision}`}
+                    role={role}
+                    setRole={switchRole}
+                    text={role === 'incoming' ? incomingText : outgoingText}
+                    setText={role === 'incoming' ? setIncomingText : setOutgoingText}
+                    language={language}
+                    setLanguage={changeLanguage}
+                    contextKey={`${active.id}:${active.items.map((item) => `${item.id}:${item.revision}`).join(',')}`}
+                    name={role === 'incoming' ? active.incomingName : active.outgoingName}
+                    busy={busy}
+                    onSubmit={() => void checkTranscript()}
+                    onAudio={setPendingAudio}
+                    scope={
+                      scope ? active.items.find((item) => item.id === scope)?.label : undefined
+                    }
+                    scopeQuestion={scopeQuestion}
+                    clearScope={() => {
+                      setScope(null);
+                      setPendingAudio(null);
+                      setIncomingText('');
+                    }}
+                    onExample={isDemo && !guided ? (kind) => loadDemoReply(kind) : undefined}
+                  />
+                  {!guided && role === 'outgoing' && (
+                    <ComparisonPanel
+                      state={active}
+                      comparisons={comparisons}
+                      language={language}
+                      busy={busy}
+                      onClarify={clarifyItem}
+                      onReviewConfirmation={() => focusBoardResult('confirm-handover')}
+                    />
+                  )}
+                  <div className="workspace-note">
+                    <Info size={15} />
+                    <p>
+                      {isDemo ? 'Synthetic example · No real parcels or customers. ' : ''}Checks
+                      compare the stated plan and read-back; they do not verify that the work
+                      happened.{' '}
+                      <button type="button" onClick={() => setDialog({ kind: 'settings' })}>
+                        {mode === 'local'
+                          ? 'Local checks · view limits'
+                          : 'Model extraction · view details'}
+                        <ChevronRight size={12} />
+                      </button>
+                    </p>
+                  </div>
+                </div>
+                {!guided && (
+                  <ActionBoard
+                    state={active}
+                    comparisons={comparisons}
+                    language={language}
+                    busy={busy}
+                    onConfirm={confirmOne}
+                    onConfirmAll={confirmAll}
+                    onEdit={(item) => setDialog({ kind: 'edit', item })}
+                    onRelease={(item) => setDialog({ kind: 'release', item })}
+                  />
+                )}
+              </div>
             </div>
           </>
         ) : (
           <ActivityFeed state={active} onBack={() => setView('handover')} />
         )}
+        {/* Keep the phone controller mounted when switching channel or viewing
+            history: an ongoing session and its polling must survive navigation. */}
+        <div id="phone-workspace" hidden={view !== 'handover' || channel !== 'phone'}>
+          <PhoneHandoverPanel
+            key={active.id}
+            state={active}
+            onApply={applyPhoneResult}
+            disabled={savingBlocked || staleWorkspace}
+          />
+        </div>
         <footer className="page-footer">
           <span>BolRelay</span>
           <span>One clear plan. A better handover.</span>

@@ -118,6 +118,34 @@ export function PhoneHandoverPanel({
     : '';
   const needsToken = sessionMode === 'live' && capabilities?.requiresToken;
   const canControl = !disabled && !busy && !loading;
+  const speechProviderName =
+    capabilities?.speechProvider === 'gnani'
+      ? 'Gnani'
+      : capabilities?.speechProvider === 'sarvam'
+        ? 'Sarvam'
+        : 'Unavailable';
+  const latestReply = session?.turns.filter((turn) => turn.role === 'worker').at(-1);
+  const nextAction = stale
+    ? 'Review and publish the updated instructions before continuing.'
+    : localWorkChanged
+      ? 'Start a new session from the latest board before applying a result.'
+      : pollError
+        ? 'Wait for session updates to resume before applying this result.'
+        : session?.outcome === 'confirmed'
+          ? appliedResult === resultKey
+            ? 'This check is applied. Return to the handover board to review it.'
+            : 'Review the checked plan, then apply this result to the handover board.'
+          : session?.status === 'failed'
+            ? 'Review the error before starting another call or rehearsal.'
+            : session?.status === 'ended'
+              ? 'This session ended without a confirmed plan. Start again when ready.'
+              : session?.mode === 'live' && session.status === 'ready'
+                ? 'Enter the expected receiver’s number and consent, then start the call.'
+                : session?.status === 'calling'
+                  ? 'Waiting for the receiver to answer. The call has not connected yet.'
+                  : session?.outcome === 'awaiting-confirmation'
+                    ? 'The receiver must give the explicit confirmation requested below.'
+                    : 'Explain the complete short plan, including quantities, timing and holds.';
 
   const accept = useCallback(
     (next: PhoneSession) => {
@@ -291,35 +319,40 @@ export function PhoneHandoverPanel({
           <div>
             <h2 id="phone-heading">Phone handover</h2>
             <p>
-              Share 1–3 short instructions. The receiver explains the complete plan in under 20
-              seconds.
+              Review a short plan, hear the receiver’s explanation, then apply the checked result.
             </p>
           </div>
         </div>
         <span
-          className={`phone-mode ${sessionMode === 'live' ? 'is-live' : ''}`}
+          className={`phone-mode ${session?.mode === 'live' && session.status === 'connected' ? 'is-connected' : ''}`}
           data-testid="phone-mode"
         >
           {sessionMode === 'live' ? 'Live phone · Vobiz' : 'Rehearsal · no phone call'}
         </span>
       </div>
 
-      {!capabilities ? (
-        <p className="phone-note" role="status">
-          Checking phone availability…
+      <div className="phone-provider-strip" aria-label="Current phone service configuration">
+        <span>
+          Telephone <strong>Vobiz</strong>
+        </span>
+        <span data-testid="phone-speech-provider">
+          Current speech <strong>{speechProviderName}</strong>
+        </span>
+        <span className="phone-readiness" data-testid="phone-readiness">
+          {!capabilities
+            ? 'Checking configuration…'
+            : capabilities.liveConfigured
+              ? 'Server configured'
+              : 'Live calling needs setup'}
+        </span>
+      </div>
+      {capabilities && !capabilities.liveConfigured && (
+        <p className="phone-availability" data-testid="phone-availability">
+          {capabilities.rehearsalAvailable
+            ? 'Typed rehearsal is available without keys. It makes no phone call.'
+            : capabilities.reason ||
+              'The phone service is unavailable. The handover board still works.'}
         </p>
-      ) : (
-        !capabilities.liveConfigured && (
-          <div className="phone-availability" data-testid="phone-availability">
-            <p>
-              {capabilities.reason ||
-                'Live calling is not configured. Try the same handover flow in a typed rehearsal.'}
-            </p>
-            <p className="phone-note">
-              The handover board below remains available without phone credentials.
-            </p>
-          </div>
-        )
       )}
 
       {disabled && (
@@ -343,46 +376,6 @@ export function PhoneHandoverPanel({
         </p>
       )}
 
-      {!access && (
-        <div className="phone-mode-choice" role="group" aria-label="Phone session mode">
-          <button
-            className={`button button-small ${mode === 'rehearsal' ? 'language-selected' : ''}`}
-            type="button"
-            aria-pressed={mode === 'rehearsal'}
-            disabled={busy}
-            onClick={() => setMode('rehearsal')}
-          >
-            Try rehearsal
-          </button>
-          <button
-            className={`button button-small ${mode === 'live' ? 'language-selected' : ''}`}
-            type="button"
-            aria-pressed={mode === 'live'}
-            disabled={busy || !capabilities?.liveConfigured}
-            onClick={() => setMode('live')}
-          >
-            Use live calling
-          </button>
-        </div>
-      )}
-
-      {needsToken && (
-        <label className="field phone-token">
-          Phone service access token
-          <input
-            type="password"
-            autoComplete="off"
-            value={token}
-            onChange={(event) => setToken(event.target.value)}
-            placeholder="Enter the deployment access token"
-            data-testid="phone-access-token"
-          />
-          <span className="phone-note">
-            Kept only while this screen is open. Provider keys stay on the server.
-          </span>
-        </label>
-      )}
-
       {stale && (
         <div className="phone-warning" role="status" data-testid="phone-stale">
           <strong>Instructions changed—new explanation required.</strong>
@@ -400,11 +393,18 @@ export function PhoneHandoverPanel({
       )}
 
       {(!access || stale) && (
-        <div className="phone-publish">
-          <details className="phone-instructions">
+        <div className="phone-review">
+          <h3 className="phone-step-heading">
+            <span aria-hidden="true">1</span> Review instructions
+          </h3>
+          <p className="phone-note">
+            Use 1–3 short instructions. The complete reply must fit in under 20 seconds.
+          </p>
+          <details className="phone-instructions" open>
             <summary>
-              Review {state.items.length} current instruction{state.items.length === 1 ? '' : 's'} ·
-              receiver speaks {languageNames[state.participantLanguages.incoming]}
+              {state.outgoingName} → {state.incomingName} · {state.items.length} instruction
+              {state.items.length === 1 ? '' : 's'} ·{' '}
+              {languageNames[state.participantLanguages.incoming]}
             </summary>
             <ol>
               {state.items.map((item) => (
@@ -427,6 +427,78 @@ export function PhoneHandoverPanel({
               service.
             </span>
           </label>
+        </div>
+      )}
+
+      {(!access || stale) && (
+        <div className="phone-channel-choice">
+          <h3 className="phone-step-heading">
+            <span aria-hidden="true">2</span>{' '}
+            {access ? 'Keep this session’s channel' : 'Choose rehearsal or live'}
+          </h3>
+          {!access ? (
+            <div className="phone-mode-choice" role="group" aria-label="Phone session mode">
+              <button
+                className={`button button-small ${mode === 'rehearsal' ? 'language-selected' : ''}`}
+                type="button"
+                aria-pressed={mode === 'rehearsal'}
+                disabled={busy}
+                onClick={() => setMode('rehearsal')}
+              >
+                Try rehearsal
+              </button>
+              <button
+                className={`button button-small ${mode === 'live' ? 'language-selected' : ''}`}
+                type="button"
+                aria-pressed={mode === 'live'}
+                disabled={busy || !capabilities?.liveConfigured}
+                onClick={() => setMode('live')}
+              >
+                Use live calling
+              </button>
+            </div>
+          ) : (
+            <p className="phone-note">
+              {sessionMode === 'live' ? 'Live phone · Vobiz' : 'Typed rehearsal · no phone call'}
+            </p>
+          )}
+          {!access && (
+            <p className="phone-note">
+              {mode === 'rehearsal'
+                ? 'Type the receiver’s replies to try the same checks without a phone.'
+                : 'Share the reviewed plan first. Calling requires a separate, explicit action.'}
+            </p>
+          )}
+        </div>
+      )}
+
+      {needsToken && (
+        <label className="field phone-token">
+          Phone service access token
+          <input
+            type="password"
+            autoComplete="off"
+            value={token}
+            onChange={(event) => setToken(event.target.value)}
+            placeholder="Enter the deployment access token"
+            data-testid="phone-access-token"
+          />
+          <span className="phone-note">
+            Kept only while this workspace is open. Provider keys stay on the server.
+          </span>
+        </label>
+      )}
+
+      {(!access || stale) && (
+        <div className="phone-publish">
+          <h3 className="phone-step-heading">
+            <span aria-hidden="true">3</span>{' '}
+            {access
+              ? 'Publish the current plan'
+              : mode === 'live'
+                ? 'Share, then start the call'
+                : 'Start and explain the plan'}
+          </h3>
           <button
             className="button button-primary"
             type="button"
@@ -455,11 +527,19 @@ export function PhoneHandoverPanel({
               over.
             </p>
           )}
+          {!approved && (
+            <p className="phone-note">Approve the reviewed instructions above to continue.</p>
+          )}
         </div>
       )}
 
       {session && (
         <>
+          {!stale && (
+            <h3 className="phone-step-heading phone-active-heading">
+              <span aria-hidden="true">3</span> Explain, check and apply
+            </h3>
+          )}
           <div
             className="phone-session-status"
             aria-live="polite"
@@ -480,12 +560,25 @@ export function PhoneHandoverPanel({
               <strong>{stale ? 'Previous plan · cannot apply' : outcomes[session.outcome]}</strong>
             </div>
           </div>
+          <p className="phone-next-action" data-testid="phone-next-action">
+            <strong>Next:</strong> {nextAction}
+          </p>
           <div className="phone-current-prompt" data-testid="phone-current-prompt">
             <span className="phone-label">
               {session.mode === 'rehearsal' ? 'Rehearsal prompt' : 'Current agent prompt'}
             </span>
             <p lang={session.language}>{session.currentPrompt}</p>
           </div>
+          {latestReply && (
+            <div className="phone-latest-reply" data-testid="phone-latest-reply">
+              <span className="phone-label">
+                {session.state.incomingName} · {sourceNames[latestReply.source]} · version{' '}
+                {latestReply.version}
+                {latestReply.version !== session.version ? ' · previous check' : ''}
+              </span>
+              <blockquote lang={session.language}>{latestReply.text}</blockquote>
+            </div>
+          )}
 
           {session.mode === 'rehearsal' ? (
             <form
@@ -681,7 +774,7 @@ export function PhoneHandoverPanel({
           )}
 
           <div className="phone-checks" data-testid="phone-checks">
-            <h3>Current check</h3>
+            <h3>Check against the published plan</h3>
             <ul>
               {comparisons.map((comparison) => {
                 const item = session.state.items.find((entry) => entry.id === comparison.itemId);
@@ -699,7 +792,10 @@ export function PhoneHandoverPanel({
                             : 'Unclear · repeat needed';
                 return (
                   <li key={comparison.itemId} data-status={comparison.status}>
-                    <span>{item?.label ?? comparison.itemId}</span>
+                    <span>
+                      <span className="phone-item-name">{item?.label ?? comparison.itemId}</span>
+                      {item && <small>{describeInstruction(item, session.language)}</small>}
+                    </span>
                     <strong>{label}</strong>
                   </li>
                 );
@@ -707,36 +803,10 @@ export function PhoneHandoverPanel({
             </ul>
           </div>
 
-          <details
-            className="phone-transcript"
-            open={session.turns.some((turn) => turn.role === 'worker')}
-          >
-            <summary>Conversation record · {session.turns.length} turns</summary>
-            <ol>
-              {session.turns.map((turn) => (
-                <li key={turn.id} className={`phone-turn is-${turn.role}`}>
-                  <div>
-                    <strong>
-                      {turn.role === 'agent' ? 'BolRelay' : session.state.incomingName}
-                    </strong>
-                    <span>
-                      {sourceNames[turn.source]} · version {turn.version}
-                    </span>
-                  </div>
-                  <p lang={session.language}>{turn.text}</p>
-                </li>
-              ))}
-            </ol>
-            <p className="phone-note">
-              Original turns remain unchanged. A correction is a new reply, not an edit of the
-              recognized words. An agent prompt in this record does not verify that it was heard.
-            </p>
-          </details>
-
           <div className="phone-result-actions">
             <button
               type="button"
-              className="button"
+              className={`button ${session.outcome === 'confirmed' ? 'button-primary' : ''}`}
               data-testid="phone-apply"
               disabled={
                 !canControl ||
@@ -775,6 +845,28 @@ export function PhoneHandoverPanel({
           <p className="phone-note">
             An explanation match does not prove understanding, identity, or completed work.
           </p>
+          <details className="phone-transcript">
+            <summary>Conversation record · {session.turns.length} turns</summary>
+            <ol>
+              {session.turns.map((turn) => (
+                <li key={turn.id} className={`phone-turn is-${turn.role}`}>
+                  <div>
+                    <strong>
+                      {turn.role === 'agent' ? 'BolRelay' : session.state.incomingName}
+                    </strong>
+                    <span>
+                      {sourceNames[turn.source]} · version {turn.version}
+                    </span>
+                  </div>
+                  <p lang={session.language}>{turn.text}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="phone-note">
+              Original turns remain unchanged. A correction is a new reply, not an edit of the
+              recognized words. An agent prompt in this record does not verify that it was heard.
+            </p>
+          </details>
         </>
       )}
 
