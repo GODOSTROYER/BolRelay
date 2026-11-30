@@ -133,14 +133,14 @@ export function ComparisonPanel({
                 data-testid={`clarify-${item.id}`}
                 disabled={busy}
                 onClick={() => onClarify(item.id)}
-                aria-label={`${ui(language, 'clarify')}: ${item.label}`}
+                aria-label={`${ui(language, 'fixReply')}: ${item.label}`}
               >
                 <span className="comparison-issue-name">
                   <strong>{item.label}</strong>
                   {result.stale && <span>{ui(language, 'checkAgain')}</span>}
                 </span>
                 <span className="comparison-issue-link">
-                  {copy('Clarify', 'स्पष्ट करें', 'स्पष्ट करा')}
+                  {ui(language, 'fixReply')}
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </span>
               </button>

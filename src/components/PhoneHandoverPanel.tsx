@@ -1200,7 +1200,10 @@ export function PhoneHandoverPanel({
               </details>
             </details>
 
-            <div className="phone-result-actions">
+            <div
+              className="phone-result-actions"
+              data-awaiting-confirmation={session.outcome === 'awaiting-confirmation'}
+            >
               <button
                 type="button"
                 className={
@@ -1240,7 +1243,7 @@ export function PhoneHandoverPanel({
               </p>
               <button
                 type="button"
-                className="button phone-new-session"
+                className="text-button phone-new-session"
                 disabled={!canControl || !!callInProgress}
                 onClick={forget}
                 data-testid="phone-new-session"

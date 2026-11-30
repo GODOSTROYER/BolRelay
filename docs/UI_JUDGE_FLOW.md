@@ -15,9 +15,9 @@ The approved plan dispatches eight Nagpur parcels after 3 PM and holds two Joshi
 | 8 parcels · Dispatch · After 3 PM    | 10 parcels · Dispatch · After 3 PM |
 | 2 parcels · Hold · Address confirmed | The held items need clarification  |
 
-Quantity labels carry the meaning; parcel glyphs reinforce bounded, known quantities. The result is not a claim that any parcel has physically moved. The action board shows the eight-parcel instruction as matching and both held items as needing clarification. All confirmations start pending.
+Quantity labels carry the meaning; parcel glyphs reinforce bounded, known quantities on wider screens. At phone widths the exact numerals remain prominent while the space is used for more readable labels and complete conditions. The result is not a claim that any parcel has physically moved. The action board shows the eight-parcel instruction as matching and both held items as needing clarification. All confirmations start pending.
 
-The reply composer follows the workbench. **Fill corrected example** fills the actual editor; a **Draft not checked** indicator distinguishes that edited draft from the last checked result. The two-lane diagram changes only after the real check runs. **Original words** opens the exact source/read-back evidence, available recordings, and clarification detail. The visible item clarification controls remain available without opening the evidence.
+The reply composer follows the workbench. **Fill corrected example** fills the actual editor; a **Draft not checked** indicator distinguishes that edited draft from the last checked result. The two-lane diagram changes only after the real check runs. **Original words** opens the exact source/read-back evidence, available recordings, and clarification detail. The visible **Fix reply** controls remain available without opening the evidence. The separate **Change plan: dispatch** action explicitly changes the approved instruction.
 
 The example is labelled **Example · no call**, with a separate visible synthetic-data disclosure. The fixture-specific correction shortcut is available only while the original plan is intact. It disappears after a relevant instruction change, preventing an old sample response from being offered as the correction to a revised plan.
 

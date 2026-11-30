@@ -290,6 +290,50 @@
   }
 }
 
+/* At phone widths the exact numerals carry the quantity. Spend the space from
+   repeated decorative glyphs on readable labels and complete conditions. */
+@media (max-width: 480px) {
+  .comparison-visual-parcels {
+    display: none;
+  }
+  .comparison-visual .comparison-visual-lane-title {
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .comparison-visual-identity {
+    margin-bottom: 8px;
+  }
+  .comparison-visual-number {
+    font-size: 32px;
+  }
+  .comparison-visual-entry.is-different .comparison-visual-number {
+    color: var(--visual-amber);
+  }
+  .comparison-visual-action {
+    font-size: 14px;
+  }
+  .comparison-visual .comparison-visual-entries {
+    gap: 10px;
+  }
+  .comparison-visual-entry + .comparison-visual-entry {
+    padding-top: 10px;
+  }
+  .comparison-visual-details {
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .comparison-visual-chip,
+  .comparison-visual-state {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .comparison-visual-chip:not(.is-unresolved),
+  .comparison-visual-state.is-different {
+    padding: 0;
+    background: transparent;
+  }
+}
+
 /* A very narrow screen uses full-width lanes rather than squeezing the facts. */
 @media (max-width: 340px) {
   .comparison-visual {

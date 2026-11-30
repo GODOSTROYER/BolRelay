@@ -52,7 +52,7 @@ Click **Check reply**. All three items should show **Matches**. Review the board
 
 ### 4. Change one instruction
 
-In the synthetic story, J1's address has now been confirmed. Choose **Change to dispatch** on **Joshi · J1**, read the dialog, then choose **Change instruction to dispatch**. This changes the recorded instruction; it does not operate a warehouse. J1 becomes a dispatch instruction at version 2 and its old confirmation reopens. J2 remains held and confirmed; Nagpur's confirmation also remains valid.
+In the synthetic story, J1's address has now been confirmed. Choose **Change plan: dispatch** on **Joshi · J1**, read the dialog, then choose **Change instruction to dispatch**. This changes the recorded instruction; it does not operate a warehouse. J1 becomes a dispatch instruction at version 2 and its old confirmation reopens. J2 remains held and confirmed; Nagpur's confirmation also remains valid.
 
 The composer now targets J1. Enter:
 
@@ -84,7 +84,7 @@ The instruction and the read-back are each reduced to the same structured claims
 1. Choose **Hindi → Marathi example** in the sidebar (below **Load example**; on a narrow screen, open navigation first). The outgoing instruction is the Hindi text `आठ नागपुर पार्सल दोपहर तीन बजे के बाद भेजना। दो जोशी पार्सल पता कन्फर्म होने तक रोक कर रखना।`; the incoming worker's language is Marathi, so the screen and questions are in Marathi.
 2. The example opens with the mistaken Marathi read-back `मी सर्व दहा पार्सल दुपार तीन नंतर पाठवेन.` already checked. Nagpur matches; J1 and J2 need clarification. Open **Original words** to see the Hindi instruction and the worker's Marathi words, with the clarification question in Marathi. A small note reads **सूचना: हिंदी · उत्तर: मराठी · दोन्ही एकाच योजनेशी पडताळले** (“Instruction in Hindi · read-back in Marathi · compared as one plan”). It appears only when the stored instruction and read-back languages differ.
 3. Choose **A correct read-back** (it fills the Marathi corrected read-back), then **Check reply**. All three items match; choose **Confirm handover**.
-4. Choose **Change to dispatch** on **Joshi · J1** and confirm the change. Enter `मी एक पार्सल J1 पाठवेन.`, choose **Check reply**, then **Confirm** on J1. All three items are confirmed again.
+4. Choose **Change plan: dispatch** on **Joshi · J1** and confirm the change. Enter `मी एक पार्सल J1 पाठवेन.`, choose **Check reply**, then **Confirm** on J1. All three items are confirmed again.
 
 What this shows: the same bounded rules read the Hindi instruction and the Marathi read-back, and the board compares what each says about each item. It is not general translation: the app never produces a Marathi rendering of the Hindi sentence, and wording outside the supported phrasing stays unresolved in either language. After J1 is changed with the board button, its new instruction has no spoken source, so the language note no longer applies to J1.
 

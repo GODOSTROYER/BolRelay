@@ -315,16 +315,42 @@ test('phone matched desktop keeps confirmation and explicit board application se
   await expect(page.getByTestId('phone-apply')).not.toHaveClass(/button-primary/);
   await expect(page.getByTestId('phone-send-rehearsal')).toHaveClass(/button-primary/);
   await expect(page.locator('.phone-apply-note')).toHaveText('Confirmation stays pending.');
+  const actionWidth = await page
+    .locator('.phone-result-actions')
+    .evaluate((element) => element.clientWidth);
+  for (const id of ['phone-apply', 'phone-new-session']) {
+    const target = await page.getByTestId(id).boundingBox();
+    expect(target).not.toBeNull();
+    expect(target!.width).toBeLessThan(actionWidth * 0.75);
+    expect(target!.height).toBeGreaterThanOrEqual(44);
+  }
   await capture(page, testInfo, 'phone-matched-desktop.png');
+  expect(await page.evaluate(() => localStorage.getItem('bolrelay.workspace.v1'))).toBe(
+    boardBefore,
+  );
+
+  // The quieter action still applies an unconfirmed check explicitly. It must
+  // never grant confirmation or require acknowledgment before it can be used.
+  await page.getByTestId('phone-apply').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('phone-apply')).toHaveText('Applied to board');
+  await expect(page.locator('.phone-apply-note')).toHaveText('Confirmation stays pending.');
+  await page.getByTestId('board-channel').click();
+  for (const id of ['NAGPUR', 'J1', 'J2'])
+    await expect(page.getByTestId('item-' + id)).toHaveAttribute('data-confirmed', 'false');
+  const unconfirmedBoard = await page.evaluate(() => localStorage.getItem('bolrelay.workspace.v1'));
+  expect(unconfirmedBoard).not.toBe(boardBefore);
+  await page.getByTestId('phone-channel').click();
 
   await reply(page, 'confirm handover');
   await expect(page.getByTestId('phone-session-status')).toContainText(
     'Explanation matched and confirmed',
   );
   await expect(page.getByTestId('phone-apply')).toHaveClass(/button-primary/);
+  await expect(page.getByTestId('phone-apply')).toBeEnabled();
   await expect(page.getByTestId('phone-send-rehearsal')).not.toHaveClass(/button-primary/);
   expect(await page.evaluate(() => localStorage.getItem('bolrelay.workspace.v1'))).toBe(
-    boardBefore,
+    unconfirmedBoard,
   );
   await page.getByTestId('phone-apply').click();
   await expect(page.getByTestId('phone-apply')).toHaveText('Applied to board');

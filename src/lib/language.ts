@@ -116,6 +116,7 @@ const copy = {
     'सूचना ऐका आणि स्वतःच्या शब्दांत पुढचे काम सांगा.',
   ],
   clarify: ['Clarify read-back', 'योजना स्पष्ट करें', 'योजना स्पष्ट करा'],
+  fixReply: ['Fix reply', 'जवाब सुधारें', 'उत्तर सुधारा'],
   clarifyTitle: ['A detail needs clarification', 'एक बात स्पष्ट करनी है', 'एक बाब स्पष्ट करायची आहे'],
   confirmed: ['Confirmed', 'पुष्टि हो गई', 'पुष्टी झाली'],
   nextItem: ['Next', 'अगला', 'पुढे'],
@@ -162,7 +163,7 @@ const copy = {
   ],
   actionBoard: ['Action board', 'काम का बोर्ड', 'कामाचा फलक'],
   items: ['items', 'सामान', 'वस्तू'],
-  updateInstruction: ['Change to dispatch', 'भेजने का निर्देश दें', 'पाठवण्याची सूचना द्या'],
+  updateInstruction: ['Change plan: dispatch', 'योजना बदलें: भेजें', 'योजना बदला: पाठवा'],
   updated: ['Instruction updated', 'निर्देश बदले', 'सूचना बदलली'],
   needsCheck: [
     'Resolve the remaining items before confirming.',

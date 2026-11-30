@@ -725,6 +725,17 @@
   gap: 9px;
   margin-top: 16px;
 }
+.phone-result-actions[data-awaiting-confirmation='true'] {
+  justify-items: start;
+}
+.phone-result-actions[data-awaiting-confirmation='true'] > .button {
+  padding-inline: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.phone-result-actions[data-awaiting-confirmation='true'] > .phone-apply-note {
+  text-align: left;
+}
 .phone-apply-note {
   margin: 0;
   color: var(--muted);
@@ -733,7 +744,11 @@
   text-align: center;
 }
 .phone-new-session {
+  justify-self: start;
+  min-height: 44px;
   margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
 }
 .phone-transcript > ol {
   display: grid;

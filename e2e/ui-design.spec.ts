@@ -218,6 +218,8 @@ test('release preview preserves cancel and the result never covers the focused r
   page,
 }, testInfo) => {
   const errors = await start(page);
+  await expect(page.getByTestId('clarify-J1')).toHaveAccessibleName('Fix reply: Joshi · J1');
+  await expect(page.getByTestId('release-J1')).toHaveAccessibleName('Change plan: dispatch J1');
   await page.getByTestId('release-J1').click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('.release-before')).toContainText('Hold');
