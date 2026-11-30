@@ -39,12 +39,14 @@ export function Modal({
   onClose,
   children,
   wide = false,
+  lang = 'en',
 }: {
   title: string;
   subtitle?: string;
   onClose: () => void;
   children: ReactNode;
   wide?: boolean;
+  lang?: string;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const notice = useSyncExternalStore(subscribeNotice, readNotice);
@@ -61,21 +63,38 @@ export function Modal({
     const focusables = () =>
       Array.from(
         panel.current?.querySelectorAll<HTMLElement>(
-          'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex="0"]',
+          'button, input, textarea, select, summary, a[href], area[href], [tabindex]',
         ) ?? [],
+      ).filter(
+        (element) =>
+          element.tabIndex >= 0 &&
+          !element.matches(':disabled') &&
+          !element.closest('[hidden], [inert]') &&
+          element.getClientRects().length > 0 &&
+          getComputedStyle(element).visibility !== 'hidden',
       );
     (focusables()[0] ?? panel.current)?.focus();
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
       if (event.key === 'Tab') {
         const nodes = focusables();
         const first = nodes[0];
         const last = nodes.at(-1);
         if (!first) {
           event.preventDefault();
+          panel.current?.focus();
           return;
         }
-        if (event.shiftKey && document.activeElement === first) {
+        const focusedIndex = nodes.indexOf(document.activeElement as HTMLElement);
+        // A pending control can disappear or become disabled. Bring keyboard
+        // navigation back into the dialog instead of falling through to the page.
+        if (focusedIndex === -1) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        } else if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
           last?.focus();
         } else if (!event.shiftKey && document.activeElement === last) {
@@ -88,7 +107,7 @@ export function Modal({
     return () => {
       document.body.style.overflow = priorOverflow;
       document.removeEventListener('keydown', handleKey);
-      previous?.focus();
+      if (previous?.isConnected) previous.focus();
     };
   }, [onClose]);
   return (
@@ -104,18 +123,26 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
+        aria-describedby={subtitle ? 'dialog-description' : undefined}
+        lang={lang}
         tabIndex={-1}
       >
         <div className="modal-heading">
           <div>
             <h2 id="dialog-title">{title}</h2>
-            {subtitle && <p>{subtitle}</p>}
+            {subtitle && <p id="dialog-description">{subtitle}</p>}
           </div>
-          <button type="button" className="icon-button" aria-label="Close dialog" onClick={onClose}>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Close dialog"
+            lang="en"
+            onClick={onClose}
+          >
             <X size={20} />
           </button>
         </div>
-        <div ref={noticeRef}>
+        <div ref={noticeRef} lang="en">
           {notice.stale && (
             <div className="storage-warning" role="alert" data-testid="dialog-stale-notice">
               <Info size={19} />

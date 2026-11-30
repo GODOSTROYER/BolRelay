@@ -1,6 +1,32 @@
-import { Check, FileText, History, MessageSquare, Pencil, RotateCcw } from 'lucide-react';
-import type { HandoverState } from '../domain/types';
+import {
+  ArrowRight,
+  Check,
+  FileText,
+  History,
+  MessageSquare,
+  Pencil,
+  RotateCcw,
+} from 'lucide-react';
+import type { HandoverItem, HandoverState } from '../domain/types';
 import { AudioClip } from './ComparisonPanel';
+
+const changedFields = [
+  ['label', 'Name'],
+  ['quantity', 'Quantity'],
+  ['unit', 'Unit'],
+  ['action', 'Action'],
+  ['notBefore', 'Earliest time'],
+  ['condition', 'Prerequisite'],
+  ['owner', 'Owner'],
+] as const;
+function revisionChanges(before: HandoverItem | undefined, after: HandoverItem) {
+  if (!before) return [];
+  return changedFields.flatMap(([field, label]) =>
+    before[field] === after[field]
+      ? []
+      : [{ label, before: before[field] ?? 'None', after: after[field] ?? 'None' }],
+  );
+}
 
 export function ActivityFeed({ state, onBack }: { state: HandoverState; onBack: () => void }) {
   return (
@@ -45,15 +71,24 @@ export function ActivityFeed({ state, onBack }: { state: HandoverState; onBack: 
                     {event.after.map((item) => {
                       const prior = event.before?.find((before) => before.id === item.id);
                       return (
-                        <p key={item.id}>
-                          <strong>{item.label}</strong> · version {prior?.revision ?? '—'} →{' '}
-                          {item.revision}
-                          <br />
-                          <span>
-                            {prior?.action} → {item.action}
-                            {item.condition ? ` · ${item.condition}` : ''}
-                          </span>
-                        </p>
+                        <div className="event-revision" key={item.id}>
+                          <div className="event-revision-heading">
+                            <strong>{item.label}</strong>
+                            <span>
+                              r{prior?.revision ?? '—'} → r{item.revision}
+                            </span>
+                          </div>
+                          {revisionChanges(prior, item).map((change) => (
+                            <div className="event-change" key={change.label}>
+                              <span className="event-change-label">{change.label}</span>
+                              <span className="sr-only">From </span>
+                              <span className="event-change-before">{change.before}</span>
+                              <ArrowRight size={13} aria-hidden="true" />
+                              <span className="sr-only"> to </span>
+                              <strong>{change.after}</strong>
+                            </div>
+                          ))}
+                        </div>
                       );
                     })}
                   </div>
@@ -80,7 +115,7 @@ export function ActivityFeed({ state, onBack }: { state: HandoverState; onBack: 
                   })}
                 </time>
               </summary>
-              <p>{utterance.text}</p>
+              <p lang={utterance.language}>{utterance.text}</p>
               <AudioClip utteranceId={utterance.utteranceId} />
               <span className="parser-label">
                 {utterance.parser === 'model' ? 'Model extraction' : 'Local rule extraction'}

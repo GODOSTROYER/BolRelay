@@ -11,6 +11,7 @@ import {
   Languages,
   Laptop,
   LayoutDashboard,
+  LockKeyhole,
   Menu,
   Mic,
   Phone,
@@ -19,6 +20,7 @@ import {
   RotateCcw,
   Settings2,
   Trash2,
+  UnlockKeyhole,
   Upload,
   X,
 } from 'lucide-react';
@@ -74,7 +76,7 @@ import { SpokenHandover, type SpokenHandoverDraft } from './components/SpokenHan
 import { RecipientGuide } from './components/RecipientGuide';
 import { PhoneHandoverPanel } from './components/PhoneHandoverPanel';
 import { instructionKey } from './phone/types';
-import { crossLanguageExampleLabel, currentQuestion, ui } from './lib/language';
+import { crossLanguageExampleLabel, currentQuestion, ui, unitLabel } from './lib/language';
 import type { CapturedAudio } from './hooks/useVoiceCapture';
 import { stopSpeechOutput } from './hooks/useSpeechOutput';
 import './styles.css';
@@ -174,11 +176,9 @@ export default function App() {
     role === 'incoming' &&
     incomingText.trim().length > 0 &&
     incomingText.trim() !== (latestCheckedReply?.text.trim() ?? '');
-  // The guided question stays beside the field while an on-screen keyboard hides the guide.
+  // Keep the exact clarification beside the reply in both workspace views.
   const scopedItem =
-    guided && role === 'incoming' && scope
-      ? active.items.find((item) => item.id === scope)
-      : undefined;
+    role === 'incoming' && scope ? active.items.find((item) => item.id === scope) : undefined;
   const scopedComparison = comparisons.find((result) => result.itemId === scopedItem?.id);
   const scopeQuestion =
     scopedItem && scopedComparison && clarificationField(scopedComparison)
@@ -680,10 +680,16 @@ export default function App() {
     setMobileNav(false);
   };
   const switchRole = (next: ParticipantRole) => {
+    if (next === role) return;
     setRole(next);
     setLanguage(active.participantLanguages[next]);
     setScope(null);
     setPendingAudio(null);
+    // Capture is deliberately remounted when the participant changes. Restore
+    // the active tab so keyboard users remain in the participant switcher.
+    window.requestAnimationFrame(() =>
+      document.getElementById(`composer-role-${next}`)?.focus({ preventScroll: true }),
+    );
   };
   const changeLanguage = (next: Language) => {
     if (commit(active.id, (state) => setParticipantLanguage(state, role, next))) {
@@ -918,8 +924,16 @@ export default function App() {
             </button>
             <div>
               <h1>{active.title}</h1>
-              <p>
-                {active.outgoingName} <span aria-hidden="true">→</span> {active.incomingName}
+              <p className="handover-people">
+                <span className="person-mark is-sender" aria-hidden="true">
+                  {active.outgoingName.slice(0, 1)}
+                </span>
+                <span>{active.outgoingName}</span>
+                <ArrowRight size={14} aria-hidden="true" />
+                <span className="person-mark is-receiver" aria-hidden="true">
+                  {active.incomingName.slice(0, 1)}
+                </span>
+                <span>{active.incomingName}</span>
               </p>
             </div>
           </div>
@@ -953,6 +967,16 @@ export default function App() {
             </button>
           </div>
         </header>
+
+        {toast && (
+          <div className="toast workspace-feedback" role="status">
+            <Check size={17} aria-hidden="true" />
+            <span>{toast}</span>
+            <button type="button" aria-label="Dismiss notification" onClick={() => setToast('')}>
+              <X size={15} />
+            </button>
+          </div>
+        )}
 
         {storageWarning && (
           <div className="storage-warning" role="alert" data-testid="storage-warning">
@@ -1275,15 +1299,6 @@ export default function App() {
         </footer>
       </main>
 
-      {toast && (
-        <div className="toast" role="status">
-          <Check size={17} />
-          <span>{toast}</span>
-          <button type="button" aria-label="Dismiss notification" onClick={() => setToast('')}>
-            <X size={15} />
-          </button>
-        </div>
-      )}
       <input
         type="file"
         ref={importInput}
@@ -1389,11 +1404,34 @@ export default function App() {
           onClose={closeDialog}
         >
           <div className="release-summary">
-            <strong>{dialog.item.label}</strong>
-            <p>Current instruction: {describeItem(dialog.item)}</p>
-            <p>
-              This changes the action to dispatch and removes the hold condition. The incoming
-              person must explain this item again.
+            <div className="release-identity">
+              <strong>{dialog.item.label}</strong>
+              <span>
+                {dialog.item.quantity} {unitLabel(dialog.item.unit, 'en-IN', dialog.item.quantity)}
+              </span>
+            </div>
+            <div className="release-transition" aria-label="Instruction change">
+              <div className="release-before">
+                <span className="release-version">Current · r{dialog.item.revision}</span>
+                <strong>
+                  <LockKeyhole size={18} aria-hidden="true" /> Hold
+                </strong>
+                <p>{describeItem(dialog.item)}</p>
+              </div>
+              <ArrowRight className="release-arrow" size={20} aria-hidden="true" />
+              <div className="release-after">
+                <span className="release-version">After change · r{dialog.item.revision + 1}</span>
+                <strong>
+                  <UnlockKeyhole size={18} aria-hidden="true" /> Dispatch
+                </strong>
+                {dialog.item.notBefore && (
+                  <p>{describeItem({ ...dialog.item, action: 'dispatch', condition: null })}</p>
+                )}
+                <p>Hold condition removed</p>
+              </div>
+            </div>
+            <p className="release-consequence">
+              <RotateCcw size={16} aria-hidden="true" /> Fresh explanation required for this item.
             </p>
           </div>
           <div className="modal-actions">

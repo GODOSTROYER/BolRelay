@@ -20,7 +20,8 @@
     "eval": "tsx eval/heldout/run.ts"
   },
   "dependencies": {
-    "@fontsource/inter": "^5.2.5",
+    "@fontsource-variable/manrope": "5.3.0",
+    "@fontsource-variable/noto-sans-devanagari": "5.3.0",
     "express": "^5.1.0",
     "lucide-react": "^0.577.0",
     "react": "^19.2.0",

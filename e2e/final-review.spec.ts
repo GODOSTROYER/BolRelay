@@ -349,7 +349,7 @@ for (const size of [
       deviceScaleFactor: 1,
     });
 
-    test('the sticky actions never cover the field being typed in', async ({ page }) => {
+    test('the reply actions never cover the field being typed in', async ({ page }, testInfo) => {
       await page.goto('/');
       await page.getByTestId('new-handover').click();
       await page
@@ -398,15 +398,34 @@ for (const size of [
       expect(layout.checkTop).toBeGreaterThanOrEqual(layout.fieldBottom - 1);
       expect(layout.checkTop - layout.fieldBottom).toBeLessThan(40);
 
-      // With the keyboard closed again the actions are pinned as before.
+      // Closing the keyboard keeps Check immediately after its field. The
+      // refined layout uses normal flow to avoid an overlapping/dislocated bar.
       await setVisualHeight(page, size.height);
       await expect
         .poll(() =>
-          page.evaluate(
-            () => getComputedStyle(document.querySelector('.composer-actions')!).position,
-          ),
+          page.evaluate(() => {
+            const field = document.getElementById('incoming-transcript')!.getBoundingClientRect();
+            const check = document
+              .querySelector('[data-testid="check-readback"]')!
+              .getBoundingClientRect();
+            return check.top >= field.bottom - 1 && check.top - field.bottom < 40;
+          }),
         )
-        .toBe('sticky');
+        .toBe(true);
+      const check = page.getByTestId('check-readback');
+      await check.scrollIntoViewIfNeeded();
+      await expect(check).toBeInViewport({ ratio: 1 });
+      expect(
+        await check.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+          return hit === element || (hit !== null && element.contains(hit));
+        }),
+      ).toBe(true);
+      await page.screenshot({
+        path: testInfo.outputPath(`guided-actions-${size.width}x${size.height}.png`),
+        animations: 'disabled',
+      });
     });
   });
 }

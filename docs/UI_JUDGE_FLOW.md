@@ -39,7 +39,7 @@ For language coverage, load **Hindi → Marathi example** from navigation. The s
 
 The engine can store one multi-item claim under several item read-backs. Its quantity is a total across that claim's item IDs. A renderer that adds those repeated quantities would falsely show the ten-parcel reply as thirty parcels.
 
-The presentation model deduplicates shared claims. It only draws an aggregate quantity where the current active group is unambiguous. Partial repairs, different utterances, mixed units, missing fields, uncertain values, and stale revisions retain their explicit distinctions. When a shared quantity cannot be allocated truthfully, the view labels it as shared rather than assigning invented per-item counts. It never substitutes an expected quantity for one the receiver did not state. Custom and revised plans show group names directly in both lanes to keep the correspondence clear.
+The presentation model deduplicates shared claims. It only draws an aggregate quantity where the current active group is unambiguous. Partial repairs, different utterances, mixed units, missing fields, uncertain values, and stale revisions retain their explicit distinctions. When a shared quantity cannot be allocated truthfully, the view labels it as shared rather than assigning invented per-item counts. It never substitutes an expected quantity for one the receiver did not state. Every plan, including the initial example, shows group names directly in both lanes. Screens at 340px and below use full-width lanes to preserve readable names and facts.
 
 | State               | Meaning on screen                                           |
 | ------------------- | ----------------------------------------------------------- |
@@ -66,7 +66,7 @@ The phone workspace identifies Vobiz as the telephone transport and shows the cu
 
 **Server configured** means configuration is present; it is not a successful connectivity test. **Connected** requires the actual connected session status. Current configuration labels do not retroactively identify earlier transcript turns.
 
-During a session, the interface prioritizes the real status, next action, current prompt, latest original worker reply, and checked instruction results. Full transcript history is expandable. Applying a phone result to the browser board remains an explicit, guarded action.
+During a session, the interface places the current prompt, latest original receiver reply, and next action together. A published-plan rail holds the actual item checks and their explicit application action on desktop; it becomes a review disclosure on mobile. Review, Explain, and Apply indicate real workflow stages. Provider details and original conversation history are expandable. Applying a phone result to the browser board remains an explicit, guarded action; an unconfirmed check can still be applied with confirmation pending.
 
 The phone controller remains mounted when switching channel or opening Activity, preserving session state and polling. Leaving the board stops browser recording and playback while retaining the typed draft. Opening a channel does not create a session or dial a number.
 
@@ -101,6 +101,21 @@ The original public guidance was read as reference material. No external skill i
 TypeUI's public overview was accessible; its full gated skill download was not used. The warm-neutral/charcoal/orange palette is deliberate. A full violet theme and marketing hero animation would add visual change without improving this operational task.
 
 ## Visual specification and concept fidelity
+
+### Product research informing the refinement
+
+Official guidance and publisher screenshots were inspected, including the actual app portions of store artwork. These are transferable principles rather than copied screens or claims about every live app version.
+
+| Primary reference                                                                                                                                                                                                | Learning applied in BolRelay                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [Apple typography](https://developer.apple.com/design/human-interface-guidelines/typography) and [motion](https://developer.apple.com/design/human-interface-guidelines/motion)                                  | A deliberate type hierarchy, readable small text, short purposeful feedback, and reduced-motion support.                 |
+| [CRED brand](https://newsroom.cred.club/brand/), [publisher screenshots](https://play.google.com/store/apps/details?id=com.dreamplug.androidapp), and [NeoPOP](https://github.com/CRED-CLUB/neopop-web)          | Strong quantities, tactile primary actions, and a close relationship between a decision and the button that acts on it.  |
+| [Hinge brand resources](https://hinge.co/brand-resources), [publisher screenshots](https://play.google.com/store/apps/details?id=co.hinge.app), and [Prompt Feedback](https://hinge.co/newsroom/prompt-feedback) | Warm neutral surfaces, distinct typographic roles, concise icon-and-fact rows, and guidance beside a person's own words. |
+| [Linear's interface refresh](https://linear.app/now/behind-the-latest-design-refresh)                                                                                                                            | Quieter navigation, fewer competing separators, and stronger emphasis on the current task.                               |
+
+The bundled font is **Manrope Variable**, with **Noto Sans Devanagari Variable** providing Hindi and Marathi glyphs. Both are installed through Fontsource and served with the application, without a Google Fonts network request. Fonts and original licenses remain in the package dependency chain. Main titles use a stronger weight and tighter tracking; body text remains regular, with uncompressed tracking for Devanagari headings. Item counts are tabular numbers. The palette uses warm ivory, charcoal, burnt orange, and state-specific amber or sage. Main surfaces use 18–20px corners; controls use 10–12px corners. Brief 100–160ms state feedback respects reduced motion.
+
+The refinement also gives participant tabs full keyboard navigation and focus restoration, marks translated regions with their language, keeps clarification questions beside the reply in either view, and places status notifications in the document flow. The change dialog previews Hold → Dispatch and the reopened explanation requirement. Activity displays the fields that actually changed, including quantity and time, while retaining original source transcripts.
 
 A desktop/mobile concept was generated and inspected before implementation. The functional implementation follows these decisions:
 

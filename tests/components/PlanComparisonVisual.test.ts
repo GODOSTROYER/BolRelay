@@ -56,6 +56,6 @@ it('renders an explicit no-prerequisite mismatch as an unresolved detail instead
     /<span class="comparison-visual-chip is-unresolved">[\s\S]*?<\/span><\/span>/g,
   );
   expect(unresolvedDetails).toContainEqual(
-    expect.stringContaining('<span>prerequisite · None</span>'),
+    expect.stringContaining('<span>Condition · None</span>'),
   );
 });

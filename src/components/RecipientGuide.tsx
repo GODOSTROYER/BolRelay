@@ -239,6 +239,7 @@ export function RecipientGuide({
       className={`recipient-guide ${complete ? 'is-complete' : ''}`}
       aria-label={ui(language, 'workerView')}
       data-testid="recipient-guide"
+      lang={language}
     >
       <div className="guide-heading">
         {complete ? <Check size={23} /> : <CircleHelp size={23} />}

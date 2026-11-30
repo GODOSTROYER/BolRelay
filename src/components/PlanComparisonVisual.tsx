@@ -36,6 +36,8 @@ const words = {
     quantity: 'Quantity',
     unit: 'Unit',
     action: 'Action',
+    condition: 'Condition',
+    until: 'Until',
   },
   'hi-IN': {
     approved: 'स्वीकृत योजना',
@@ -57,6 +59,8 @@ const words = {
     quantity: 'संख्या',
     unit: 'इकाई',
     action: 'काम',
+    condition: 'शर्त',
+    until: 'शर्त:',
   },
   'mr-IN': {
     approved: 'मान्य योजना',
@@ -78,6 +82,8 @@ const words = {
     quantity: 'संख्या',
     unit: 'एकक',
     action: 'काम',
+    condition: 'अट',
+    until: 'अट:',
   },
 } satisfies Record<Language, Record<string, string>>;
 
@@ -115,11 +121,13 @@ function DetailChip({
   fact,
   needed,
   language,
+  action,
 }: {
   field: 'notBefore' | 'condition' | 'owner';
   fact: VisualFact<string | null>;
   needed: boolean;
   language: Language;
+  action?: WorkAction;
 }) {
   const copy = words[language];
   const Icon = field === 'notBefore' ? Clock3 : field === 'condition' ? LockKeyhole : UserRound;
@@ -131,17 +139,18 @@ function DetailChip({
       ? field === 'notBefore'
         ? fromTime(fact.value, language)
         : field === 'condition'
-          ? conditionLabel(fact.value, language)
+          ? `${action === 'hold' ? `${copy.until} ` : ''}${conditionLabel(fact.value, language)}`
           : fact.value
       : undefined;
+  const label = field === 'condition' ? copy.condition : fieldName(field, language);
   const text =
     fact.certainty === 'known'
       ? explicitNone
-        ? `${fieldName(field, language)} · ${copy.none}`
+        ? `${label} · ${copy.none}`
         : value
       : fact.certainty === 'uncertain'
-        ? `${value ?? fieldName(field, language)} · ${copy.unclear}`
-        : `${fieldName(field, language)} · ${copy.notStated}`;
+        ? `${value ?? label} · ${copy.unclear}`
+        : `${label} · ${copy.notStated}`;
   return (
     <span
       className={`comparison-visual-chip${fact.certainty !== 'known' || explicitNone ? ' is-unresolved' : ''}`}
@@ -156,12 +165,10 @@ function LaneEntry({
   entry,
   language,
   approved,
-  showLabels,
 }: {
   entry: ComparisonLaneEntry;
   language: Language;
   approved: boolean;
-  showLabels: boolean;
 }) {
   const copy = words[language];
   const { facts } = entry;
@@ -174,7 +181,14 @@ function LaneEntry({
     if (field === 'quantity') return !quantityKnown;
     return facts[field].certainty !== 'known';
   });
-  const showIdentity = showLabels || entry.glyphCount === null;
+  // Compress a shared name without removing any of the named item identities.
+  const labelParts = entry.labels.map((label) => label.split(' · '));
+  const sameName =
+    labelParts.length > 1 &&
+    labelParts.every((parts) => parts.length === 2 && parts[0] === labelParts[0]?.[0]);
+  const identity = sameName
+    ? `${labelParts[0]![0]} · ${labelParts.map((parts) => parts[1]).join(' + ')}`
+    : entry.labels.join(' + ');
   return (
     <li
       className={`comparison-visual-entry is-${entry.status}`}
@@ -192,15 +206,13 @@ function LaneEntry({
           {copy.stale} · r{entry.readbackRevision} / {copy.current} r{entry.currentRevision}
         </span>
       )}
+      <span className="comparison-visual-identity">{identity}</span>
       {entry.glyphCount !== null && (
         <div className="comparison-visual-parcels" aria-hidden="true">
           {Array.from({ length: entry.glyphCount }, (_, index) => (
             <Box key={index} strokeWidth={1.4} />
           ))}
         </div>
-      )}
-      {showIdentity && (
-        <span className="comparison-visual-identity">{entry.labels.join(' · ')}</span>
       )}
       <div className="comparison-visual-fact">
         <span className="comparison-visual-amount">
@@ -251,6 +263,7 @@ function LaneEntry({
           fact={facts.condition}
           needed={entry.attentionFields.includes('condition')}
           language={language}
+          action={action ?? undefined}
         />
         <DetailChip
           field="owner"
@@ -280,14 +293,12 @@ export function PlanComparisonVisual({
 }) {
   const view = buildComparisonView(state, comparisons);
   const copy = words[language];
-  // Custom and revised plans need visible group identities. The intact sample
-  // uses the adjacent instruction board and compact quantity/action comparison.
-  const showLabels = !state.id.startsWith('demo-') || state.items.some((item) => item.revision > 1);
   return (
     <div
       className="comparison-visual"
       data-testid="plan-comparison-visual"
       data-status={view.summary.status}
+      lang={language}
     >
       <section
         className="comparison-visual-lane is-approved"
@@ -301,13 +312,7 @@ export function PlanComparisonVisual({
         {view.approved.length ? (
           <ul className="comparison-visual-entries">
             {view.approved.map((entry) => (
-              <LaneEntry
-                key={entry.key}
-                entry={entry}
-                language={language}
-                approved
-                showLabels={showLabels}
-              />
+              <LaneEntry key={entry.key} entry={entry} language={language} approved />
             ))}
           </ul>
         ) : (
@@ -326,13 +331,7 @@ export function PlanComparisonVisual({
         {view.hasCheckedReply ? (
           <ul className="comparison-visual-entries">
             {view.checked.map((entry) => (
-              <LaneEntry
-                key={entry.key}
-                entry={entry}
-                language={language}
-                approved={false}
-                showLabels={showLabels}
-              />
+              <LaneEntry key={entry.key} entry={entry} language={language} approved={false} />
             ))}
           </ul>
         ) : (

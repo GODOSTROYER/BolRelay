@@ -25,6 +25,8 @@ const copy = {
   stop: ['Stop', 'रोकें', 'थांबवा'],
   finishing: ['Finishing recording…', 'रिकॉर्डिंग पूरी हो रही है…', 'रेकॉर्डिंग पूर्ण होत आहे…'],
   check: ['Check read-back', 'योजना जाँचें', 'योजना तपासा'],
+  checking: ['Checking reply…', 'जवाब जाँचा जा रहा है…', 'उत्तर तपासले जात आहे…'],
+  reviewing: ['Reviewing instructions…', 'निर्देश जाँचे जा रहे हैं…', 'सूचना तपासल्या जात आहेत…'],
   review: ['Review instructions', 'निर्देश जाँचें', 'सूचना तपासा'],
   inputHint: [
     'In your own words, what will you do with each item?',

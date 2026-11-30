@@ -89,6 +89,7 @@ export function ComparisonPanel({
     <section
       className={`comparison-panel comparison-workbench${!hasReadback ? ' waiting-panel' : matched ? ' agreement-panel' : ''}`}
       aria-labelledby="comparison-title"
+      lang={language}
     >
       <div className="comparison-heading">
         {!hasReadback ? (
@@ -197,14 +198,30 @@ export function ComparisonPanel({
                             : ui(language, 'source')
                           : ui(language, 'currentInstruction')}
                       </span>
-                      <p>{source?.text || describeInstruction(item, language)}</p>
+                      <p
+                        lang={
+                          state.utterances.find(
+                            (utterance) => utterance.utteranceId === source?.utteranceId,
+                          )?.language ?? language
+                        }
+                      >
+                        {source?.text || describeInstruction(item, language)}
+                      </p>
                     </div>
                   </div>
                   <div className="evidence-quote">
                     <ArrowDownLeft size={17} />
                     <div>
                       <span className="quote-label">{ui(language, 'incoming')}</span>
-                      <p>{spoken || ui(language, 'absent')}</p>
+                      <p
+                        lang={
+                          state.utterances.find(
+                            (utterance) => utterance.utteranceId === readback?.utteranceId,
+                          )?.language ?? language
+                        }
+                      >
+                        {spoken || ui(language, 'absent')}
+                      </p>
                     </div>
                   </div>
                   {result.findings.length > 0 && (

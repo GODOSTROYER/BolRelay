@@ -71,13 +71,15 @@ export function SpokenHandover({
       title={ui(language, valid ? 'draftReview' : 'spokenDraft')}
       subtitle={ui(language, 'draftHelp')}
       onClose={onClose}
+      lang={language}
       wide
     >
-      <div className="draft-languages" role="group" aria-label="Handover language">
+      <div className="draft-languages" role="group" aria-label="Handover language" lang="en">
         {(Object.keys(LANGUAGE_LABELS) as Language[]).map((value) => (
           <button
             type="button"
             key={value}
+            lang={value}
             className={`button button-small ${value === language ? 'language-selected' : ''}`}
             aria-pressed={value === language}
             disabled={voice.busy || busy}
@@ -133,7 +135,17 @@ export function SpokenHandover({
               type="button"
               className={`button button-primary ${voice.recording ? 'button-recording' : ''}`}
               disabled={!voice.canRecord || voice.starting || voice.finalizing || busy}
-              aria-label={voice.recording ? 'Stop new recording' : 'Record new instructions'}
+              lang={language}
+              aria-label={
+                language === 'en-IN'
+                  ? voice.recording
+                    ? 'Stop new recording'
+                    : 'Record new instructions'
+                  : ui(
+                      language,
+                      voice.finalizing ? 'finishing' : voice.recording ? 'stop' : 'record',
+                    )
+              }
               onClick={() => {
                 if (voice.recording) voice.stop();
                 else {

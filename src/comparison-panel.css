@@ -5,9 +5,9 @@
   min-width: 0;
   padding: 18px 20px 4px;
   color: #f4f4ed;
-  background: #272b26;
+  background: var(--surface-dark);
   border: 1px solid #343a32;
-  border-radius: 14px;
+  border-radius: 20px;
 }
 
 .comparison-workbench .comparison-heading {
@@ -246,7 +246,7 @@
   min-width: 0;
   background: #fffefa;
   border: 1px solid #dedfd7;
-  border-radius: 14px;
+  border-radius: 20px;
   overflow: clip;
 }
 .compact-action-column .action-board {
@@ -264,7 +264,7 @@
   letter-spacing: -0.5px;
 }
 .compact-action-column .section-heading > .muted {
-  color: #777d70;
+  color: #626c5b;
   font-size: 12px;
 }
 .compact-action-column .action-item {
@@ -290,7 +290,7 @@
   background: #e8f0df;
 }
 .compact-action-column .item-check-icon.is-waiting {
-  color: #747d6c;
+  color: #5c6654;
   background: #eef0e9;
 }
 .compact-action-column .item-check-icon.needs-check {
@@ -314,7 +314,7 @@
   overflow-wrap: anywhere;
 }
 .compact-action-column .item-quantity {
-  color: #6d7567;
+  color: #59664f;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -364,7 +364,7 @@
   min-width: 32px;
   min-height: 32px;
   margin: -4px -5px 0 0;
-  color: #7b8274;
+  color: #56614e;
 }
 .compact-action-column .item-footer {
   align-items: center;
@@ -394,14 +394,14 @@
   background: transparent;
 }
 .compact-action-column .status-pill.neutral {
-  color: #747d6c;
+  color: #5c6654;
   background: transparent;
 }
 .compact-action-column .item-revision {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   line-height: 1.4;
-  color: #878d80;
+  color: #596650;
 }
 .compact-action-column .item-revision.is-revised {
   color: #92652a;
@@ -446,7 +446,7 @@
 }
 .compact-action-column .completion-panel .completion-next-action {
   margin: 5px 0 12px;
-  color: #6b7462;
+  color: #56624c;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -456,7 +456,7 @@
 }
 .compact-action-column .completion-panel .confirmation-disclosure {
   margin: 9px 0 0;
-  color: #77816c;
+  color: #53604b;
   font-size: 12px;
   line-height: 1.5;
   text-align: left;
@@ -465,7 +465,7 @@
 @media (max-width: 600px) {
   .comparison-panel.comparison-workbench {
     padding: 14px 14px 2px;
-    border-radius: 12px;
+    border-radius: 18px;
   }
   .comparison-workbench .comparison-heading {
     gap: 8px;

@@ -81,7 +81,7 @@ export function ActionBoard({
     collect: copy('Collect', 'ले लें', 'घ्या'),
   };
   return (
-    <aside className="action-column compact-action-column">
+    <aside className="action-column compact-action-column" lang={language}>
       <section className="panel action-board" aria-labelledby="action-board-title">
         <div className="section-heading">
           <h2 id="action-board-title">{copy('Instructions', 'निर्देश', 'सूचना')}</h2>
@@ -174,7 +174,7 @@ export function ActionBoard({
                     className="icon-button item-edit"
                     disabled={busy}
                     onClick={() => onEdit(item)}
-                    aria-label={`Edit ${item.id}`}
+                    aria-label={`${copy('Edit', 'बदलें', 'बदला')} ${item.id}`}
                     data-testid={`edit-${item.id}`}
                   >
                     <Pencil size={15} />
@@ -212,7 +212,7 @@ export function ActionBoard({
                       className="text-button confirm-item"
                       type="button"
                       data-testid={`confirm-${item.id}`}
-                      aria-label={`Confirm ${item.id}`}
+                      aria-label={`${ui(language, result?.confirmed ? 'confirmed' : 'confirm')} ${item.id}`}
                       disabled={
                         busy || result?.status !== 'agreement' || result.stale || result.confirmed
                       }
@@ -227,7 +227,9 @@ export function ActionBoard({
           })}
         </div>
         {state.items.length === 0 && (
-          <p className="empty-copy">Add the first item to start this handover.</p>
+          <p className="empty-copy" lang="en">
+            Add the first item to start this handover.
+          </p>
         )}
       </section>
       <section className={`completion-panel ${complete ? 'complete' : ''}`} aria-live="polite">
@@ -244,6 +246,18 @@ export function ActionBoard({
               ? ui(language, 'waiting')
               : `${confirmed} / ${state.items.length} ${ui(language, 'confirmed')}`}
           </h3>
+        </div>
+        <div className="confirmation-track" aria-hidden="true">
+          {state.items.map((item) => (
+            <span
+              key={item.id}
+              className={
+                comparisons.find((result) => result.itemId === item.id)?.confirmed
+                  ? 'is-confirmed'
+                  : ''
+              }
+            />
+          ))}
         </div>
         <p className="completion-next-action">
           {!hasReadback

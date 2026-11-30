@@ -1,29 +1,35 @@
 :root {
   font-family:
-    Inter,
+    'Manrope Variable',
+    'Noto Sans Devanagari Variable',
     -apple-system,
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  color: #282a27;
-  background: #faf9f6;
+  color: #222622;
+  background: #f8f7f3;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  font-weight: 400;
+  font-weight: 450;
   font-size: 16px;
   line-height: 1.55;
-  --accent: #bb471c;
+  --accent: #b4411d;
   --accent-hover: #9d3814;
   --accent-soft: #fff0e6;
-  --ink: #252724;
-  --muted: #666b63;
+  --ink: #222622;
+  --muted: #59645b;
   --border: #dedfd8;
-  --green: #0a8a69;
+  --green: #22654e;
   --green-soft: #e6f5ef;
   --amber: #925411;
   --amber-soft: #fff6e5;
-  --radius: 13px;
+  --radius: 20px;
+  --focus: #8d381b;
+  --focus-on-dark: #f2ca8e;
+  --surface: #fffefd;
+  --surface-quiet: #f1f1eb;
+  --surface-dark: #222923;
 }
 * {
   box-sizing: border-box;
@@ -63,7 +69,7 @@ input:focus-visible,
 textarea:focus-visible,
 summary:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid #ef9b75;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 input,
@@ -591,12 +597,12 @@ strong {
   font-size: 13px;
   line-height: 1.5;
   font-weight: 600;
-  color: #7b818b;
+  color: #59635b;
   border-radius: 7px 7px 0 0;
 }
 .role-tabs button[aria-selected='true'] {
   background: #fff2eb;
-  color: #d65b25;
+  color: #a53c19;
   border-bottom-color: #e86b35;
 }
 .role-tabs button:hover {
@@ -695,12 +701,12 @@ strong {
   transition: border-color 0.15s;
 }
 .composer textarea::placeholder {
-  color: #7b8793;
+  color: #626d65;
 }
 .composer textarea:focus {
-  border-color: #e78d62;
-  outline: 3px solid #fae7dd;
-  outline-offset: 0;
+  border-color: var(--focus);
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 .composer-actions {
   display: flex;
@@ -716,7 +722,7 @@ strong {
 .capture-note {
   font-size: 12px;
   line-height: 1.7;
-  color: #717b88;
+  color: #596651;
   margin-top: 12px;
 }
 .examples {
@@ -1149,7 +1155,7 @@ strong {
   display: flex;
   gap: 8px;
   padding: 1px 2px;
-  color: #707c8a;
+  color: #59645b;
   font-size: 12px;
 }
 .workspace-note > svg {
@@ -1165,7 +1171,7 @@ strong {
   background: transparent;
   padding: 0;
   margin-left: 4px;
-  color: #8a7767;
+  color: #6d5c48;
   font-size: 12px;
   display: inline-flex;
   align-items: center;
@@ -1177,7 +1183,7 @@ strong {
   display: flex;
   align-items: center;
   gap: 14px;
-  color: #7c8896;
+  color: #5e695c;
   font-size: 12px;
   padding: 24px 0 20px;
   margin-top: 9px;
@@ -1191,7 +1197,7 @@ strong {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #8993a0;
+  color: #626d65;
   font-size: 12px;
   margin-left: auto;
   background: transparent;
@@ -1335,12 +1341,12 @@ strong {
   font-size: 14px;
 }
 .field input::placeholder {
-  color: #b1b6bd;
+  color: #68726a;
 }
 .field input:focus {
-  outline: 2px solid #fae6dc;
-  outline-offset: 0;
-  border-color: #df9b78;
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-color: var(--focus);
 }
 .field-help {
   display: block;
@@ -1397,7 +1403,7 @@ strong {
 }
 .new-items-heading span {
   font-size: 12px;
-  color: #7b8793;
+  color: #626d65;
 }
 .new-items {
   display: grid;
