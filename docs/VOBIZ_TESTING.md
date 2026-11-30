@@ -1,6 +1,6 @@
 # Vobiz phone handover: test branch
 
-This branch adds a real Vobiz REST/WebSocket adapter, Sarvam speech recognition and synthesis, a persistent phone handover service, and a browser control panel. **No real PSTN call, live Sarvam response, or target-worker session has been verified for this branch.** Automated provider tests use explicit HTTP/WebSocket fixtures. The keyless rehearsal is typed and never presented as a telephone call.
+This branch adds a real Vobiz REST/WebSocket adapter, selectable Sarvam or Gnani speech recognition and synthesis, a persistent phone handover service, and a browser control panel. **No real PSTN call, live Sarvam or Gnani response, or target-worker session has been verified for this branch.** Automated provider tests use explicit HTTP/WebSocket fixtures. The keyless rehearsal is typed and never presented as a telephone call.
 
 The branch is based on `a21cc750b34fc8c67a48c1a63e3ff45ec69116a8`, the existing interpretation/revision-safety draft PR. It does not merge either change into main.
 
@@ -32,7 +32,7 @@ English, Hindi and Marathi prompts are implemented. The local interpreter is bou
 
 ## Configure a real requested call
 
-Vobiz supplies the telephone connection. Sarvam supplies STT/TTS. BolRelay's domain engine decides whether the stated plan matches; the carrier and speech provider cannot mark it confirmed.
+Vobiz supplies the telephone connection. The selected speech provider, Sarvam or Gnani, supplies both speech-to-text (STT) and text-to-speech (TTS). BolRelay's domain engine decides whether the stated plan matches; the carrier and speech provider cannot mark it confirmed.
 
 Copy `.env.example` to `.env` and set the following on the server:
 
@@ -40,15 +40,21 @@ Copy `.env.example` to `.env` and set the following on the server:
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `VOBIZ_AUTH_ID`, `VOBIZ_AUTH_TOKEN` | Vobiz account API authentication                                                                                |
 | `VOBIZ_CALLER_ID`                   | Your enabled Vobiz service number in E.164 format                                                               |
-| `SARVAM_API_KEY`                    | Speech recognition and synthesis                                                                                |
+| `BOLRELAY_PHONE_SPEECH_PROVIDER`    | `sarvam` (default) or `gnani`; selects both live-phone STT and TTS                                              |
+| `SARVAM_API_KEY`                    | Required only when `sarvam` is selected                                                                         |
+| `GNANI_API_KEY`                     | Required only when `gnani` is selected                                                                          |
 | `BOLRELAY_PUBLIC_URL`               | Public HTTPS origin forwarding HTTP and WebSocket traffic to this Node server, e.g. `https://phone.example.com` |
 | `BOLRELAY_PHONE_SECRET`             | Separate random signing secret of at least 32 characters                                                        |
 | `BOLRELAY_PHONE_ACCESS_TOKEN`       | Separate operator token of at least 24 characters; enter this in the app's live-phone panel                     |
 | `BOLRELAY_PHONE_ALLOWED_NUMBERS`    | Comma-separated E.164 numbers belonging to consenting test recipients/callers                                   |
 
-Generate different random values for the two application secrets, for example with `openssl rand -hex 32`. Never put credentials in `VITE_*` variables, frontend code, a commit, or a screenshot. Restart the Node service after configuration changes.
+Generate different random values for the two application secrets, for example with `openssl rand -hex 32`. Never put credentials in `VITE_*` variables, frontend code, a commit, or a screenshot.
 
-The default speech models are `saaras:v4` and `bulbul:v4-flash`; the validated configuration also supports the documented v3 variants. `SARVAM_TTS_SPEAKER` is optional. The adapter uses model-appropriate request fields and validates decoded mono PCM/WAV before playback.
+Both speech API keys may be stored on the server, but only the selected provider's key is required. There is no automatic failover to the other provider. Change `BOLRELAY_PHONE_SPEECH_PROVIDER` to switch both STT and TTS, then restart the Node service or recreate the container. For Compose, use `docker compose up -d --build --force-recreate`; a container restart alone does not reload its environment. Apply the same restart or recreation after changing keys or other environment settings.
+
+When `sarvam` is selected, the default models are `saaras:v4` and `bulbul:v4-flash`; the validated configuration also supports the documented v3 variants. `SARVAM_STT_MODEL`, `SARVAM_TTS_MODEL`, and optional `SARVAM_TTS_SPEAKER` apply only to this provider.
+
+When `gnani` is selected, the adapter uses the documented REST APIs for **Prisma v3.0** recognition and **Timbre v3.0** synthesis with the **Sunaina** voice. These Gnani model and voice settings are fixed in this branch. Both provider options use the existing English (`en-IN`), Hindi (`hi-IN`), and Marathi (`mr-IN`) phone-language choices. Each adapter validates mono PCM/WAV before phone playback; choosing a provider does not establish live audio quality or language accuracy.
 
 Once configured:
 
@@ -58,7 +64,7 @@ Once configured:
 4. Speak the plan, correct any unresolved meaning, and explicitly say the acknowledgment phrase when the agent requests it.
 5. Watch the same server session's original recognized text and comparisons in the dashboard. Review before applying the result to the browser board.
 
-Configuration completeness is not evidence that the carrier or speech service works. Validate caller ID, codec, actual callback headers, recognition, latency and hangup on your provisioned account before recording the final demonstration.
+Configuration completeness is not evidence that the carrier or speech service works. Validate caller ID, codec, actual callback headers, recognition, latency and hangup on your provisioned account and selected speech provider before recording the final demonstration.
 
 ## Optional incoming-call test
 
@@ -125,4 +131,6 @@ Vakya's existing Vobiz integration informed the provider choice and requirements
 - [Vobiz callback validation](https://www.vobiz.ai/docs/concepts/validating-callbacks)
 - [Sarvam transcription](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe)
 - [Sarvam synthesis](https://docs.sarvam.ai/api-reference/text-to-speech/convert)
+- [Gnani Prisma transcription](https://docs.gnani.ai/api/STT/speech-to-text)
+- [Gnani Timbre synthesis](https://docs.gnani.ai/api/TTS/tts-inference)
 - [Competitive assessment](VOBIZ_COMPARISON.md)

@@ -1,3 +1,5 @@
+import type { PhoneSpeechProvider } from '../../src/phone/types.ts';
+
 /** Server-only configuration. Status responses never contain credentials. */
 export interface PhoneConfiguration {
   authId: string;
@@ -6,7 +8,9 @@ export interface PhoneConfiguration {
   publicUrl: string;
   sessionSecret: string;
   allowedNumbers: ReadonlySet<string>;
+  speechProvider: PhoneSpeechProvider;
   sarvamApiKey: string;
+  gnaniApiKey: string;
   sttModel: 'saaras:v3' | 'saaras:v4';
   ttsModel: 'bulbul:v3' | 'bulbul:v4-flash';
   ttsSpeaker?: string;
@@ -20,7 +24,7 @@ export interface PhoneConfigurationStatus {
   invalid: string[];
   inboundNumber: string | null;
   provider: 'vobiz';
-  speechProvider: 'sarvam';
+  speechProvider: PhoneSpeechProvider | null;
 }
 
 /** Normalise the two E.164 spellings used by Vobiz, without accepting dial lists or SIP URIs. */
@@ -33,6 +37,9 @@ function configuration(env: NodeJS.ProcessEnv): {
   value: PhoneConfiguration | null;
   status: PhoneConfigurationStatus;
 } {
+  const selectedSpeech = env.BOLRELAY_PHONE_SPEECH_PROVIDER?.trim().toLowerCase() || 'sarvam';
+  const speechProvider =
+    selectedSpeech === 'sarvam' || selectedSpeech === 'gnani' ? selectedSpeech : null;
   const required = [
     'VOBIZ_AUTH_ID',
     'VOBIZ_AUTH_TOKEN',
@@ -40,10 +47,12 @@ function configuration(env: NodeJS.ProcessEnv): {
     'BOLRELAY_PUBLIC_URL',
     'BOLRELAY_PHONE_SECRET',
     'BOLRELAY_PHONE_ALLOWED_NUMBERS',
-    'SARVAM_API_KEY',
+    ...(speechProvider === 'sarvam' ? ['SARVAM_API_KEY'] : []),
+    ...(speechProvider === 'gnani' ? ['GNANI_API_KEY'] : []),
   ];
   const missing = required.filter((name) => !env[name]?.trim());
   const invalid: string[] = [];
+  if (!speechProvider) invalid.push('BOLRELAY_PHONE_SPEECH_PROVIDER');
   const callerId = normalizePhoneNumber(env.VOBIZ_CALLER_ID ?? '');
   if (env.VOBIZ_CALLER_ID && !callerId) invalid.push('VOBIZ_CALLER_ID');
   let publicUrl = '';
@@ -83,11 +92,14 @@ function configuration(env: NodeJS.ProcessEnv): {
   )
     invalid.push('BOLRELAY_PHONE_ALLOWED_NUMBERS');
   const sttModel = env.SARVAM_STT_MODEL?.trim() || 'saaras:v4';
-  if (!['saaras:v3', 'saaras:v4'].includes(sttModel)) invalid.push('SARVAM_STT_MODEL');
   const ttsModel = env.SARVAM_TTS_MODEL?.trim() || 'bulbul:v4-flash';
-  if (!['bulbul:v3', 'bulbul:v4-flash'].includes(ttsModel)) invalid.push('SARVAM_TTS_MODEL');
   const ttsSpeaker = env.SARVAM_TTS_SPEAKER?.trim() || undefined;
-  if (ttsSpeaker && !/^[a-z][a-z0-9_]{0,99}$/.test(ttsSpeaker)) invalid.push('SARVAM_TTS_SPEAKER');
+  if (speechProvider === 'sarvam') {
+    if (!['saaras:v3', 'saaras:v4'].includes(sttModel)) invalid.push('SARVAM_STT_MODEL');
+    if (!['bulbul:v3', 'bulbul:v4-flash'].includes(ttsModel)) invalid.push('SARVAM_TTS_MODEL');
+    if (ttsSpeaker && !/^[a-z][a-z0-9_]{0,99}$/.test(ttsSpeaker))
+      invalid.push('SARVAM_TTS_SPEAKER');
+  }
   const maxCallSeconds = Number(env.BOLRELAY_PHONE_MAX_SECONDS || 600);
   if (!Number.isInteger(maxCallSeconds) || maxCallSeconds < 30 || maxCallSeconds > 1800)
     invalid.push('BOLRELAY_PHONE_MAX_SECONDS');
@@ -101,7 +113,7 @@ function configuration(env: NodeJS.ProcessEnv): {
     invalid,
     inboundNumber: callerId,
     provider: 'vobiz',
-    speechProvider: 'sarvam',
+    speechProvider,
   };
   return {
     status,
@@ -113,7 +125,9 @@ function configuration(env: NodeJS.ProcessEnv): {
           publicUrl,
           sessionSecret,
           allowedNumbers,
-          sarvamApiKey: env.SARVAM_API_KEY!.trim(),
+          speechProvider: speechProvider!,
+          sarvamApiKey: env.SARVAM_API_KEY?.trim() ?? '',
+          gnaniApiKey: env.GNANI_API_KEY?.trim() ?? '',
           sttModel: sttModel as PhoneConfiguration['sttModel'],
           ttsModel: ttsModel as PhoneConfiguration['ttsModel'],
           ttsSpeaker,

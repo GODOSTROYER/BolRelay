@@ -1,6 +1,7 @@
 import type { HandoverState, ItemComparison, Language } from '../domain/types';
 
 export type PhoneMode = 'rehearsal' | 'live';
+export type PhoneSpeechProvider = 'sarvam' | 'gnani';
 export type PhoneStatus = 'ready' | 'calling' | 'connected' | 'ended' | 'failed';
 export type PhoneOutcome =
   'pending' | 'needs-clarification' | 'awaiting-confirmation' | 'confirmed';
@@ -37,7 +38,7 @@ export interface PhoneSession {
 
 export interface PhoneCapabilities {
   provider: 'vobiz';
-  speechProvider: 'sarvam';
+  speechProvider: PhoneSpeechProvider | null;
   liveConfigured: boolean;
   rehearsalAvailable: boolean;
   requiresToken: boolean;

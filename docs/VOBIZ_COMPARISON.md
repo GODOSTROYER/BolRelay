@@ -2,6 +2,8 @@
 
 **Status: implementation and automated release checks verified; live operation unverified.** Prepared for `codex/vobiz-handover-test-2026-11-30` on 30 November 2026 IST. The implementation revision is [`b1decbc83bafa0b95ea15b3ae6d51b189e544a68`](https://github.com/GODOSTROYER/BolRelay/commit/b1decbc83bafa0b95ea15b3ae6d51b189e544a68). Its [Actions run](https://github.com/GODOSTROYER/BolRelay/actions/runs/46311058036) completed successfully. This assessment update changes documentation only.
 
+**Later branch update:** Gnani is now available alongside Sarvam through `BOLRELAY_PHONE_SPEECH_PROVIDER`; see [setup and testing](VOBIZ_TESTING.md). The scores and counts below remain an assessment of the pinned implementation above. The additional provider does not establish live speech performance or change the ranking. See [PR #3](https://github.com/GODOSTROYER/BolRelay/pull/3) for current revision checks.
+
 This review was performed by a separate reviewer within the implementation team. The reviewer inspected the competing repositories, wrote adversarial service tests, and reported a confirmation defect for the implementer to fix. This is not an external certification or an organizer assessment.
 
 ## Assessment

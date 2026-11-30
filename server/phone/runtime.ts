@@ -21,7 +21,7 @@ export function phoneCapabilities(): PhoneCapabilities {
   const liveConfigured = status.configured && missing.length === 0 && invalid.length === 0;
   return {
     provider: 'vobiz',
-    speechProvider: 'sarvam',
+    speechProvider: status.speechProvider,
     liveConfigured,
     rehearsalAvailable: true,
     requiresToken: true,

@@ -14,6 +14,8 @@ for (const key of [
   'VOBIZ_AUTH_TOKEN',
   'VOBIZ_CALLER_ID',
   'SARVAM_API_KEY',
+  'GNANI_API_KEY',
+  'BOLRELAY_PHONE_SPEECH_PROVIDER',
   'BOLRELAY_PUBLIC_URL',
   'BOLRELAY_PHONE_SECRET',
   'BOLRELAY_PHONE_ACCESS_TOKEN',
@@ -86,6 +88,7 @@ try {
   assert.equal(phone.liveConfigured, false);
   assert.equal(phone.rehearsalAvailable, true);
   assert.equal(phone.provider, 'vobiz');
+  assert.equal(phone.speechProvider, 'sarvam');
 
   const disabled = await request('/api/analyze', {
     method: 'POST',

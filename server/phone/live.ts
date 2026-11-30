@@ -19,7 +19,7 @@ import {
   streamXml,
   type FetchLike,
 } from './vobiz.ts';
-import { createSarvamSpeech, type SpeechProvider } from './speech.ts';
+import { createPhoneSpeech, type SpeechProvider } from './speech.ts';
 import { PhoneMediaSession } from './media.ts';
 
 export interface PhoneTransportHost {
@@ -93,7 +93,7 @@ export function createPhoneTransport(
   const config = options.config === undefined ? readPhoneConfiguration() : options.config;
   const now = options.now ?? Date.now;
   const fetcher = options.fetcher ?? fetch;
-  const speech = options.speech ?? (config ? createSarvamSpeech(config, fetcher) : undefined);
+  const speech = options.speech ?? (config ? createPhoneSpeech(config, fetcher) : undefined);
   const bindings = new Map<string, Binding>();
   const calls = new Map<string, string>();
   const media = new Map<string, PhoneMediaSession>();

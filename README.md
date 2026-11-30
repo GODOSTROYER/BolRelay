@@ -8,9 +8,9 @@ The first version focuses on a small dispatch desk. It is a working, single-brow
 
 ## Experimental Vobiz phone channel
 
-This test branch adds a persistent phone-session service and a **Phone handover** panel: requested Vobiz calls, a per-session inbound route, Sarvam speech, explicit acknowledgment, and guarded application of results to the browser board. The phone service checks a reviewed snapshot of one to three instructions; the existing browser workspace remains local.
+This test branch adds a persistent phone-session service and a **Phone handover** panel: requested Vobiz calls, a per-session inbound route, selectable Sarvam or Gnani speech, explicit acknowledgment, and guarded application of results to the browser board. The phone service checks a reviewed snapshot of one to three instructions; the existing browser workspace remains local.
 
-Start with `docker compose up --build` and open `http://localhost:3000`. With no credentials, use the explicitly labelled typed rehearsal. Live calling requires server configuration and an explicit call action. **Actual PSTN/Sarvam operation has not yet been verified for this branch.**
+Start with `docker compose up --build` and open `http://localhost:3000`. With no credentials, use the explicitly labelled typed rehearsal. Live calling requires server configuration and an explicit call action. Set `BOLRELAY_PHONE_SPEECH_PROVIDER` to `sarvam` (default) or `gnani` to select both live-phone recognition and synthesis; only the selected provider's key is required. **Actual PSTN, Sarvam, or Gnani operation has not yet been verified for this branch.**
 
 See [Vobiz setup and testing](docs/VOBIZ_TESTING.md) for the full workflow, supported scope and live-test steps, and [the comparative assessment](docs/VOBIZ_COMPARISON.md) for evidence and limitations.
 

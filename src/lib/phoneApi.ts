@@ -116,7 +116,10 @@ export async function getPhoneCapabilities(
     return {
       available: true,
       provider: 'vobiz',
-      speechProvider: 'sarvam',
+      speechProvider:
+        body.speechProvider === 'sarvam' || body.speechProvider === 'gnani'
+          ? body.speechProvider
+          : null,
       rehearsalAvailable: body.rehearsalAvailable === true,
       liveConfigured: body.liveConfigured === true,
       requiresToken: body.requiresToken === true,
@@ -139,7 +142,7 @@ export async function getPhoneCapabilities(
       requiresToken: true,
       inboundNumber: null,
       provider: 'vobiz',
-      speechProvider: 'sarvam',
+      speechProvider: null,
       missing: [],
       invalid: [],
       parser: 'local-rules',
