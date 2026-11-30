@@ -1,0 +1,18 @@
+# One-command start: docker compose up --build
+# Opens BolRelay on http://localhost:3000. No .env file or API key is needed:
+# the full handover workflow runs on local rules. The optional model
+# extraction variables below default to empty and show "not configured".
+services:
+  bolrelay:
+    build: .
+    image: bolrelay:local
+    ports:
+      - "3000:3000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      BOLRELAY_MODEL_URL: ${BOLRELAY_MODEL_URL:-}
+      BOLRELAY_MODEL: ${BOLRELAY_MODEL:-}
+      BOLRELAY_MODEL_API_KEY: ${BOLRELAY_MODEL_API_KEY:-}
+      BOLRELAY_ACCESS_TOKEN: ${BOLRELAY_ACCESS_TOKEN:-}
+    restart: unless-stopped

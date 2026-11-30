@@ -6,7 +6,15 @@ BolRelay checks whether a worker’s independently stated next actions match a w
 
 The first version focuses on a small dispatch desk. It is a working, single-browser prototype with an optional server-side model extraction adapter. The default local-rule workflow requires no API key.
 
-## Run locally
+## Start with one command (Docker)
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:3000`. No `.env` file and no API key are needed: the complete handover workflow runs on local rules. Optional model extraction stays off and is shown as not configured until its variables (listed in `.env.example`) are set.
+
+## Run locally without Docker
 
 Use Node.js 24 (see `.nvmrc`).
 
@@ -133,9 +141,23 @@ See [the build checklist](docs/BUILD_PROGRESS.md) for completed repairs, open va
 
 See [architecture](docs/ARCHITECTURE.md) for state invariants and design decisions.
 
-## Competition preparation
+## Scaler × Wispr "India Runs on Voice" submission
 
-This is a preparatory prototype for the Scaler × Wispr event. The published schedule says a common Round 2 problem is released on 27 November 2026. Reconcile the final scope and eligibility of advance work with the released rules. This repository makes no claim of completed competition submission, real-user validation, or recorded Wispr Flow development usage.
+**The brief:** make a task people in India do today by typing, tapping or filling forms work by voice. In BolRelay, the outgoing worker *speaks* the handover and the incoming worker *speaks* it back. BolRelay checks that the two match and asks only about what differs. This replaces the written handover checklist and the "did you get that?" phone call.
+
+**Timeline:** the hackathon opened on 5 November 2026. The core engine, voice capture and tests were written on 17 November, during the hackathon. The Round 2 submission work (one-command Docker start, submission documentation) was added after the Round 2 brief was released on 27 November. The commit history is unedited and shows these dates.
+
+### How we built BolRelay with Wispr Flow
+
+We built this project by voice.
+
+- **Prompting AI coding tools:** we dictated our prompts to the coding assistant with Wispr Flow instead of typing them.
+- **Website and product content:** we dictated the app's on-screen text and this documentation.
+- **Planning notes:** we dictated bullet-point notes for features, edge cases and fixes.
+- **Coordinating the team:** we scheduled our working calls by dictation and held them on time.
+- **Meetings:** we used Wispr Flow to take notes during our online meetings (Ayush and Arnav). These notes became our task list and design decisions.
+
+This repository does not claim real-user validation; see the next section.
 
 ## Next validation priorities
 
