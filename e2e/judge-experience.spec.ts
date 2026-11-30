@@ -189,6 +189,8 @@ test('the correction action only fills a real draft, which survives channel swit
   await expectUnconfirmedItems(page);
   await expect(page.getByTestId('confirm-handover')).toBeEnabled();
   await page.getByTestId('confirm-handover').click();
+  await expect(page.locator('#handover-completion')).toBeFocused();
+  await expect(page.getByTestId('confirm-handover')).toHaveCount(0);
   for (const id of itemIds)
     await expect(page.getByTestId(`item-${id}`)).toHaveAttribute('data-confirmed', 'true');
   for (const id of ['J1', 'J2'])

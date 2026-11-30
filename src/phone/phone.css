@@ -984,8 +984,8 @@
     font-size: 11px;
   }
   .phone-current-prompt p {
-    font-size: 14px;
-    line-height: 1.45;
+    font-size: 16px;
+    line-height: 1.5;
   }
   .phone-latest-reply {
     gap: 9px;
@@ -1010,7 +1010,7 @@
   }
   .phone-panel .field textarea {
     min-height: 78px;
-    font-size: 13px;
+    font-size: 16px;
     line-height: 1.4;
   }
   .phone-panel .button {
@@ -1063,4 +1063,10 @@
   .phone-panel {
     display: none;
   }
+}
+
+.phone-current-prompt [tabindex]:focus-visible {
+  outline-color: var(--focus-on-dark);
+  outline-offset: 4px;
+  border-radius: 4px;
 }

@@ -302,7 +302,7 @@ test('keeps the typed workflow available when microphone permission is denied (m
 
 test('does not apply a delayed outgoing interpretation to a different handover (mocked model)', async ({
   page,
-}) => {
+}, testInfo) => {
   await page.route('**/api/status', (route) =>
     route.fulfill({
       contentType: 'application/json',
@@ -320,6 +320,7 @@ test('does not apply a delayed outgoing interpretation to a different handover (
   await page
     .getByLabel('Application access token', { exact: true })
     .fill('synthetic-test-token-not-a-real-secret');
+  await page.screenshot({ path: testInfo.outputPath('settings-privacy-synthetic-model.png') });
   await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
 
   let release!: () => void;
@@ -346,6 +347,10 @@ test('does not apply a delayed outgoing interpretation to a different handover (
     await page.getByTestId('outgoing-transcript').fill('Send nine Nagpur parcels after 3 pm.');
     await page.getByTestId('review-instructions').click();
     await requestStarted;
+    await expect(page.getByTestId('review-instructions')).toContainText('Reviewing instructions');
+    await expect(page.getByTestId('review-instructions')).toBeDisabled();
+    await expect(page.getByTestId('check-progress')).toContainText('Reviewing instructions');
+    await page.screenshot({ path: testInfo.outputPath('reviewing-instructions-desktop.png') });
     await page.getByTestId('load-demo').click();
     await expect
       .poll(() =>

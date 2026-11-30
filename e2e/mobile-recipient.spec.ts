@@ -131,6 +131,14 @@ async function record(
   const result = await measure(page, step, question, action);
   results.push(result);
   await snap(page, `${label}-${String(results.length).padStart(2, '0')}-${step}.png`);
+  if (step === 'change-answer') {
+    // Preserve the exact transition that previously overscrolled the question,
+    // rather than only a later screenshot taken when the whole test finishes.
+    const name = `${label}-change-answer.png`;
+    const path = test.info().outputPath(name);
+    await page.screenshot({ path, animations: 'disabled' });
+    await test.info().attach(name, { path, contentType: 'image/png' });
+  }
   return result;
 }
 
@@ -191,6 +199,8 @@ for (const viewport of viewports) {
       await readable.locator('summary').tap();
       // 3. Type the read-back: the prompt, the field and the submit action.
       await transcript.fill('I will send all four parcels after 4 pm.');
+      await expect(check).toHaveClass(/button-primary/);
+      await expect(page.getByTestId('record-voice')).not.toHaveClass(/button-primary/);
       await record(page, results, label, 'type-readback', transcript, check);
       // 4. Submit and see the clarification question.
       await check.tap();

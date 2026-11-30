@@ -136,7 +136,7 @@ test('session survives reload and a newer reply in the same instruction version 
 for (const speechProvider of ['sarvam', 'gnani'] as const) {
   test(`live UI with ${speechProvider} never auto-dials, preserves original ASR text, and requires an explicit expected call`, async ({
     page,
-  }) => {
+  }, testInfo) => {
     const source = createDemoHandover();
     const at = new Date().toISOString();
     let session: PhoneSession = {
@@ -227,6 +227,10 @@ for (const speechProvider of ['sarvam', 'gnani'] as const) {
     await expect(page.getByTestId('phone-readiness')).toHaveText('Server configured');
     await page.getByRole('button', { name: 'Use live calling', exact: true }).click();
     await expect(page.getByTestId('phone-mode')).not.toHaveClass(/is-connected/);
+    await page.screenshot({
+      path: testInfo.outputPath(`mock-configured-${speechProvider}.png`),
+      fullPage: true,
+    });
     await page.getByTestId('phone-access-token').fill('fixture-deployment-access-only');
     await page.getByTestId('phone-approve').check();
     await page.getByTestId('phone-publish').click();
@@ -247,6 +251,10 @@ for (const speechProvider of ['sarvam', 'gnani'] as const) {
     await expect(page.getByTestId('phone-latest-reply')).toContainText('Original recognized words');
     await expect(page.locator('.phone-transcript')).toContainText('Original recognized words');
     await expect(page.locator('.phone-transcript')).toContainText('I said eight, not eighteen.');
+    await page.screenshot({
+      path: testInfo.outputPath(`mock-connected-${speechProvider}.png`),
+      fullPage: true,
+    });
     expect(calls).toBe(1);
     await page.reload();
     await page.getByTestId('phone-channel').click();

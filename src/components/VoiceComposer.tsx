@@ -392,7 +392,7 @@ export function VoiceComposer({
         <div className="composer-actions">
           <button
             type="button"
-            className={`button ${!compact ? 'button-primary' : 'button-record'} ${voice.recording ? 'button-recording' : ''}`}
+            className={`button ${voice.recording || (!compact && !text.trim()) ? 'button-primary' : 'button-record'} ${voice.recording ? 'button-recording' : ''}`}
             data-testid="record-voice"
             disabled={busy || voice.starting || voice.finalizing || !voice.canRecord}
             onClick={() => {
@@ -427,7 +427,7 @@ export function VoiceComposer({
           </button>
           <button
             type="button"
-            className={`button ${compact ? 'button-primary' : ''}`}
+            className={`button ${compact || text.trim() ? 'button-primary' : ''}`}
             data-testid={role === 'incoming' ? 'check-readback' : 'review-instructions'}
             disabled={busy || voice.busy || !text.trim()}
             onClick={onSubmit}

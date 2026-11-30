@@ -194,11 +194,19 @@ for (const viewport of [
       );
 
       await page.getByTestId('phone-approve').check();
-      await page.getByTestId('phone-publish').click();
+      await page.getByTestId('phone-publish').focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByTestId('phone-next-reply-instruction')).toBeFocused();
       await expect(page.getByTestId('phone-session-status')).toContainText(
         'Waiting for an explanation',
       );
       await expect(page.getByTestId('phone-waiting-reply')).toBeVisible();
+      await expect(page.getByTestId('phone-next-reply-instruction')).toContainText(
+        'Type the complete plan',
+      );
+      await expect(page.getByTestId('phone-next-reply-instruction')).not.toContainText(
+        /pause|hash|seconds/,
+      );
       await expect(page.getByTestId('phone-latest-reply')).toHaveCount(0);
       await expect(page.getByTestId('phone-checks')).toContainText('Waiting for explanation');
       await expect(page.getByTestId('phone-checks')).not.toContainText('Details missing');
@@ -215,6 +223,7 @@ for (const viewport of [
       await expect(page.getByTestId('phone-current-prompt')).toContainText(
         'Nagpur parcels: 8 parcels.',
       );
+      await expect(page.locator('.phone-full-prompt p')).toHaveText(phone.session().currentPrompt);
       await page.locator('.phone-full-prompt > summary').click();
       const plan = page.getByTestId('phone-checks');
       if (viewport.name === 'mobile') {
@@ -240,7 +249,11 @@ test('phone matched desktop keeps confirmation and explicit board application se
   await startRehearsal(page);
   const boardBefore = await page.evaluate(() => localStorage.getItem('bolrelay.workspace.v1'));
   await reply(page, DEMO_TRANSCRIPTS['en-IN'].corrected);
+  await expect(page.getByTestId('phone-next-reply-instruction')).toBeFocused();
   await expect(page.getByTestId('phone-session-status')).toContainText('confirmation needed');
+  await expect(page.getByTestId('phone-next-reply-instruction')).toContainText(
+    'Type “confirm handover”',
+  );
   await expect(page.getByTestId('phone-latest-reply')).toContainText(
     DEMO_TRANSCRIPTS['en-IN'].corrected,
   );
@@ -265,6 +278,11 @@ test('phone matched desktop keeps confirmation and explicit board application se
   await page.getByTestId('board-channel').click();
   for (const id of ['NAGPUR', 'J1', 'J2'])
     await expect(page.getByTestId('item-' + id)).toHaveAttribute('data-confirmed', 'true');
+  await page.getByTestId('phone-channel').click();
+  await page.getByTestId('phone-new-session').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('phone-review-heading')).toBeFocused();
+  await expect(page.getByTestId('phone-approve')).not.toBeChecked();
   expect(phone.calls).toBe(0);
   expect(errors).toEqual([]);
 });

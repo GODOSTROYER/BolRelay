@@ -181,7 +181,7 @@ export default function App() {
     role === 'incoming' && scope ? active.items.find((item) => item.id === scope) : undefined;
   const scopedComparison = comparisons.find((result) => result.itemId === scopedItem?.id);
   const scopeQuestion =
-    scopedItem && scopedComparison && clarificationField(scopedComparison)
+    scopedItem && scopedComparison
       ? currentQuestion(active, scopedItem, scopedComparison, language)
       : undefined;
   const matches =
@@ -657,8 +657,13 @@ export default function App() {
           state.items.find((item) => item.id === id)!.revision,
         ),
       )
-    )
-      setToast(guided ? '' : 'Item confirmed for its current instruction.');
+    ) {
+      setToast('');
+      if (!guided)
+        window.requestAnimationFrame(() =>
+          document.getElementById(`item-confirmation-${id}`)?.focus({ preventScroll: true }),
+        );
+    }
   };
   const confirmAll = () => {
     if (
@@ -671,8 +676,12 @@ export default function App() {
           state,
         ),
       )
-    )
-      setToast('All current items have a matching, confirmed read-back.');
+    ) {
+      setToast('');
+      window.requestAnimationFrame(() =>
+        document.getElementById('handover-completion')?.focus({ preventScroll: true }),
+      );
+    }
   };
   const selectHandover = (id: string) => {
     setActiveId(id);

@@ -62,6 +62,11 @@ const copy = {
     'आवाज़ नहीं चल सकी। लिखी बात उपलब्ध है।',
     'आवाज ऐकवता आला नाही. मजकूर उपलब्ध आहे.',
   ],
+  readInstead: [
+    'Voice unavailable in this language. Read the instructions below.',
+    'इस भाषा में आवाज़ उपलब्ध नहीं है। नीचे दिए निर्देश पढ़ें।',
+    'या भाषेत आवाज उपलब्ध नाही. खालील सूचना वाचा.',
+  ],
   spokenDraft: ['Speak a new handover', 'बोलकर नया काम सौंपें', 'बोलून नवीन काम सोपवा'],
   draftHelp: [
     'One named item group per sentence. State quantity and action; use AM/PM for a time and a clear condition for holds.',

@@ -167,6 +167,8 @@ for (const language of [
         .click();
       await page.getByTestId('new-spoken-instructions').fill(language.transcript);
       await page.getByTestId('review-new-instructions').click();
+      await expect(page.getByTestId('create-spoken-handover')).toBeInViewport({ ratio: 1 });
+      await screenshot(page, testInfo, 'draft-review-' + language.code + '-390x844.png', false);
       await createFromReviewedDraft(page);
       await expect(page.getByTestId('recipient-guide')).toContainText(language.question);
       expect((await activeState(page)).participantLanguages).toEqual({
@@ -214,6 +216,17 @@ for (const viewport of [
       await openDraft(page);
       await expect(page.getByTestId('spoken-draft-preview')).toBeVisible();
       await expect(page.getByTestId('create-spoken-handover')).toBeDisabled();
+      await expect(page.getByTestId('create-spoken-handover')).toBeInViewport({ ratio: 1 });
+      await expect(
+        page.getByRole('button', { name: 'Edit the words', exact: true }),
+      ).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId('spoken-draft-preview')).toContainText('From 4 PM');
+      await expect(page.getByTestId('spoken-draft-preview')).toContainText(
+        'Until address confirmed',
+      );
+      await expect(page.getByRole('dialog').locator('#dialog-description')).not.toContainText(
+        'One named item group per sentence',
+      );
       await expect(page.locator('vite-error-overlay')).toHaveCount(0);
       await screenshot(
         page,
@@ -250,3 +263,57 @@ for (const viewport of [
     },
   );
 }
+
+test('spoken review keeps original words and unobscured actions in a reduced viewport', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.getByTestId('new-handover').click();
+  const record = page.getByRole('button', { name: 'Record new instructions', exact: true });
+  const review = page.getByTestId('review-new-instructions');
+  await expect(record).toHaveClass(/button-primary/);
+  await expect(review).toBeDisabled();
+  await page.getByTestId('new-spoken-instructions').fill(instruction);
+  await expect(record).not.toHaveClass(/button-primary/);
+  await expect(review).toHaveClass(/button-primary/);
+  await review.click();
+  const source = page.getByTestId('spoken-review-source');
+  await source.locator('summary').click();
+  await expect(source.locator('blockquote')).toHaveText(instruction);
+  await expect(page.getByTestId('create-spoken-handover')).toBeDisabled();
+  await source.locator('summary').click();
+  await page.getByTestId('attest-new-instructions').check();
+  await expect(page.getByTestId('spoken-review-status')).toHaveText('Reviewed');
+
+  await page.locator('.draft-metadata > summary').click();
+  // A smaller visible viewport exercises the same layout constraint as an open
+  // mobile keyboard; it does not claim to emulate a device's keyboard itself.
+  await page.setViewportSize({ width: 390, height: 480 });
+  const name = page.getByRole('dialog').getByLabel('Handover name', { exact: true });
+  await name.fill('Evening dispatch');
+  await expect(name).toBeFocused();
+  await expect(name).toBeInViewport({ ratio: 1 });
+  const create = page.getByTestId('create-spoken-handover');
+  await expect(create).toBeEnabled();
+  await expect(create).toBeInViewport({ ratio: 1 });
+  expect(
+    await create.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      return hit === element || (hit !== null && element.contains(hit));
+    }),
+  ).toBe(true);
+  const content = await page.getByTestId('spoken-handover-body').boundingBox();
+  const footer = await page.getByTestId('spoken-handover-footer').boundingBox();
+  expect(content).not.toBeNull();
+  expect(footer).not.toBeNull();
+  expect(content!.y + content!.height).toBeLessThanOrEqual(footer!.y + 1);
+  await screenshot(page, testInfo, 'draft-review-reduced-390x480.png', false);
+
+  await page.getByRole('button', { name: 'Edit the words', exact: true }).click();
+  await expect(page.getByTestId('new-spoken-instructions')).toHaveValue(instruction);
+  await expect(page.getByTestId('spoken-draft-preview')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

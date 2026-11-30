@@ -88,6 +88,21 @@ const actionNames: Record<Language, Record<WorkAction, string>> = {
   'mr-IN': { dispatch: 'पाठवा', hold: 'थांबवा', pack: 'पॅक करा', collect: 'घ्या' },
 };
 
+const rehearsalInstructions = {
+  'en-IN': {
+    explain: 'Type the complete plan in your own words, including quantities, times, and holds.',
+    confirm: 'Your explanation matches. Type “confirm handover” to acknowledge this version.',
+  },
+  'hi-IN': {
+    explain: 'मात्रा, समय और रोके गए काम सहित पूरी योजना अपने शब्दों में लिखें।',
+    confirm: 'आपकी योजना मेल खाती है। इस संस्करण की पुष्टि के लिए “हैंडओवर की पुष्टि करें” लिखें।',
+  },
+  'mr-IN': {
+    explain: 'संख्या, वेळ आणि थांबवलेली कामे यांसह संपूर्ण योजना तुमच्या शब्दांत लिहा.',
+    confirm: 'तुमची योजना जुळते. या आवृत्तीची पुष्टी करण्यासाठी “हँडओव्हरची पुष्टी करा” लिहा.',
+  },
+} satisfies Record<Language, { explain: string; confirm: string }>;
+
 function planTime(value: string) {
   const match = /^(\d{2}):(\d{2})$/.exec(value);
   if (!match) return value;
@@ -180,6 +195,9 @@ export function PhoneHandoverPanel({
     () => typeof window === 'undefined' || window.matchMedia('(min-width: 900px)').matches,
   );
   const mounted = useRef(true);
+  const nextReplyRef = useRef<HTMLParagraphElement>(null);
+  const reviewHeadingRef = useRef<HTMLHeadingElement>(null);
+  const focusAfterAction = useRef<'reply' | 'review' | null>(null);
   const busyRef = useRef(false);
   const operationEpoch = useRef(0);
   const sessionRef = useRef(session);
@@ -228,6 +246,14 @@ export function PhoneHandoverPanel({
       ? session.currentPrompt.slice(instructionEnd + finalInstruction.length).trim() ||
         session.currentPrompt
       : (session?.currentPrompt ?? '');
+  // The rehearsal has a text field, not phone controls. This is interface
+  // guidance; the complete original agent prompt remains available below.
+  const displayedPrompt =
+    session?.mode === 'rehearsal' && session.outcome === 'pending' && instructionEnd >= 0
+      ? rehearsalInstructions[session.language].explain
+      : session?.mode === 'rehearsal' && session.outcome === 'awaiting-confirmation'
+        ? rehearsalInstructions[session.language].confirm
+        : promptExcerpt;
   const showNextAction = !!(
     stale ||
     localWorkChanged ||
@@ -298,6 +324,18 @@ export function PhoneHandoverPanel({
   useEffect(() => {
     setApproved(false);
   }, [currentKey]);
+
+  useEffect(() => {
+    if (busy || !focusAfterAction.current) return;
+    const target =
+      focusAfterAction.current === 'reply' ? nextReplyRef.current : reviewHeadingRef.current;
+    focusAfterAction.current = null;
+    // Only an explicit action moves focus. Polling or returning a hidden
+    // channel never takes focus away from the person's current task.
+    if (!target || target.closest('[hidden]')) return;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+  }, [busy, access, session]);
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 900px)');
@@ -407,6 +445,7 @@ export function PhoneHandoverPanel({
       setAppliedResult(null);
       liveRequest.current = null;
       turnRequest.current = null;
+      focusAfterAction.current = 'reply';
     });
 
   const forget = () => {
@@ -428,6 +467,7 @@ export function PhoneHandoverPanel({
     setError('');
     setPollError('');
     setNotice('Ready for a new session. No call has been placed.');
+    focusAfterAction.current = 'review';
   };
 
   const tokenField = needsToken ? (
@@ -619,7 +659,9 @@ export function PhoneHandoverPanel({
         <div className="phone-setup-grid">
           <div className="phone-review">
             <div className="phone-section-heading">
-              <h3>{stale ? 'Review the updated plan' : 'Review the plan'}</h3>
+              <h3 ref={reviewHeadingRef} tabIndex={-1} data-testid="phone-review-heading">
+                {stale ? 'Review the updated plan' : 'Review the plan'}
+              </h3>
               <span className="phone-note">1–3 short instructions</span>
             </div>
             <p className="phone-people">
@@ -658,7 +700,9 @@ export function PhoneHandoverPanel({
               </span>
             </label>
             <p className="phone-note phone-plan-length">
-              Keep the complete reply under 20 seconds.
+              {sessionMode === 'live'
+                ? 'Keep the complete reply under 20 seconds.'
+                : 'Type a short, complete reply in your own words.'}
             </p>
           </div>
 
@@ -798,8 +842,15 @@ export function PhoneHandoverPanel({
                       ? 'Next reply'
                       : 'Current agent prompt'}
                 </span>
-                <p lang={session.language}>{promptExcerpt}</p>
-                {promptExcerpt !== session.currentPrompt && (
+                <p
+                  ref={nextReplyRef}
+                  tabIndex={-1}
+                  lang={session.language}
+                  data-testid="phone-next-reply-instruction"
+                >
+                  {displayedPrompt}
+                </p>
+                {displayedPrompt !== session.currentPrompt && (
                   <details className="phone-full-prompt">
                     <summary>
                       Read full prompt
@@ -872,6 +923,7 @@ export function PhoneHandoverPanel({
                     accept(next);
                     setText('');
                     turnRequest.current = null;
+                    focusAfterAction.current = 'reply';
                   });
                 }}
               >

@@ -12,8 +12,10 @@ const scrollMotion = (): ScrollBehavior =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 // Space to leave above a scrolled-to step, below a notification pinned to the top.
 const topInset = () => {
-  const toast = document.querySelector('.toast')?.getBoundingClientRect();
-  return toast && toast.top < window.innerHeight / 2 ? toast.bottom + 8 : 12;
+  const element = document.querySelector('.toast');
+  if (!element || !['fixed', 'sticky'].includes(getComputedStyle(element).position)) return 12;
+  const toast = element.getBoundingClientRect();
+  return toast.bottom > 0 && toast.top < window.innerHeight / 2 ? toast.bottom + 8 : 12;
 };
 
 export function RecipientGuide({
@@ -173,11 +175,12 @@ export function RecipientGuide({
         ) || 0,
         viewport ? window.innerHeight - viewport.height - viewport.offsetTop : 0,
       );
-    const keepCurrentVisible = () => {
+    const keepCurrentVisible = (fromFieldFocus = false) => {
       shown.current = true;
       const anchor = currentRef.current?.getBoundingClientRect();
       if (!anchor?.width || !anchor.height) return;
-      const fieldElement = opening ? null : document.getElementById('incoming-transcript');
+      const showAnswer = answering && (!opening || fromFieldFocus);
+      const fieldElement = showAnswer ? document.getElementById('incoming-transcript') : null;
       const field = fieldElement?.getBoundingClientRect();
       const barElement = fieldElement?.closest('.composer')?.querySelector('.composer-actions');
       const bar = barElement?.getBoundingClientRect().height ?? 0;
@@ -202,35 +205,61 @@ export function RecipientGuide({
         window.scrollBy({ top: shift, behavior: 'auto' });
         return;
       }
-      const room = window.innerHeight - bar - 12;
-      const bottom = field?.bottom ?? anchor.bottom;
+      if (field) {
+        // Normal-flow actions travel with the field. Measure the complete
+        // question-to-Check span instead of reserving a former sticky bar or
+        // including the older change receipt above the question.
+        const question = currentRef.current
+          ?.querySelector('.guide-question')
+          ?.getBoundingClientRect();
+        const nearbyQuestion = document
+          .getElementById('incoming-scope-question')
+          ?.getBoundingClientRect();
+        const action = fieldElement
+          ?.closest('.composer')
+          ?.querySelector('[data-testid="check-readback"]')
+          ?.getBoundingClientRect();
+        const bottom = Math.max(field.bottom, action?.bottom ?? field.bottom);
+        const room = window.innerHeight - 12;
+        let top = question?.top ?? nearbyQuestion?.top ?? field.top;
+        // If a long translated question cannot share a screen with the field,
+        // keep its repeated question beside the field and the real next action.
+        if (bottom - top > room - inset) top = nearbyQuestion?.top ?? field.top;
+        if (bottom - top > room - inset) top = field.top;
+        const shift =
+          bottom > room ? Math.ceil(bottom - room) : top < inset ? Math.floor(top - inset) : 0;
+        // Focus may have started scrollIntoView already. Cancel that movement
+        // even when this span is visible, so it cannot later hide the question.
+        window.scrollBy({ top: shift, behavior: 'auto' });
+        return;
+      }
+      const room = window.innerHeight - 12;
+      const bottom = anchor.bottom;
       if (opening && anchor.top >= inset && bottom <= room) return;
       const shift = bottom - anchor.top + inset <= room ? anchor.top - inset : bottom - room;
       if (Math.abs(shift) > 4) window.scrollBy({ top: shift, behavior: scrollMotion() });
     };
-    const timer = window.setTimeout(keepCurrentVisible, 0);
+    const timer = window.setTimeout(() => keepCurrentVisible(), 0);
     let frame: number | null = null;
-    const scheduleForKeyboard = () => {
-      if (
-        opening ||
-        keyboardInset() <= 0 ||
-        document.activeElement !== document.getElementById('incoming-transcript')
-      )
+    const scheduleForFocusedAnswer = () => {
+      if (!answering || document.activeElement !== document.getElementById('incoming-transcript'))
         return;
       window.clearTimeout(timer);
       if (frame !== null) window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
         frame = null;
-        keepCurrentVisible();
+        keepCurrentVisible(true);
       });
     };
-    document.addEventListener('focusin', scheduleForKeyboard);
-    viewport?.addEventListener('resize', scheduleForKeyboard);
+    // A released item can already be the clarification target when this view
+    // opens. Refocusing its answer must work even though the scope has not changed.
+    document.addEventListener('focusin', scheduleForFocusedAnswer);
+    viewport?.addEventListener('resize', scheduleForFocusedAnswer);
     return () => {
       window.clearTimeout(timer);
       if (frame !== null) window.cancelAnimationFrame(frame);
-      document.removeEventListener('focusin', scheduleForKeyboard);
-      viewport?.removeEventListener('resize', scheduleForKeyboard);
+      document.removeEventListener('focusin', scheduleForFocusedAnswer);
+      viewport?.removeEventListener('resize', scheduleForFocusedAnswer);
     };
   }, [answering, item?.id]);
   return (
@@ -262,6 +291,7 @@ export function RecipientGuide({
         contextKey={`${state.id}:${state.updatedAt}:plan`}
         label={ui(language, 'listenPlan')}
         testId="listen-current-plan"
+        unavailable="note"
       />
       <details
         className="guide-instructions"
@@ -321,6 +351,7 @@ export function RecipientGuide({
                   contextKey={contextKey}
                   label={ui(language, 'listenQuestion')}
                   testId="listen-clarification"
+                  unavailable="omit"
                 />
                 <button
                   className="button button-small"

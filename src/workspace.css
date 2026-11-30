@@ -511,6 +511,21 @@
 .composer-panel > * {
   min-width: 0;
 }
+.spoken-unavailable {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--muted);
+}
+.spoken-unavailable > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.spoken-unavailable > .field-help {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 450;
+}
 .composer-compact .composer-panel {
   gap: 8px;
 }
@@ -587,7 +602,7 @@
   line-height: 1.6;
 }
 .comparison-panel.comparison-workbench {
-  padding-top: 20px;
+  padding-top: 18px;
   box-shadow: 0 6px 22px #1d2b1b09;
 }
 .comparison-workbench .comparison-heading h2 {
@@ -919,6 +934,10 @@
   }
   .composer-compact textarea {
     min-height: 84px;
+    padding-block: 8px;
+  }
+  .workspace-grid:not(.guided-workspace) .conversation-column {
+    gap: 12px;
   }
   .comparison-panel.comparison-workbench {
     padding: 14px 14px 2px;
@@ -926,6 +945,15 @@
   .comparison-workbench .comparison-heading h2 {
     font-size: 17px;
     letter-spacing: -0.4px;
+  }
+  .comparison-workbench .comparison-heading {
+    margin-bottom: 8px;
+  }
+  .comparison-workbench .comparison-issue-list {
+    margin-top: 8px;
+  }
+  .comparison-workbench .comparison-evidence {
+    margin-top: 8px;
   }
   .comparison-workbench .comparison-issue-link {
     max-width: none;

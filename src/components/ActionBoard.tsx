@@ -183,6 +183,8 @@ export function ActionBoard({
                 <div className="item-footer">
                   <div className="item-check-state">
                     <span
+                      id={`item-confirmation-${item.id}`}
+                      tabIndex={-1}
                       className={`status-pill ${!hasReadback ? 'neutral' : result?.confirmed || currentMatch ? 'positive' : 'attention'}`}
                     >
                       {displayStatus}
@@ -208,18 +210,20 @@ export function ActionBoard({
                         {ui(language, 'updateInstruction')}
                       </button>
                     )}
-                    <button
-                      className="text-button confirm-item"
-                      type="button"
-                      data-testid={`confirm-${item.id}`}
-                      aria-label={`${ui(language, result?.confirmed ? 'confirmed' : 'confirm')} ${item.id}`}
-                      disabled={
-                        busy || result?.status !== 'agreement' || result.stale || result.confirmed
-                      }
-                      onClick={() => onConfirm(item.id)}
-                    >
-                      {ui(language, result?.confirmed ? 'confirmed' : 'confirm')}
-                    </button>
+                    {!result?.confirmed && (
+                      <button
+                        className="text-button confirm-item"
+                        type="button"
+                        data-testid={`confirm-${item.id}`}
+                        aria-label={`${ui(language, 'confirm')} ${item.id}`}
+                        disabled={
+                          busy || result?.status !== 'agreement' || result.stale || result.confirmed
+                        }
+                        onClick={() => onConfirm(item.id)}
+                      >
+                        {ui(language, 'confirm')}
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>
@@ -241,7 +245,7 @@ export function ActionBoard({
           ) : (
             <CheckCheck size={20} />
           )}
-          <h3>
+          <h3 id="handover-completion" tabIndex={-1}>
             {!hasReadback
               ? ui(language, 'waiting')
               : `${confirmed} / ${state.items.length} ${ui(language, 'confirmed')}`}
@@ -259,32 +263,33 @@ export function ActionBoard({
             />
           ))}
         </div>
-        <p className="completion-next-action">
-          {!hasReadback
-            ? copy(
-                'Check a reply before confirming.',
-                'पुष्टि से पहले योजना जाँचें।',
-                'पुष्टीपूर्वी उत्तर तपासा.',
-              )
-            : complete
-              ? ui(language, 'completeTitle')
+        {!complete && (
+          <p className="completion-next-action">
+            {!hasReadback
+              ? copy(
+                  'Check a reply before confirming.',
+                  'पुष्टि से पहले योजना जाँचें।',
+                  'पुष्टीपूर्वी उत्तर तपासा.',
+                )
               : allAgree
                 ? ui(language, 'matchedHelp')
                 : language === 'en-IN'
                   ? `${unresolved} ${unresolved === 1 ? 'item needs' : 'items need'} clarification.`
                   : `${unresolved} ${ui(language, 'items')} · ${ui(language, 'clarifyTitle')}`}
-        </p>
-        <button
-          id="confirm-handover"
-          className={`button button-full ${complete ? 'button-success' : 'button-primary'}`}
-          type="button"
-          data-testid="confirm-handover"
-          onClick={onConfirmAll}
-          disabled={busy || !allAgree || complete}
-        >
-          {complete ? <CheckCheck size={17} /> : null}
-          {ui(language, complete ? 'completeTitle' : 'confirmAll')}
-        </button>
+          </p>
+        )}
+        {!complete && (
+          <button
+            id="confirm-handover"
+            className="button button-full button-primary"
+            type="button"
+            data-testid="confirm-handover"
+            onClick={onConfirmAll}
+            disabled={busy || !allAgree || complete}
+          >
+            {ui(language, 'confirmAll')}
+          </button>
+        )}
         <p className="confirmation-disclosure">{ui(language, 'meaning')}</p>
       </section>
     </aside>

@@ -182,13 +182,22 @@ function LaneEntry({
     return facts[field].certainty !== 'known';
   });
   // Compress a shared name without removing any of the named item identities.
-  const labelParts = entry.labels.map((label) => label.split(' · '));
-  const sameName =
-    labelParts.length > 1 &&
-    labelParts.every((parts) => parts.length === 2 && parts[0] === labelParts[0]?.[0]);
-  const identity = sameName
-    ? `${labelParts[0]![0]} · ${labelParts.map((parts) => parts[1]).join(' + ')}`
-    : entry.labels.join(' + ');
+  const namedGroups: { name: string; ids: string[] }[] = [];
+  for (const label of entry.labels) {
+    const parts = label.split(' · ');
+    const previous = namedGroups[namedGroups.length - 1];
+    if (parts.length === 2 && previous?.name === parts[0] && previous.ids.length) {
+      previous.ids.push(parts[1]!);
+    } else {
+      namedGroups.push({
+        name: parts.length === 2 ? parts[0]! : label,
+        ids: parts.length === 2 ? [parts[1]!] : [],
+      });
+    }
+  }
+  const identity = namedGroups
+    .map(({ name, ids }) => `${name}${ids.length ? ` · ${ids.join(' + ')}` : ''}`)
+    .join(' + ');
   return (
     <li
       className={`comparison-visual-entry is-${entry.status}`}

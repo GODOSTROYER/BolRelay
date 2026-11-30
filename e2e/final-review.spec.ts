@@ -128,7 +128,7 @@ test.describe('final review N1/N7: a recheck never makes other tabs stale', () =
 test.describe('final review N2: stale-tab dialog actions explain themselves', () => {
   test('item edit: the dialog says why, reloads in place and keeps the typed value', async ({
     context,
-  }) => {
+  }, testInfo) => {
     const { tabA, tabB, makeStale } = await staleTabs(context);
     await tabA.bringToFront();
     await tabA.getByTestId('edit-NAGPUR').click();
@@ -140,6 +140,7 @@ test.describe('final review N2: stale-tab dialog actions explain themselves', ()
     await expect(dialog).toBeVisible();
     await expect(dialogStale(tabA)).toBeVisible();
     await expect(dialogStale(tabA)).toContainText('nothing in this dialog is saved yet');
+    await tabA.screenshot({ path: testInfo.outputPath('edit-conflict-preserved-draft.png') });
     expect(await stored(tabA)).toEqual(newer);
 
     await dialog.getByTestId('dialog-reload-workspace').click();

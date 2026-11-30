@@ -26,7 +26,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0 0 13px;
+  margin: 0 0 10px;
   color: var(--visual-muted);
   font-size: 12px;
   font-weight: 500;
@@ -39,7 +39,7 @@
 
 .comparison-visual .comparison-visual-entries {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -176,7 +176,7 @@
 }
 
 .comparison-visual-identity {
-  margin-bottom: 7px;
+  margin-bottom: 5px;
   color: #edf1e7;
   font-size: 13px;
   font-weight: 650;
@@ -242,7 +242,7 @@
   .comparison-visual .comparison-visual-lane-title {
     align-items: flex-start;
     gap: 5px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     font-size: 12px;
   }
 
@@ -252,6 +252,14 @@
 
   .comparison-visual-parcels {
     gap: 2px;
+  }
+
+  .comparison-visual .comparison-visual-entries {
+    gap: 8px;
+  }
+
+  .comparison-visual-entry + .comparison-visual-entry {
+    padding-top: 8px;
   }
 
   .comparison-visual-parcels svg {
