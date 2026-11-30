@@ -49,7 +49,9 @@ async function expectDiagramLane(
     await expect(entry).toBeVisible();
     // Check the rendered meaning as well as its structured quantity. A hidden
     // data attribute alone does not explain the plan to the person using it.
-    await expect(entry).toContainText(new RegExp(`\\b${quantity}\\b`));
+    const displayedQuantity = entry.locator('.comparison-visual-number');
+    await expect(displayedQuantity).toBeVisible();
+    await expect(displayedQuantity).toHaveText(String(quantity));
     await expect(entry).toContainText(/parcels?/i);
     await expect(entry).toContainText(new RegExp(action, 'i'));
   }
@@ -97,10 +99,8 @@ test('the first viewport shows the actual plan comparison and a next action on m
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     await expect(diagram).toBeInViewport({ ratio: 1 });
     await expect(correction).toBeInViewport({ ratio: 1 });
-    if (viewport.width >= 1000) {
-      await expect(page.getByTestId('incoming-transcript')).toBeInViewport({ ratio: 1 });
-      await expect(page.getByTestId('check-readback')).toBeInViewport({ ratio: 1 });
-    }
+    await expect(page.getByTestId('incoming-transcript')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByTestId('check-readback')).toBeInViewport({ ratio: 1 });
     expect(
       await correction.evaluate((element) => {
         const rect = element.getBoundingClientRect();

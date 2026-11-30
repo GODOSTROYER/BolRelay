@@ -139,7 +139,7 @@ export function ComparisonPanel({
                   {result.stale && <span>{ui(language, 'checkAgain')}</span>}
                 </span>
                 <span className="comparison-issue-link">
-                  {ui(language, 'clarify')}
+                  {copy('Clarify', 'स्पष्ट करें', 'स्पष्ट करा')}
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </span>
               </button>

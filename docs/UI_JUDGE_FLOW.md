@@ -39,7 +39,7 @@ For language coverage, load **Hindi → Marathi example** from navigation. The s
 
 The engine can store one multi-item claim under several item read-backs. Its quantity is a total across that claim's item IDs. A renderer that adds those repeated quantities would falsely show the ten-parcel reply as thirty parcels.
 
-The presentation model deduplicates shared claims. It only draws an aggregate quantity where the current active group is unambiguous. Partial repairs, different utterances, mixed units, missing fields, uncertain values, and stale revisions retain their explicit distinctions. When a shared quantity cannot be allocated truthfully, the view labels it as shared rather than assigning invented per-item counts. It never substitutes an expected quantity for one the receiver did not state.
+The presentation model deduplicates shared claims. It only draws an aggregate quantity where the current active group is unambiguous. Partial repairs, different utterances, mixed units, missing fields, uncertain values, and stale revisions retain their explicit distinctions. When a shared quantity cannot be allocated truthfully, the view labels it as shared rather than assigning invented per-item counts. It never substitutes an expected quantity for one the receiver did not state. Custom and revised plans show group names directly in both lanes to keep the correspondence clear.
 
 | State               | Meaning on screen                                           |
 | ------------------- | ----------------------------------------------------------- |
@@ -123,7 +123,7 @@ The guided recipient view remains available. Opening a short readable plan keeps
 
 The two judge-experience tests verify:
 
-- Actual visible approved **8 dispatch + 2 hold** and checked **10 dispatch** data; diagram and correction action in the initial 390×844 and 1440×900 viewports; desktop editor and Check visible without scrolling; no horizontal overflow; exact original words reachable through their disclosure.
+- Actual visible approved **8 dispatch + 2 hold** and checked **10 dispatch** data; diagram and correction action in the initial 390×844 and 1440×900 viewports; editor and Check visible without scrolling in both sizes; no horizontal overflow; exact original words reachable through their disclosure.
 - Reduced-motion correction flow: prefill only changes the draft, channel switching preserves it, actual Check updates the visual groups, confirmation stays explicit, state survives reload, and no mutating phone requests occur.
 
 Presentation-model tests cover duplicate shared claims, mixed units, missing/uncertain fields, targeted repairs, stale revisions, and confirmation distinctions. Cross-language browser coverage preserves exact Hindi source and Marathi reply checks. Phone tests cover both configured Sarvam/Gnani labels using mocked live responses, plus existing consent, access-token, original-transcript, stale-plan, and no-automatic-call requirements.

@@ -156,10 +156,12 @@ function LaneEntry({
   entry,
   language,
   approved,
+  showLabels,
 }: {
   entry: ComparisonLaneEntry;
   language: Language;
   approved: boolean;
+  showLabels: boolean;
 }) {
   const copy = words[language];
   const { facts } = entry;
@@ -172,7 +174,7 @@ function LaneEntry({
     if (field === 'quantity') return !quantityKnown;
     return facts[field].certainty !== 'known';
   });
-  const showIdentity = entry.glyphCount === null;
+  const showIdentity = showLabels || entry.glyphCount === null;
   return (
     <li
       className={`comparison-visual-entry is-${entry.status}`}
@@ -207,11 +209,11 @@ function LaneEntry({
             aria-label={facts.quantity.kind === 'shared' ? copy.perItemNotStated : undefined}
           >
             {quantity === undefined ? (facts.quantity.kind === 'uncertain' ? '?' : '—') : quantity}
-          </strong>
+          </strong>{' '}
           {unit && (
             <span className="comparison-visual-unit">{unitLabel(unit, language, quantity)}</span>
           )}
-        </span>
+        </span>{' '}
         <span className={`comparison-visual-action${!action ? ' is-unknown' : ''}`}>
           {action
             ? actions[language][action]
@@ -278,6 +280,9 @@ export function PlanComparisonVisual({
 }) {
   const view = buildComparisonView(state, comparisons);
   const copy = words[language];
+  // Custom and revised plans need visible group identities. The intact sample
+  // uses the adjacent instruction board and compact quantity/action comparison.
+  const showLabels = !state.id.startsWith('demo-') || state.items.some((item) => item.revision > 1);
   return (
     <div
       className="comparison-visual"
@@ -296,7 +301,13 @@ export function PlanComparisonVisual({
         {view.approved.length ? (
           <ul className="comparison-visual-entries">
             {view.approved.map((entry) => (
-              <LaneEntry key={entry.key} entry={entry} language={language} approved />
+              <LaneEntry
+                key={entry.key}
+                entry={entry}
+                language={language}
+                approved
+                showLabels={showLabels}
+              />
             ))}
           </ul>
         ) : (
@@ -315,7 +326,13 @@ export function PlanComparisonVisual({
         {view.hasCheckedReply ? (
           <ul className="comparison-visual-entries">
             {view.checked.map((entry) => (
-              <LaneEntry key={entry.key} entry={entry} language={language} approved={false} />
+              <LaneEntry
+                key={entry.key}
+                entry={entry}
+                language={language}
+                approved={false}
+                showLabels={showLabels}
+              />
             ))}
           </ul>
         ) : (
