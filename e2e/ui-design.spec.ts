@@ -236,6 +236,10 @@ test('release preview preserves cancel and the result never covers the focused r
   await expect(page.getByTestId('item-J2')).toHaveAttribute('data-action', 'hold');
   const field = page.getByTestId('incoming-transcript');
   await expect(field).toBeFocused();
+  await expect(field).toHaveAttribute(
+    'placeholder',
+    'In your own words, what will you do with this item?',
+  );
   await expect(page.getByTestId('scope-question')).toBeVisible();
   await expect(page.getByTestId('scope-question')).toContainText('this item');
   await expect(page.getByTestId('scope-question')).not.toContainText('each item');

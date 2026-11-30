@@ -330,6 +330,53 @@ test('spoken review keeps original words and unobscured actions in a reduced vie
   await expect(originalWords).toHaveValue(instruction);
   await expect(originalWords).toBeInViewport({ ratio: 1 });
   await expect(page.getByTestId('spoken-draft-preview')).toHaveCount(0);
-  await screenshot(page, testInfo, 'draft-edit-keyboard-390x480.png', false);
+  const captureBody = await page.getByTestId('spoken-handover-body').boundingBox();
+  const field = await originalWords.boundingBox();
+  expect(captureBody).not.toBeNull();
+  expect(field).not.toBeNull();
+  expect(field!.y).toBeGreaterThanOrEqual(captureBody!.y);
+  expect(field!.y + field!.height).toBeLessThanOrEqual(captureBody!.y + captureBody!.height);
+
+  for (const width of [390, 320]) {
+    if (width === 320) await page.setViewportSize({ width, height: 480 });
+    await expect(review).toBeEnabled();
+    await expect(record).toBeInViewport({ ratio: 1 });
+    await expect(review).toBeInViewport({ ratio: 1 });
+    const captureFooter = await page.getByTestId('spoken-handover-footer').boundingBox();
+    const captureContent = await page.getByTestId('spoken-handover-body').boundingBox();
+    const reviewTarget = await review.boundingBox();
+    expect(captureFooter).not.toBeNull();
+    expect(captureContent).not.toBeNull();
+    expect(reviewTarget).not.toBeNull();
+    expect(captureContent!.y + captureContent!.height).toBeLessThanOrEqual(captureFooter!.y + 1);
+    expect(reviewTarget!.y).toBeGreaterThanOrEqual(captureFooter!.y);
+    expect(reviewTarget!.y + reviewTarget!.height).toBeLessThanOrEqual(
+      captureFooter!.y + captureFooter!.height,
+    );
+    expect(reviewTarget!.height).toBeGreaterThanOrEqual(44);
+    expect(reviewTarget!.width).toBeGreaterThanOrEqual(44);
+    expect(
+      await review.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        // Check the center and each inset corner so partial clipping cannot pass.
+        return [
+          [0.1, 0.1],
+          [0.9, 0.1],
+          [0.5, 0.5],
+          [0.1, 0.9],
+          [0.9, 0.9],
+        ].every(([x, y]) => {
+          const hit = document.elementFromPoint(rect.x + rect.width * x, rect.y + rect.height * y);
+          return hit === element || (hit !== null && element.contains(hit));
+        });
+      }),
+    ).toBe(true);
+    await screenshot(page, testInfo, `draft-edit-keyboard-${width}x480.png`, false);
+  }
+  await review.focus();
+  await page.keyboard.press('Enter');
+  await expect(reviewHeading).toBeFocused();
+  await expect(page.getByTestId('spoken-draft-preview')).toContainText('Pune');
+  await expect(page.getByTestId('create-spoken-handover')).toBeDisabled();
   expect(errors).toEqual([]);
 });

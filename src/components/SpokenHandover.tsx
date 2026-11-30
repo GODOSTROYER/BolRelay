@@ -303,62 +303,22 @@ export function SpokenHandover({
                   {ui(language, 'draftProblem')}
                 </p>
               ) : null}
-              <div className="composer-actions">
-                <button
-                  type="button"
-                  className={`button ${!text.trim() || voice.busy ? 'button-primary' : ''} ${voice.recording ? 'button-recording' : ''}`}
-                  disabled={!voice.canRecord || voice.starting || voice.finalizing || busy}
-                  lang={language}
-                  aria-label={
-                    language === 'en-IN'
-                      ? voice.recording
-                        ? 'Stop new recording'
-                        : 'Record new instructions'
-                      : ui(
-                          language,
-                          voice.finalizing ? 'finishing' : voice.recording ? 'stop' : 'record',
-                        )
-                  }
-                  onClick={() => {
-                    if (voice.recording) voice.stop();
-                    else {
-                      stopSpeechOutput();
-                      setAudio(null);
-                      setDraft(null);
-                      setReviewed(false);
-                      void voice.start();
-                    }
-                  }}
-                >
-                  {voice.starting || voice.finalizing ? (
-                    <LoaderCircle className="spin" size={18} />
-                  ) : voice.recording ? (
-                    <Square size={17} />
-                  ) : (
-                    <Mic size={20} />
-                  )}
-                  {ui(
-                    language,
-                    voice.finalizing ? 'finishing' : voice.recording ? 'stop' : 'record',
-                  )}
-                </button>
-                <button
-                  type="button"
-                  className={`button ${text.trim() && !voice.busy ? 'button-primary' : ''}`}
-                  data-testid="review-new-instructions"
-                  disabled={!text.trim() || voice.busy || busy}
-                  onClick={() => {
-                    voice.cancel();
-                    setReviewed(false);
-                    setDraft(draftInstructions(text, language));
-                  }}
-                >
-                  {ui(language, 'review')} <ArrowRight size={17} />
-                </button>
-              </div>
               <p className="capture-note">
                 {ui(language, voice.canRecord ? 'captureNote' : 'unavailable')}
               </p>
+              <div className="spoken-capture-secondary">
+                <button
+                  type="button"
+                  className="text-button"
+                  disabled={voice.busy || busy}
+                  onClick={onManual}
+                >
+                  {ui(language, 'manual')}
+                </button>
+                <button type="button" className="text-button" onClick={onClose}>
+                  {ui(language, 'cancel')}
+                </button>
+              </div>
             </>
           ) : (
             <>
@@ -502,14 +462,51 @@ export function SpokenHandover({
           >
             <button
               type="button"
-              className="text-button"
-              disabled={voice.busy || busy}
-              onClick={onManual}
+              className={`button ${!text.trim() || voice.busy ? 'button-primary' : ''} ${voice.recording ? 'button-recording' : ''}`}
+              disabled={!voice.canRecord || voice.starting || voice.finalizing || busy}
+              lang={language}
+              aria-label={
+                language === 'en-IN'
+                  ? voice.recording
+                    ? 'Stop new recording'
+                    : 'Record new instructions'
+                  : ui(
+                      language,
+                      voice.finalizing ? 'finishing' : voice.recording ? 'stop' : 'record',
+                    )
+              }
+              onClick={() => {
+                if (voice.recording) voice.stop();
+                else {
+                  stopSpeechOutput();
+                  setAudio(null);
+                  setDraft(null);
+                  setReviewed(false);
+                  void voice.start();
+                }
+              }}
             >
-              {ui(language, 'manual')}
+              {voice.starting || voice.finalizing ? (
+                <LoaderCircle className="spin" size={18} />
+              ) : voice.recording ? (
+                <Square size={17} />
+              ) : (
+                <Mic size={20} />
+              )}
+              {ui(language, voice.finalizing ? 'finishing' : voice.recording ? 'stop' : 'record')}
             </button>
-            <button type="button" className="button" onClick={onClose}>
-              {ui(language, 'cancel')}
+            <button
+              type="button"
+              className={`button ${text.trim() && !voice.busy ? 'button-primary' : ''}`}
+              data-testid="review-new-instructions"
+              disabled={!text.trim() || voice.busy || busy}
+              onClick={() => {
+                voice.cancel();
+                setReviewed(false);
+                setDraft(draftInstructions(text, language));
+              }}
+            >
+              {ui(language, 'review')} <ArrowRight size={17} />
             </button>
           </div>
         )}

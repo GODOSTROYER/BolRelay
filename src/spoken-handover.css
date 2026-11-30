@@ -303,13 +303,24 @@
   border-color: #bfc7b8;
   border-radius: 12px;
 }
-.spoken-handover .composer-actions {
-  gap: 10px;
-}
 .spoken-handover .capture-note {
   margin-top: 10px;
   font-size: 12px;
   line-height: 1.6;
+}
+.spoken-capture-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 4px;
+}
+.spoken-capture-secondary .text-button {
+  min-height: 44px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
 }
 .spoken-handover .spoken-handover-footer {
   flex: 0 0 auto;
@@ -335,13 +346,6 @@
 }
 .spoken-handover-footer .button > svg {
   flex-shrink: 0;
-}
-.spoken-handover-footer .text-button {
-  min-width: 0;
-  margin-right: auto;
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: left;
 }
 .spoken-handover summary:focus-visible,
 .spoken-handover .review-attestation input:focus-visible {
@@ -401,16 +405,13 @@
     gap: 8px;
     padding: 12px 17px max(12px, env(safe-area-inset-bottom));
   }
-  .spoken-handover[data-stage='review'] > .spoken-handover-footer {
+  .spoken-handover > .spoken-handover-footer {
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
   }
   .spoken-handover-footer .button {
     padding: 9px 10px;
     font-size: 12px;
-  }
-  .spoken-handover-footer .text-button {
-    max-width: 65%;
   }
 }
 @media (prefers-reduced-motion: reduce) {

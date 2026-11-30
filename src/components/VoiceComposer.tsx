@@ -343,7 +343,9 @@ export function VoiceComposer({
             onAudio(null);
           }}
           placeholder={
-            role === 'incoming' ? ui(language, 'inputHint') : ui(language, 'outgoingHint')
+            role === 'incoming'
+              ? ui(language, scope ? 'itemHint' : 'inputHint')
+              : ui(language, 'outgoingHint')
           }
           rows={compact ? 3 : 4}
           maxLength={4000}
