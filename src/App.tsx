@@ -167,6 +167,13 @@ export default function App() {
   const comparisons = useMemo(() => compareHandover(active), [active]);
   const isDemo = active.id.startsWith('demo-');
   const complete = comparisons.length > 0 && comparisons.every((result) => result.confirmed);
+  const latestCheckedReply = [...active.utterances]
+    .reverse()
+    .find((utterance) => utterance.role === 'incoming');
+  const draftUnchecked =
+    role === 'incoming' &&
+    incomingText.trim().length > 0 &&
+    incomingText.trim() !== (latestCheckedReply?.text.trim() ?? '');
   // The guided question stays beside the field while an on-screen keyboard hides the guide.
   const scopedItem =
     guided && role === 'incoming' && scope
@@ -893,7 +900,7 @@ export default function App() {
       </aside>
 
       <main
-        className={`main-content ${guided && role === 'incoming' && view === 'handover' && channel === 'board' ? 'is-guided' : ''} ${isDemo && !guided && view === 'handover' && channel === 'board' ? 'has-demo-guide' : ''}`}
+        className={`main-content ${guided && role === 'incoming' && view === 'handover' && channel === 'board' ? 'is-guided' : ''}`}
         id="main-content"
         inert={mobileNav}
       >
@@ -912,7 +919,7 @@ export default function App() {
             <div>
               <h1>{active.title}</h1>
               <p>
-                {isDemo ? 'Pune packing desk' : `${active.outgoingName} → ${active.incomingName}`}
+                {active.outgoingName} <span aria-hidden="true">→</span> {active.incomingName}
               </p>
             </div>
           </div>
@@ -1053,95 +1060,84 @@ export default function App() {
 
         {view === 'handover' ? (
           <>
-            {(!guided || channel === 'phone') && (
-              <div className="handover-purpose">
-                <h2>Catch the mistake before work changes hands.</h2>
-                <p>
-                  Compare the receiver’s plan with your instructions, then confirm what matches.
-                </p>
+            <div className="workspace-toolbar">
+              <div className="channel-switch" role="group" aria-label="Handover channel">
+                <button
+                  type="button"
+                  data-testid="board-channel"
+                  aria-pressed={channel === 'board'}
+                  aria-controls="board-workspace"
+                  disabled={busy}
+                  onClick={() => changeChannel('board')}
+                >
+                  <LayoutDashboard size={18} />
+                  Board
+                </button>
+                <button
+                  type="button"
+                  data-testid="phone-channel"
+                  aria-pressed={channel === 'phone'}
+                  aria-controls="phone-workspace"
+                  disabled={busy}
+                  onClick={() => changeChannel('phone')}
+                >
+                  <Phone size={18} />
+                  Phone
+                </button>
               </div>
-            )}
-            <div className="channel-switch" role="group" aria-label="Handover channel">
-              <button
-                type="button"
-                data-testid="board-channel"
-                aria-pressed={channel === 'board'}
-                aria-controls="board-workspace"
-                disabled={busy}
-                onClick={() => changeChannel('board')}
+              <div
+                className="workspace-view-toggle"
+                role="group"
+                aria-label="Handover view"
+                hidden={channel !== 'board'}
               >
-                <LayoutDashboard size={18} />
-                Handover board
-              </button>
-              <button
-                type="button"
-                data-testid="phone-channel"
-                aria-pressed={channel === 'phone'}
-                aria-controls="phone-workspace"
-                disabled={busy}
-                onClick={() => changeChannel('phone')}
-              >
-                <Phone size={18} />
-                Phone handover
-              </button>
+                <button
+                  className={`button button-small ${guided ? 'language-selected' : ''}`}
+                  type="button"
+                  aria-pressed={guided}
+                  onClick={() => setGuided(true)}
+                  data-testid="guided-view"
+                >
+                  {ui(language, 'workerView')}
+                </button>
+                <button
+                  className={`button button-small ${!guided ? 'language-selected' : ''}`}
+                  type="button"
+                  aria-pressed={!guided}
+                  onClick={() => setGuided(false)}
+                  data-testid="full-view"
+                >
+                  {ui(language, 'fullView')}
+                </button>
+              </div>
             </div>
             <div id="board-workspace" hidden={channel !== 'board'}>
-              {isDemo && !guided && (
-                <DemoGuide
-                  state={active}
-                  comparisons={comparisons}
-                  language={language}
-                  busy={busy || savingBlocked || staleWorkspace}
-                  onCorrectedReply={() => loadDemoReply('correct', true)}
-                  onReviewDifference={() => focusBoardResult('comparison-title')}
-                  onReviewConfirmation={() => focusBoardResult('confirm-handover')}
-                  onTryChange={(item) => setDialog({ kind: 'release', item })}
-                />
-              )}
-              <div className="board-tools">
-                <ol className="steps" aria-label="Handover progress">
-                  <li className="done">
-                    <span className="step-number">
-                      <Check size={16} />
-                    </span>
-                    <strong>Instructions</strong>
-                  </li>
-                  <li
-                    className={matches ? 'done' : 'current'}
-                    aria-current={!matches ? 'step' : undefined}
-                  >
-                    <span className="step-number">{matches ? <Check size={16} /> : '2'}</span>
-                    <strong>Check read-back</strong>
-                  </li>
-                  <li
-                    className={complete ? 'done' : matches ? 'current' : ''}
-                    aria-current={matches && !complete ? 'step' : undefined}
-                  >
-                    <span className="step-number">{complete ? <Check size={16} /> : '3'}</span>
-                    <strong>Confirm</strong>
-                  </li>
-                </ol>
-                <div className="workspace-view-toggle" role="group" aria-label="Handover view">
-                  <button
-                    className={`button button-small ${guided ? 'language-selected' : ''}`}
-                    type="button"
-                    aria-pressed={guided}
-                    onClick={() => setGuided(true)}
-                    data-testid="guided-view"
-                  >
-                    {ui(language, 'workerView')}
-                  </button>
-                  <button
-                    className={`button button-small ${!guided ? 'language-selected' : ''}`}
-                    type="button"
-                    aria-pressed={!guided}
-                    onClick={() => setGuided(false)}
-                    data-testid="full-view"
-                  >
-                    {ui(language, 'fullView')}
-                  </button>
+              {guided && (
+                <div className="board-tools">
+                  <ol className="steps" aria-label="Handover progress">
+                    <li className="done">
+                      <span className="step-number">
+                        <Check size={16} />
+                      </span>
+                      <strong>Instructions</strong>
+                    </li>
+                    <li
+                      className={matches ? 'done' : 'current'}
+                      aria-current={!matches ? 'step' : undefined}
+                    >
+                      <span className="step-number">{matches ? <Check size={16} /> : '2'}</span>
+                      <strong>Check read-back</strong>
+                    </li>
+                    <li
+                      className={complete ? 'done' : matches ? 'current' : ''}
+                      aria-current={matches && !complete ? 'step' : undefined}
+                    >
+                      <span className="step-number">{complete ? <Check size={16} /> : '3'}</span>
+                      <strong>Confirm</strong>
+                    </li>
+                  </ol>
                 </div>
-              </div>
+              )}
               <div className={`workspace-grid ${guided ? 'guided-workspace' : ''}`}>
                 <div className="conversation-column">
                   {!guided && role === 'incoming' && (
@@ -1177,6 +1173,24 @@ export default function App() {
                     contextKey={`${active.id}:${active.items.map((item) => `${item.id}:${item.revision}`).join(',')}`}
                     name={role === 'incoming' ? active.incomingName : active.outgoingName}
                     busy={busy}
+                    compact={!guided}
+                    draftUnchecked={draftUnchecked}
+                    exampleTools={
+                      isDemo && !guided
+                        ? (captureBusy) => (
+                            <DemoGuide
+                              state={active}
+                              comparisons={comparisons}
+                              language={language}
+                              busy={captureBusy || busy || savingBlocked || staleWorkspace}
+                              onCorrectedReply={() => loadDemoReply('correct', true)}
+                              onReviewDifference={() => focusBoardResult('comparison-title')}
+                              onReviewConfirmation={() => focusBoardResult('confirm-handover')}
+                              onTryChange={(item) => setDialog({ kind: 'release', item })}
+                            />
+                          )
+                        : undefined
+                    }
                     onSubmit={() => void checkTranscript()}
                     onAudio={setPendingAudio}
                     scope={
@@ -1188,7 +1202,6 @@ export default function App() {
                       setPendingAudio(null);
                       setIncomingText('');
                     }}
-                    onExample={isDemo && !guided ? (kind) => loadDemoReply(kind) : undefined}
                   />
                   {!guided && role === 'outgoing' && (
                     <ComparisonPanel

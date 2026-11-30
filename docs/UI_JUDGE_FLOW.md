@@ -1,90 +1,131 @@
 # The first judge interaction
 
-The interface should explain one concrete mistake, show its evidence, and offer the next valid action before asking a new visitor to configure a phone service. This is an interface improvement to the existing BolRelay domain engine. It does not add a new interpretation or approval mechanism.
+BolRelay should make one concrete misunderstanding visible, expose its original evidence, and make the next valid action easy to find. This redesign uses the existing comparison and confirmation engine. It adds a presentation model, not another interpretation or approval mechanism.
 
-## What the initial screen explains
+## Read the product before reading an explanation
 
 The default synthetic example has already checked this receiver statement:
 
 > I will send all ten parcels after 3 PM.
 
-The instructions dispatch eight Nagpur parcels after 3 PM and hold two Joshi parcels until their address is confirmed. The board shows the eight-parcel instruction as matching, and both held parcels as needing clarification. No item is confirmed initially.
+The approved plan dispatches eight Nagpur parcels after 3 PM and holds two Joshi parcels until their address is confirmed. A charcoal comparison workbench shows the approved plan and checked reply in two visual lanes:
 
-The opening guide identifies the example as **Interactive example · no call**. It puts the mismatch and the correction action in the initial viewport. The comparison now precedes the editor when reviewing an incoming reply, so the visitor sees the current issue before entering another answer. The action board remains alongside it on desktop; narrow screens stack the content.
+| Approved plan                        | Last checked reply                 |
+| ------------------------------------ | ---------------------------------- |
+| 8 parcels · Dispatch · After 3 PM    | 10 parcels · Dispatch · After 3 PM |
+| 2 parcels · Hold · Address confirmed | The held items need clarification  |
 
-The stronger “two parcels should stay” wording is shown only for the intact original example with its exact mistaken reply. After the instructions change, the guide uses the current state and removes the original corrected-reply shortcut. It does not present an obsolete sample response as a correction to a changed plan.
+Quantity labels carry the meaning; parcel glyphs reinforce bounded, known quantities. The result is not a claim that any parcel has physically moved. The action board shows the eight-parcel instruction as matching and both held items as needing clarification. All confirmations start pending.
+
+The reply composer follows the workbench. **Fill corrected example** fills the actual editor; a **Draft not checked** indicator distinguishes that edited draft from the last checked result. The two-lane diagram changes only after the real check runs. **Original words** opens the exact source/read-back evidence, available recordings, and clarification detail. The visible item clarification controls remain available without opening the evidence.
+
+The example is labelled **Example · no call**, with a separate visible synthetic-data disclosure. The fixture-specific correction shortcut is available only while the original plan is intact. It disappears after a relevant instruction change, preventing an old sample response from being offered as the correction to a revised plan.
 
 ## Suggested demonstration
 
-This is a proposed presentation sequence, not a measured user-completion time.
+This is a presentation sequence, not a measured user-completion time.
 
-1. **Point out the mistake.** Eight parcels should go, two should stay. Read the source and receiver quotations in the comparison.
-2. **Choose Try corrected reply.** The real editor receives a clearly labelled sample reply. Existing discrepancies and confirmations do not change yet.
-3. **Choose Check read-back.** The actual domain check runs. A matching reply still needs confirmation.
-4. **Review & confirm.** Review the item states, then explicitly choose Confirm handover. The completed state refers to the handover, not physical dispatch.
-5. **Try an instruction change.** Open the existing J1 change review and confirm its prerequisite in the synthetic scenario. J1 needs a new check; J2 remains held and retains its valid confirmation.
-6. **Explain J1’s new action and confirm it.** The original targeted-reply flow remains in place. The Activity view records the transitions.
+1. **Point out the visual difference.** The approved plan has eight dispatched and two held parcels. The checked reply includes all ten in dispatch.
+2. **Open Original words.** Show the exact instruction and the receiver's actual statement. Close the disclosure to return to the compact working view.
+3. **Choose Fill corrected example.** The real editor receives a clearly labelled sample reply. The checked diagram, discrepancies, and confirmations stay unchanged.
+4. **Choose Check read-back.** The domain check runs; the diagram now shows the matching dispatch/hold groups. Confirmation is still pending.
+5. **Choose Confirm handover.** Review the actual item states and explicitly confirm. This records a confirmed handover, not completed dispatch.
+6. **Try an instruction change.** Open the J1 change review and acknowledge its prerequisite in the synthetic scenario. J1 needs a new check; J2 stays held and retains its valid confirmation.
+7. **Explain J1's new action and confirm it.** The targeted-reply flow remains available. Activity records the transitions.
 
-For language coverage, load the **Hindi → Marathi** example from navigation. The source and reply retain their original languages. The example guide has English, Hindi and Marathi copy, while the main navigation and phone operator controls remain predominantly English.
+For language coverage, load **Hindi → Marathi example** from navigation. The source and read-back remain in their original languages. Visual labels and example actions support English, Hindi, and Marathi; main navigation and phone operator controls remain predominantly English.
+
+## Why the diagram is safe to read
+
+The engine can store one multi-item claim under several item read-backs. Its quantity is a total across that claim's item IDs. A renderer that adds those repeated quantities would falsely show the ten-parcel reply as thirty parcels.
+
+The presentation model deduplicates shared claims. It only draws an aggregate quantity where the current active group is unambiguous. Partial repairs, different utterances, mixed units, missing fields, uncertain values, and stale revisions retain their explicit distinctions. When a shared quantity cannot be allocated truthfully, the view labels it as shared rather than assigning invented per-item counts. It never substitutes an expected quantity for one the receiver did not state.
+
+| State               | Meaning on screen                                           |
+| ------------------- | ----------------------------------------------------------- |
+| No checked reply    | Waiting; no invented zero quantities or red mismatch claim  |
+| Edited draft        | Draft not checked; previous checked result remains visible  |
+| Missing field       | Not stated, rather than an inferred value                   |
+| Uncertain field     | Unclear; no definite quantity graphic for that field        |
+| Mismatch            | The actual differing items/facts need clarification         |
+| Matching reply      | Matches; explicit confirmation remains necessary            |
+| Confirmed           | Confirmation for the current instruction revision           |
+| Revised instruction | Previous reply visibly stale; affected confirmation reopens |
+
+The browser's selective revision behavior is unchanged. Publishing a revised phone plan still restarts the whole-plan phone check.
 
 ## Phone workspace
 
-Choose **Phone handover** to open the Vobiz workflow. Its setup order is:
+Choose **Phone** to open the Vobiz workflow:
 
 1. Review the current instructions and explicitly approve publishing them.
 2. Choose typed rehearsal or live calling.
 3. Start/share the plan using the existing explicit action.
 
-The phone workspace shows Vobiz as the telephone transport and the currently configured speech provider separately. `BOLRELAY_PHONE_SPEECH_PROVIDER=sarvam` selects Sarvam; `gnani` selects Gnani. The flag and both key placeholders are together in `.env.example`, with usage comments. Keys belong only in the server environment.
+The phone workspace identifies Vobiz as the telephone transport and shows the currently configured speech provider separately. `BOLRELAY_PHONE_SPEECH_PROVIDER=sarvam` selects Sarvam; `gnani` selects Gnani. The flag and both key placeholders are together in `.env.example`, with usage comments. Keys are server-only.
 
-“Server configured” means configuration is present. It is not a claim that the provider was contacted successfully. The connected badge is reserved for an actual connected session status. Provider labels describe current configuration; they do not retroactively label earlier transcript turns.
+**Server configured** means configuration is present; it is not a successful connectivity test. **Connected** requires the actual connected session status. Current configuration labels do not retroactively identify earlier transcript turns.
 
-During a session, the interface prioritizes the real status, the next action, the current prompt, the latest original worker reply, and the checked instruction results. The full transcript remains available in an expandable section. Applying a phone result to the browser board remains an explicit, guarded action.
+During a session, the interface prioritizes the real status, next action, current prompt, latest original worker reply, and checked instruction results. Full transcript history is expandable. Applying a phone result to the browser board remains an explicit, guarded action.
 
-The phone controller remains mounted while the operator changes channel or views Activity, preserving its session and status polling. Browser recording and speech playback stop when leaving the board, while the typed draft is retained. Opening a channel does not create a session or dial a number.
+The phone controller remains mounted when switching channel or opening Activity, preserving session state and polling. Leaving the board stops browser recording and playback while retaining the typed draft. Opening a channel does not create a session or dial a number.
 
-Phone publication still restarts the **whole-plan** phone check. The browser’s selective revision demonstration does not imply selective phone revalidation.
+## Reference decisions
 
-## Lessons from Vakya
+### Vakya
 
-The reference audit used `GODOSTROYER/Vakya` at commit `6ced56aa9179d7acecd3c15045ef23f509c7814b`, and inspected its publicly rendered home, desk and Try a call screens.
+The audit used `GODOSTROYER/Vakya` at `6ced56aa9179d7acecd3c15045ef23f509c7814b` and inspected its rendered home, desk, and Try a call screens.
 
-| Reference                                            | Useful pattern                                   | BolRelay change                                                 |
-| ---------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------- |
-| `frontend/src/components/site/Hero.tsx`              | One plain promise and one clear next action      | Compact product purpose and example correction action           |
-| `frontend/src/app/(app)/desk/page.tsx`               | Immediate state and attention before setup       | Current discrepancy before phone configuration                  |
-| `frontend/src/components/live/LiveCall.tsx`          | Conversation beside its changing outcome         | Source/read-back comparison beside the action board             |
-| `frontend/src/components/verify/BookingTimeline.tsx` | Evidence explained through understandable stages | Instructions → Check read-back → Confirm                        |
-| `frontend/src/components/ReadonlyBanner.tsx`         | Disclose the operating mode                      | Visible synthetic example, rehearsal and live-call distinctions |
+| Reference                                            | Useful pattern              | BolRelay application                                       |
+| ---------------------------------------------------- | --------------------------- | ---------------------------------------------------------- |
+| `frontend/src/components/site/Hero.tsx`              | One clear next action       | The actual reply and Check control are easy to find        |
+| `frontend/src/app/(app)/desk/page.tsx`               | Current state before setup  | Comparison opens before phone configuration                |
+| `frontend/src/components/live/LiveCall.tsx`          | Conversation beside outcome | Checked reply beside approved facts and item results       |
+| `frontend/src/components/verify/BookingTimeline.tsx` | Traceable evidence          | Exact original words, revisions, and explicit confirmation |
+| `frontend/src/components/ReadonlyBanner.tsx`         | Disclose operating mode     | Visible example, rehearsal, and live-call distinctions     |
 
-No Vakya assets, clinic dashboard, booking claims or signed-proof claims were copied. The retained foundation is BolRelay’s instruction revisions, comparisons, guarded confirmations, storage handling and phone-session service.
+No Vakya assets, clinic dashboard, booking claims, or signed-proof claims were copied. BolRelay's domain engine, revision safeguards, storage handling, and phone service remain the foundation.
 
-## Visual specification
+### Requested design references
 
-A generated desktop/mobile concept informed the implementation before coding. Its key decisions were:
+The original public guidance was read as reference material. No external skill installer or repository script was executed.
 
-- Warm near-white canvas, white working surfaces, dark charcoal navigation and a restrained orange primary action.
-- Compact 30-pixel desktop page title, 21-pixel purpose/guide headings and readable supporting copy.
-- Distinct Handover board and Phone handover channel controls.
-- A labelled example guide directly above the current comparison.
-- Comparison and action board together on desktop; single-column order on mobile.
-- Written status labels alongside color, with a separate confirmation action.
+| Reference                                                                                                                                  | Applied decision                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| [Emil Kowalski: Animate](https://github.com/emilkowalski/skills/blob/main/skills/animate/SKILL.md)                                         | Short, purposeful UI transitions; explicit properties; reduced motion; no decorative motion of operational data |
+| [Astra Frontend Design](https://github.com/Enixes/astra-frontend-design/blob/main/SKILL.md), product UI/redesign/motion/quality references | Functional states and existing contracts first; calm operational layout; inspect real rendered results          |
+| [Impeccable](https://github.com/pbakaus/impeccable/blob/main/plugin/skills/impeccable/SKILL.md), Operate and Distill references            | Remove repeated explanations and nested containers; reveal detailed evidence on demand                          |
+| [Taste Skill](https://github.com/Leonxlnx/taste-skill/blob/main/skills/taste-skill/SKILL.md)                                               | Distinct, coherent composition with real product data and consistent edges/spacing                              |
+| [TypeUI Astra](https://www.typeui.sh/design-skills/astra), public design overview                                                          | A restrained dark focal surface and readable contrast, adapted to the existing warm brand                       |
 
-The implementation intentionally keeps the exact stored source quotations instead of the concept’s shortened example wording. It retains the existing participant tabs, browser-recording disclosure, guided recipient view, per-item controls and stale-state warnings. Phone-specific setup uses the same visual tokens but keeps its existing review, access-token and consent requirements.
+TypeUI's public overview was accessible; its full gated skill download was not used. The warm-neutral/charcoal/orange palette is deliberate. A full violet theme and marketing hero animation would add visual change without improving this operational task.
 
-On a narrow example screen, the concrete mistake takes the place of the repeated general introduction, leaving more room for the actual quotations. In the guided recipient view, opening a short readable plan keeps that plan and its next action visible together when they fit on one screen; longer plans retain their natural reading position.
+## Visual specification and concept fidelity
 
-The generated concept is design guidance, not evidence that a functional application or real call has been executed.
+A desktop/mobile concept was generated and inspected before implementation. The functional implementation follows these decisions:
+
+- Warm ivory canvas, charcoal navigation, white controls, and one charcoal comparison workbench.
+- Compact header and Board/Phone controls; remove the general introduction and full-board stepper.
+- Approved/checked lanes with quantities, actions, and attached time/prerequisite facts.
+- Exact quotations in a native disclosure, with visible clarification controls.
+- Reply composer immediately after the visual result; Check is the primary action.
+- A compact instruction board alongside the workbench on desktop and below it on mobile.
+- Status icons and text accompany color. Match and confirmation are separate states.
+- Hover and state transitions are brief; reduced motion retains immediate feedback. No moving parcel simulation, fake live waveform, or page-load choreography.
+
+The generated concept is design guidance, not execution evidence. The implementation keeps real participant switching, recording/privacy information, source provenance, custom-plan states, and per-item edit/release controls even where the concept abbreviated them. It does not add nonfunctional navigation from the concept image.
+
+The guided recipient view remains available. Opening a short readable plan keeps it and its next action visible together when they fit; long plans retain their natural reading position. Keyboard-aware scrolling reserves the actual action bar so it does not cover the answer field.
 
 ## Verification
 
-`npm run check` covers TypeScript, domain/server tests and the production build. `npm run test:production` checks the production HTTP application without external calls. The existing CI Chromium suite exercises the UI and captures screenshots in its `browser-verification-evidence` artifact.
+`npm run check` runs TypeScript, domain/server/presentation-model tests, and the production build. `npm run test:production` checks the production HTTP application without external calls. CI Chromium exercises the real UI and saves screenshots in its `browser-verification-evidence` artifact.
 
-`e2e/judge-experience.spec.ts` adds two behavior-focused checks:
+The two judge-experience tests verify:
 
-- The initial example and its correction action are entirely inside the viewport at 390×844 and 1440×900, are not obscured, and do not overflow horizontally.
-- The correction shortcut only fills a real draft; channel switching preserves it; checking and confirming are separate; confirmed state survives reload; no mutating phone requests occur.
+- Actual visible approved **8 dispatch + 2 hold** and checked **10 dispatch** data; diagram and correction action in the initial 390×844 and 1440×900 viewports; desktop editor and Check visible without scrolling; no horizontal overflow; exact original words reachable through their disclosure.
+- Reduced-motion correction flow: prefill only changes the draft, channel switching preserves it, actual Check updates the visual groups, confirmation stays explicit, state survives reload, and no mutating phone requests occur.
 
-The phone E2Es explicitly enter the separate phone workspace and cover both configured speech-provider labels using mocked live responses. Existing phone consent, access-token, original-transcript, stale-plan and no-automatic-call assertions remain in place.
+Presentation-model tests cover duplicate shared claims, mixed units, missing/uncertain fields, targeted repairs, stale revisions, and confirmation distinctions. Cross-language browser coverage preserves exact Hindi source and Marathi reply checks. Phone tests cover both configured Sarvam/Gnani labels using mocked live responses, plus existing consent, access-token, original-transcript, stale-plan, and no-automatic-call requirements.
 
-Fresh CI screenshots, including 1536×1024 desktop and 390×844/320×740 narrow layouts, are the final visual review material. Actual Vobiz calls and Sarvam/Gnani recognition/synthesis still require a separate configured live test. This UI work does not establish real-call latency, speech accuracy, user comprehension speed or a probability of winning a hackathon.
+Final visual acceptance uses actual CI screenshots at desktop and narrow mobile sizes. Actual Vobiz calls and Sarvam/Gnani speech quality require a separate configured live test. This work does not establish real-call latency, recognition accuracy, judge comprehension speed, or a percentage chance of winning.

@@ -8,9 +8,9 @@ The first version focuses on a small dispatch desk. It is a working, single-brow
 
 ## Start with the example
 
-The **Handover board** opens with a checked synthetic mistake: two parcels should stay on hold, but the receiver says they will send all ten. The source words, receiver’s words, and item results appear together. **Try corrected reply** fills the real editor; **Check read-back** runs the check, and confirmation remains a separate action. After confirmation, **Try an instruction change** opens the existing J1 change review.
+The **Board** opens with a checked synthetic mistake: two parcels should stay on hold, but the receiver says they will send all ten. Two visual lanes compare **8 dispatch + 2 hold** with the checked **10 dispatch**. Exact source and receiver words are available under **Original words**. **Fill corrected example** fills the real editor; **Check reply** runs the check, and confirmation remains a separate action. After confirmation, **Try an instruction change** opens the existing J1 change review.
 
-**Phone handover** is a separate workspace for Vobiz calls and typed rehearsal. Switching channels keeps the typed draft and current phone session; leaving the board stops browser recording and playback. See [the judge walkthrough and UI rationale](docs/UI_JUDGE_FLOW.md).
+**Phone** opens a separate workspace for Vobiz calls and typed rehearsal. Switching channels keeps the typed draft and current phone session; leaving the board stops browser recording and playback. See [the judge walkthrough and UI rationale](docs/UI_JUDGE_FLOW.md).
 
 ## Experimental Vobiz phone channel
 
@@ -73,9 +73,9 @@ The example starts with the incoming person saying:
 
 > I will send all ten parcels after 3 PM.
 
-1. Inspect the two held Joshi items and their source evidence in the first comparison panel.
-2. Use **Try corrected reply**, or enter: “I will send eight Nagpur parcels after 3 PM. I will hold two Joshi parcels until the address is confirmed.” The shortcut fills the editor; it does not check or confirm anything.
-3. Choose **Check read-back**, then **Review & confirm** and explicitly confirm the current items.
+1. Inspect the visual plan comparison and the two held Joshi items. Open **Original words** to inspect the exact source evidence.
+2. Use **Fill corrected example**, or enter: “I will send eight Nagpur parcels after 3 PM. I will hold two Joshi parcels until the address is confirmed.” The shortcut fills the editor; it does not check or confirm anything.
+3. Choose **Check reply**, then **Review & confirm** and explicitly confirm the current items.
 4. Choose **Try an instruction change**, or use **Change to dispatch** on J1, and explicitly confirm its prerequisite.
 5. Observe that J1 needs a fresh read-back while J2 remains held and its valid confirmation is preserved.
 6. Enter “I will send one parcel J1.” for the targeted clarification, then confirm J1.

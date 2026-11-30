@@ -3,14 +3,15 @@ import {
   CheckCheck,
   CircleAlert,
   Clock3,
-  Flag,
-  Package,
+  LockKeyhole,
   Pencil,
   ShieldCheck,
   UnlockKeyhole,
+  UserRound,
 } from 'lucide-react';
 import type { HandoverState, HandoverItem, ItemComparison, Language } from '../domain/types';
-import { comparisonLabel, describeInstruction, ui } from '../lib/language';
+import { comparisonLabel, conditionLabel, ui, unitLabel } from '../lib/language';
+import '../comparison-panel.css';
 
 export function describeItem(item: HandoverItem): string {
   const action = { dispatch: 'Dispatch', hold: 'Hold', pack: 'Pack', collect: 'Collect' }[
@@ -62,6 +63,7 @@ export function ActionBoard({
   language?: Language;
   busy?: boolean;
 }) {
+  const hasReadback = state.utterances.some((utterance) => utterance.role === 'incoming');
   const confirmed = comparisons.filter((result) => result.confirmed).length;
   const allAgree =
     state.items.length > 0 &&
@@ -70,11 +72,19 @@ export function ActionBoard({
   const unresolved = comparisons.filter(
     (result) => result.status !== 'agreement' || result.stale,
   ).length;
+  const copy = (english: string, hindi: string, marathi: string) =>
+    language === 'hi-IN' ? hindi : language === 'mr-IN' ? marathi : english;
+  const actionLabels = {
+    dispatch: copy('Dispatch', 'भेजें', 'पाठवा'),
+    hold: copy('Hold', 'रोकें', 'थांबवा'),
+    pack: copy('Pack', 'पैक करें', 'पॅक करा'),
+    collect: copy('Collect', 'ले लें', 'घ्या'),
+  };
   return (
-    <aside className="action-column">
+    <aside className="action-column compact-action-column">
       <section className="panel action-board" aria-labelledby="action-board-title">
         <div className="section-heading">
-          <h2 id="action-board-title">{ui(language, 'actionBoard')}</h2>
+          <h2 id="action-board-title">{copy('Instructions', 'निर्देश', 'सूचना')}</h2>
           <span className="muted">
             {state.items.length} {ui(language, 'items')}
           </span>
@@ -83,6 +93,17 @@ export function ActionBoard({
           {state.items.map((item) => {
             const result = comparisons.find((comparison) => comparison.itemId === item.id);
             const status = result?.confirmed ? 'confirmed' : (result?.status ?? 'omission');
+            const currentMatch = result?.status === 'agreement' && !result.stale;
+            const displayStatus = hasReadback
+              ? comparisonLabel(result, language)
+              : ui(language, 'waiting');
+            const clock = item.notBefore
+              ? new Date(`2000-01-01T${item.notBefore}:00`).toLocaleTimeString(language, {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                  hour12: true,
+                })
+              : '';
             return (
               <article
                 key={item.id}
@@ -94,17 +115,59 @@ export function ActionBoard({
                 data-action={item.action}
               >
                 <div className="item-heading">
-                  <div className="package-icon">
-                    <Package size={23} strokeWidth={1.6} />
-                  </div>
+                  <span
+                    className={`item-check-icon ${!hasReadback ? 'is-waiting' : result?.confirmed || currentMatch ? 'is-matched' : 'needs-check'}`}
+                    title={displayStatus}
+                    aria-hidden="true"
+                  >
+                    {!hasReadback ? (
+                      <Clock3 size={17} />
+                    ) : result?.confirmed ? (
+                      <CheckCheck size={17} />
+                    ) : currentMatch ? (
+                      <Check size={17} />
+                    ) : result?.stale ? (
+                      <Clock3 size={17} />
+                    ) : (
+                      <CircleAlert size={17} />
+                    )}
+                  </span>
                   <div className="item-title">
-                    <h3>{item.label}</h3>
-                    <p>
-                      {language === 'en-IN'
-                        ? `${item.quantity} ${item.unit}${item.quantity === 1 || item.unit.endsWith('s') ? '' : 's'} · ${describeItem(item)}`
-                        : describeInstruction(item, language)}
-                    </p>
-                    {item.owner && <p className="item-owner">With {item.owner}</p>}
+                    <div className="item-title-row">
+                      <h3>{item.label}</h3>
+                      <span className="item-quantity">
+                        {item.quantity} {unitLabel(item.unit, language, item.quantity)}
+                      </span>
+                    </div>
+                    <div className="item-facts">
+                      <span className={`item-fact item-action is-${item.action}`}>
+                        {item.action === 'hold' && <LockKeyhole size={12} aria-hidden="true" />}
+                        {actionLabels[item.action]}
+                      </span>
+                      {item.notBefore && (
+                        <span
+                          className="item-fact item-time"
+                          aria-label={`${copy('At or after', 'समय या उसके बाद', 'या वेळेला किंवा नंतर')} ${clock}`}
+                          title={`${copy('At or after', 'समय या उसके बाद', 'या वेळेला किंवा नंतर')} ${clock}`}
+                        >
+                          <Clock3 size={12} aria-hidden="true" />≥ {clock}
+                        </span>
+                      )}
+                      {item.condition && (
+                        <span className="item-fact item-condition">
+                          {item.action === 'hold'
+                            ? copy('Until ', 'शर्त: ', 'अट: ')
+                            : copy('Requires ', 'ज़रूरी शर्त: ', 'आवश्यक अट: ')}
+                          {conditionLabel(item.condition, language)}
+                        </span>
+                      )}
+                      {item.owner && (
+                        <span className="item-fact item-owner">
+                          <UserRound size={12} aria-hidden="true" />
+                          {item.owner}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -118,20 +181,19 @@ export function ActionBoard({
                   </button>
                 </div>
                 <div className="item-footer">
-                  <span
-                    className={`status-pill ${status === 'confirmed' || status === 'agreement' ? 'positive' : 'attention'}`}
-                  >
-                    {status === 'confirmed' ? (
-                      <CheckCheck size={14} />
-                    ) : status === 'agreement' ? (
-                      <Check size={14} />
-                    ) : result?.stale ? (
-                      <Clock3 size={14} />
-                    ) : (
-                      <CircleAlert size={14} />
-                    )}
-                    {comparisonLabel(result, language)}
-                  </span>
+                  <div className="item-check-state">
+                    <span
+                      className={`status-pill ${!hasReadback ? 'neutral' : result?.confirmed || currentMatch ? 'positive' : 'attention'}`}
+                    >
+                      {displayStatus}
+                    </span>
+                    <span
+                      className={`item-revision${item.revision > 1 ? ' is-revised' : ''}`}
+                      title={`${ui(language, 'currentInstruction')} · ${item.revision}`}
+                    >
+                      r{item.revision}
+                    </span>
+                  </div>
                   <div className="item-buttons">
                     {item.action === 'hold' && (
                       <button
@@ -160,11 +222,6 @@ export function ActionBoard({
                     </button>
                   </div>
                 </div>
-                {item.revision > 1 && (
-                  <p className="revision-note">
-                    {ui(language, 'updated')} · {item.revision}
-                  </p>
-                )}
               </article>
             );
           })}
@@ -175,33 +232,34 @@ export function ActionBoard({
       </section>
       <section className={`completion-panel ${complete ? 'complete' : ''}`} aria-live="polite">
         <div className="completion-title">
-          {complete ? <ShieldCheck size={24} /> : <Flag size={24} />}
+          {!hasReadback ? (
+            <Clock3 size={20} />
+          ) : complete ? (
+            <ShieldCheck size={20} />
+          ) : (
+            <CheckCheck size={20} />
+          )}
           <h3>
-            {complete
-              ? ui(language, 'completeTitle')
-              : allAgree
-                ? ui(language, 'matchedTitle')
-                : ui(language, 'clarifyTitle')}
+            {!hasReadback
+              ? ui(language, 'waiting')
+              : `${confirmed} / ${state.items.length} ${ui(language, 'confirmed')}`}
           </h3>
         </div>
-        <p>
-          {complete
-            ? ui(language, 'completeHelp')
-            : allAgree
-              ? ui(language, 'matchedHelp')
-              : `${unresolved} ${ui(language, 'items')}. ${ui(language, 'needsCheck')}`}
+        <p className="completion-next-action">
+          {!hasReadback
+            ? copy(
+                'Check a reply before confirming.',
+                'पुष्टि से पहले योजना जाँचें।',
+                'पुष्टीपूर्वी उत्तर तपासा.',
+              )
+            : complete
+              ? ui(language, 'completeTitle')
+              : allAgree
+                ? ui(language, 'matchedHelp')
+                : language === 'en-IN'
+                  ? `${unresolved} ${unresolved === 1 ? 'item needs' : 'items need'} clarification.`
+                  : `${unresolved} ${ui(language, 'items')} · ${ui(language, 'clarifyTitle')}`}
         </p>
-        <div className="confirmation-progress">
-          <span>
-            {confirmed} / {state.items.length} · {ui(language, 'confirmed')}
-          </span>
-          <span>{ui(language, complete ? 'complete' : 'progress')}</span>
-        </div>
-        <div className="progress-track">
-          <div
-            style={{ width: `${state.items.length ? (confirmed / state.items.length) * 100 : 0}%` }}
-          />
-        </div>
         <button
           id="confirm-handover"
           className={`button button-full ${complete ? 'button-success' : 'button-primary'}`}

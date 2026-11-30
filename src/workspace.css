@@ -1,141 +1,96 @@
-/* A short, evidence-first path through the existing handover workflow. */
+/* Product workspace: quiet chrome, a visual result, and the next real action. */
 [hidden] {
   display: none !important;
 }
-
+:root {
+  --motion-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
 .page-header {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 .page-header h1 {
-  font-size: 30px;
-  letter-spacing: -0.9px;
+  font-size: 28px;
+  letter-spacing: -0.8px;
 }
 .header-create {
   background: #fdfcf9;
 }
-.handover-purpose {
-  margin-bottom: 12px;
-}
-.handover-purpose h2 {
-  font-size: 21px;
-  line-height: 1.35;
-  letter-spacing: -0.45px;
-}
-.handover-purpose p {
-  color: var(--muted);
-  font-size: 14px;
-  margin-top: 4px;
+.workspace-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 18px;
 }
 .channel-switch {
   display: flex;
-  gap: 16px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--border);
+  align-items: stretch;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f0f0eb;
 }
 .channel-switch button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 49px;
-  border: 0;
-  border-bottom: 3px solid transparent;
+  gap: 7px;
+  min-height: 38px;
+  min-width: 94px;
+  padding: 7px 16px;
+  border: 1px solid transparent;
+  border-radius: 7px;
   background: transparent;
-  padding: 10px 14px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
+  transition:
+    background-color 160ms var(--motion-out),
+    color 160ms var(--motion-out),
+    border-color 160ms var(--motion-out);
 }
 .channel-switch button[aria-pressed='true'] {
-  border-bottom-color: var(--accent);
-  color: var(--accent);
-}
-.channel-switch button:hover:not(:disabled) {
-  background: var(--accent-soft);
+  border-color: #e5cbb8;
+  background: #fff7ef;
+  color: #9a3d19;
 }
 .channel-switch button:disabled {
   cursor: wait;
   opacity: 0.6;
 }
-.demo-guide {
-  display: flex;
+.workspace-toolbar .workspace-view-toggle {
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-  padding: 20px 22px;
-  margin-bottom: 16px;
-  background: #fffaf5;
-  border: 1px solid #e8d8ca;
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius);
-}
-.demo-guide-copy {
-  flex: 1 1 430px;
-  min-width: 0;
-}
-.demo-guide-label {
-  display: inline-flex;
-  color: #83502c;
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 7px;
-}
-.demo-guide-title {
-  font-size: 21px;
-  line-height: 1.35;
-  letter-spacing: -0.5px;
-}
-.demo-guide-copy p,
-.demo-guide-help {
-  color: #686257;
-  font-size: 14px;
-  line-height: 1.6;
-  margin-top: 5px;
-}
-.demo-guide-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  flex: 0 1 345px;
-}
-.demo-guide-actions .demo-guide-help {
-  flex-basis: 100%;
+  flex-wrap: nowrap;
   margin: 0;
+  gap: 2px;
+}
+.workspace-toolbar .workspace-view-toggle .button {
+  min-height: 38px;
+  padding: 7px 11px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: #62675e;
   font-size: 12px;
 }
-.demo-guide-copy .demo-guide-label {
-  color: #83502c;
-  font-size: 12px;
-  line-height: 1.4;
-  margin: 0 0 7px;
-}
-.demo-guide-actions .button {
-  min-height: 44px;
-  font-size: 13px;
+.workspace-toolbar .workspace-view-toggle .language-selected {
+  background: white;
+  border-color: var(--border);
+  color: var(--ink);
 }
 .board-tools {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 .board-tools .steps {
-  flex: 1 1 420px;
-  max-width: 640px;
-  margin: 0;
-  min-height: 42px;
+  max-width: 700px;
+  margin: 0 auto;
+  min-height: 38px;
   padding: 0;
 }
 .board-tools .steps li {
   font-size: 13px;
-  justify-content: flex-start;
-}
-.board-tools .steps li:last-child {
-  justify-content: center;
 }
 .board-tools .steps li::after {
   display: none;
@@ -145,277 +100,311 @@
   height: 27px;
   font-size: 12px;
 }
-.board-tools .workspace-view-toggle {
-  margin: 0;
-  gap: 0;
-  background: #eeeee8;
-  border: 1px solid var(--border);
-  padding: 3px;
-  border-radius: 9px;
-}
-.workspace-view-toggle .button {
-  border-color: transparent;
-  color: var(--muted);
-  background: transparent;
-  box-shadow: none;
-  min-height: 36px;
-}
-.workspace-view-toggle .language-selected {
-  background: white;
-  border-color: #dbddd5;
-  color: var(--ink);
-  box-shadow: 0 1px 2px #2427200a;
-}
-.comparison-panel {
-  background: white;
-  border-color: #e6d8bd;
-  padding: 19px 21px 5px;
-}
-.comparison-heading h2 {
-  color: #77501c;
-  font-size: 20px;
-}
-.discrepancy summary {
-  min-height: 44px;
-}
-.discrepancy summary h3 {
-  font-size: 16px;
-  color: var(--ink);
-}
-.discrepancy summary span {
-  color: #725931;
-}
-.evidence-quote {
-  background: #faf9f6;
-  border-color: #e6e2da;
-  color: #655d50;
-}
-.evidence-quote p {
-  color: #32372e;
-  font-size: 14px;
-  line-height: 1.65;
-}
-.quote-label {
-  text-transform: none;
-  letter-spacing: 0;
-  color: #62665b;
-}
-.clarification-question {
-  padding: 10px 12px;
-  background: #fff3db;
-  border-radius: 6px;
-  line-height: 1.6;
-}
-.comparison-panel .button-small {
-  min-height: 44px;
-}
-.agreement-panel .button {
-  margin-top: 12px;
-}
-.composer-heading h2 {
-  font-size: 23px;
-  letter-spacing: -0.5px;
-}
-.composer-heading p {
-  font-size: 14px;
-}
-.action-board .section-heading {
-  margin-bottom: 12px;
-}
-.action-board h2 {
-  font-size: 23px;
-}
-.completion-panel {
-  background: #f0f1eb;
-  border-color: var(--border);
-}
-.completion-panel .confirmation-progress {
-  color: #636c61;
-}
-.examples button {
-  min-height: 32px;
+.conversation-column {
+  gap: 14px;
 }
 
+/* Compact composer retains the same input/capture lifecycle as guided mode. */
+.composer.composer-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 17px 18px 14px;
+}
+.composer-compact > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.composer-compact .composer-heading {
+  grid-column: 1;
+  grid-row: 1;
+}
+.composer-compact .composer-heading h2 {
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+}
+.composer-compact .participant-row {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  min-height: 36px;
+}
+.composer-compact .language-control > .button {
+  min-height: 36px;
+  min-width: 88px;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+.composer-compact .role-tabs {
+  margin: 0;
+  gap: 8px;
+}
+.composer-compact .role-tabs button {
+  min-height: 36px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.composer-compact textarea {
+  min-height: 92px;
+  padding: 10px 12px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.composer-compact .composer-actions {
+  margin: 2px 0 0;
+  gap: 10px;
+}
+.composer-compact .composer-actions .button {
+  min-height: 44px;
+  padding: 9px 14px;
+  font-size: 13px;
+}
+.composer-compact .composer-actions .button-primary {
+  flex: 0 1 auto;
+  min-width: 170px;
+  justify-content: center;
+}
+.composer-compact .composer-actions .button-record {
+  background: #fff;
+  color: #565e54;
+  border-color: #d2d6ce;
+}
+.composer-compact .composer-actions .button-recording {
+  background: #b83d2c;
+  border-color: #b83d2c;
+  color: white;
+}
+.composer-compact .scope-note {
+  margin: 0;
+}
+.composer-compact .capture-note {
+  margin-top: 0;
+}
+.capture-help {
+  color: #646c61;
+  font-size: 12px;
+}
+.capture-help summary {
+  width: fit-content;
+  min-height: 24px;
+  padding-block: 3px;
+  cursor: pointer;
+}
+.capture-help[open] .capture-note {
+  padding-top: 7px;
+}
+.draft-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #805019;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.draft-status > span {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #a16212;
+}
+.demo-guide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 0;
+  min-height: 34px;
+}
+.demo-guide-label {
+  color: #6c7168;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.demo-guide-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #9a3d19;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: #d7b49b;
+  text-underline-offset: 3px;
+  transition:
+    color 150ms var(--motion-out),
+    text-decoration-color 150ms var(--motion-out);
+}
+.demo-guide-action:disabled {
+  color: #7b7c75;
+  opacity: 0.6;
+}
+.workspace-note {
+  margin-top: 0;
+}
+.workspace-note p {
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .channel-switch button:hover:not(:disabled) {
+    background: #fff7ef;
+    color: #9a3d19;
+  }
+  .demo-guide-action:hover:not(:disabled) {
+    color: #742a10;
+    text-decoration-color: currentColor;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .channel-switch button,
+  .demo-guide-action,
+  .draft-status {
+    animation: none;
+    transition: none;
+  }
+}
 @media (min-width: 1031px) {
   .app-shell {
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: 200px minmax(0, 1fr);
   }
   .sidebar {
-    background: #272a25;
-    padding-inline: 13px;
+    background: #252823;
+    padding-inline: 12px;
   }
   .brand {
-    font-size: 28px;
+    font-size: 27px;
     gap: 8px;
   }
   .brand-note {
-    font-size: 13px;
+    font-size: 12px;
   }
   .main-content {
-    padding: 28px 30px 0;
+    padding: 24px 26px 0;
   }
   .workspace-grid:not(.guided-workspace) {
-    grid-template-columns: minmax(0, 1.2fr) minmax(330px, 1fr);
+    grid-template-columns: minmax(0, 1.4fr) minmax(330px, 1fr);
+    gap: 18px;
   }
 }
 @media (max-width: 760px) {
-  /* The concrete example already explains the purpose. Keep its actual source
-     and reply higher on a small screen instead of repeating the introduction. */
-  .main-content.has-demo-guide .handover-purpose {
-    display: none;
+  .main-content {
+    padding: 16px 16px 0;
   }
   .page-header {
-    margin-bottom: 16px;
+    margin-bottom: 13px;
     flex-wrap: nowrap;
   }
   .page-header h1 {
-    font-size: 24px;
+    font-size: 23px;
     letter-spacing: -0.65px;
   }
   .header-actions .button {
-    min-width: 40px;
+    min-width: 36px;
     min-height: 44px;
-    padding: 9px;
+    padding: 8px;
   }
   .header-actions .button span {
     display: none;
   }
   .header-actions .button svg {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
   }
   .heading-group {
     flex: 1;
+    min-width: 0;
   }
   .mobile-menu {
     min-height: 44px;
-    min-width: 36px;
+    min-width: 32px;
   }
-  .handover-purpose h2 {
-    font-size: 18px;
-  }
-  .handover-purpose p {
-    font-size: 13px;
-    line-height: 1.55;
-  }
-  .channel-switch {
-    gap: 0;
-    margin-bottom: 14px;
-  }
-  .channel-switch button {
-    flex: 1;
-    padding-inline: 5px;
-    gap: 6px;
-    font-size: 14px;
-  }
-  .demo-guide {
-    padding: 15px 16px;
-    gap: 12px;
+  .workspace-toolbar {
+    gap: 7px;
     margin-bottom: 12px;
   }
-  .demo-guide-copy {
-    flex-basis: 100%;
-  }
-  .demo-guide-title {
-    font-size: 20px;
-    line-height: 1.3;
-  }
-  .demo-guide-copy p,
-  .demo-guide-help {
-    font-size: 13px;
-    line-height: 1.55;
-  }
-  .demo-guide-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: 100%;
-    gap: 7px;
-    flex-basis: 100%;
-  }
-  .demo-guide-actions .demo-guide-help {
-    grid-column: 1 / -1;
-    line-height: 1.45;
-  }
-  .demo-guide-actions .button {
-    padding: 8px;
-    font-size: 12px;
-    white-space: normal;
-    line-height: 1.45;
-  }
-  .demo-guide-actions .button:only-child {
-    grid-column: 1 / -1;
-  }
-  .board-tools {
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-  .board-tools .steps {
-    flex-basis: 100%;
-    min-height: 34px;
-    gap: 4px;
-  }
-  .board-tools .steps li,
-  .board-tools .steps li:first-child,
-  .board-tools .steps li:last-child {
-    flex-direction: row;
-    justify-content: flex-start;
-    font-size: 11px;
-    gap: 5px;
-  }
-  .board-tools .step-number {
-    width: 23px;
-    height: 23px;
-  }
-  .board-tools .workspace-view-toggle {
-    margin: 0 0 0 auto;
-  }
-  .workspace-view-toggle .button {
+  .channel-switch button {
+    min-width: 64px;
     min-height: 38px;
+    padding: 6px 8px;
     font-size: 12px;
   }
-  .comparison-panel {
-    padding: 16px 16px 5px;
+  .channel-switch button svg {
+    display: none;
   }
-  .comparison-heading h2 {
+  .workspace-toolbar .workspace-view-toggle .button {
+    min-height: 38px;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .main-content.is-guided .workspace-toolbar .workspace-view-toggle {
+    margin: 0;
+  }
+  .main-content.is-guided .board-tools {
+    margin: 0;
+  }
+  .composer.composer-compact {
+    padding: 13px 14px 10px;
+    gap: 7px 8px;
+  }
+  .composer-compact .composer-heading h2 {
     font-size: 18px;
   }
-  .comparison-heading {
-    gap: 8px;
+  .composer-compact .composer-actions .button {
+    font-size: 13px;
+    padding-inline: 11px;
+  }
+  .composer-compact .composer-actions .button-primary {
+    min-width: 170px;
+    flex: 1;
+  }
+  .composer-compact .composer-actions .button-primary svg {
+    display: block;
   }
   .action-column {
     display: flex;
   }
-  .item-buttons .text-button {
-    min-height: 44px;
+  .demo-guide {
+    gap: 0 8px;
   }
-  .main-content.is-guided .board-tools {
-    margin-bottom: 12px;
+  .demo-guide-action {
+    min-height: 36px;
   }
 }
 @media (max-width: 360px) {
+  .main-content {
+    padding-inline: 12px;
+  }
   .page-header h1 {
-    font-size: 21px;
+    font-size: 20px;
   }
   .header-actions {
     gap: 1px;
   }
   .header-actions .button {
-    min-width: 33px;
-    padding-inline: 7px;
+    min-width: 32px;
+    padding-inline: 6px;
   }
-  .channel-switch button {
-    font-size: 13px;
+  .workspace-toolbar .workspace-view-toggle {
+    margin-left: auto;
   }
-  .channel-switch button svg {
-    display: none;
-  }
-  .board-tools .steps li {
-    white-space: normal;
+  .composer-compact .composer-actions .button-primary {
+    min-width: 0;
   }
 }
 @media print {
-  .handover-purpose,
-  .channel-switch,
+  .workspace-toolbar,
   .demo-guide,
   .board-tools,
   #phone-workspace {

@@ -34,7 +34,35 @@ async function expectOriginalMismatch(page: Page) {
   await expectUnconfirmedItems(page);
 }
 
-test('the first viewport explains the example and exposes its correction action on mobile and desktop', async ({
+async function expectDiagramLane(
+  page: Page,
+  laneId: 'approved-plan' | 'checked-plan',
+  expected: { action: 'dispatch' | 'hold'; quantity: number }[],
+) {
+  const lane = page.getByTestId(laneId);
+  const entryId = laneId === 'approved-plan' ? 'plan-entry' : 'checked-entry';
+  await expect(lane.getByTestId(entryId)).toHaveCount(expected.length);
+  for (const { action, quantity } of expected) {
+    const entry = lane.locator(
+      `[data-testid="${entryId}"][data-action="${action}"][data-quantity="${quantity}"][data-unit="parcel"]`,
+    );
+    await expect(entry).toBeVisible();
+    // Check the rendered meaning as well as its structured quantity. A hidden
+    // data attribute alone does not explain the plan to the person using it.
+    await expect(entry).toContainText(new RegExp(`\\b${quantity}\\b`));
+    await expect(entry).toContainText(/parcels?/i);
+    await expect(entry).toContainText(new RegExp(action, 'i'));
+  }
+}
+
+async function expectApprovedPlan(page: Page) {
+  await expectDiagramLane(page, 'approved-plan', [
+    { action: 'dispatch', quantity: 8 },
+    { action: 'hold', quantity: 2 },
+  ]);
+}
+
+test('the first viewport shows the actual plan comparison and a next action on mobile and desktop', async ({
   page,
 }, testInfo) => {
   const phoneMutations = await watchPhoneMutations(page);
@@ -48,7 +76,9 @@ test('the first viewport explains the example and exposes its correction action 
     await page.setViewportSize(viewport);
     await page.goto('/');
     await expect(page).toHaveTitle(/BolRelay/i);
+    await page.evaluate(() => document.fonts.ready);
     const guide = page.getByTestId('demo-guide');
+    const diagram = page.getByTestId('plan-comparison-visual');
     const correction = page.getByTestId('demo-correct-reply');
 
     await expect(page.getByTestId('board-channel')).toHaveAttribute('aria-pressed', 'true');
@@ -56,18 +86,21 @@ test('the first viewport explains the example and exposes its correction action 
     await expect(page.locator('#board-workspace')).toBeVisible();
     await expect(page.locator('#phone-workspace')).toHaveCount(1);
     await expect(page.locator('#phone-workspace')).toBeHidden();
-    await expect(guide).toContainText(/interactive example.*no call/i);
-    await expect(guide).toContainText(/\b(?:8|eight)\b.*dispatch/i);
-    await expect(guide).toContainText(/\b(?:2|two)\b.*hold/i);
-    await expect(guide).toContainText(/all ten/i);
-    await expect(correction).toHaveAccessibleName('Try corrected reply');
+    await expect(guide).toContainText(/example.*no call/i);
+    await expectApprovedPlan(page);
+    await expectDiagramLane(page, 'checked-plan', [{ action: 'dispatch', quantity: 10 }]);
+    await expect(correction).toHaveAccessibleName('Fill corrected example');
     await expect(correction).toBeEnabled();
 
     // Visibility alone permits content far below the fold. Neither assertion
     // scrolls, so this checks the actual first screen the visitor receives.
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    await expect(guide).toBeInViewport({ ratio: 1 });
+    await expect(diagram).toBeInViewport({ ratio: 1 });
     await expect(correction).toBeInViewport({ ratio: 1 });
+    if (viewport.width >= 1000) {
+      await expect(page.getByTestId('incoming-transcript')).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId('check-readback')).toBeInViewport({ ratio: 1 });
+    }
     expect(
       await correction.evaluate((element) => {
         const rect = element.getBoundingClientRect();
@@ -81,6 +114,21 @@ test('the first viewport explains the example and exposes its correction action 
     await page.screenshot({
       path: testInfo.outputPath(`first-screen-${viewport.width}x${viewport.height}.png`),
     });
+
+    // The compact visual is backed by the original words, reachable through a
+    // deliberate disclosure rather than a rewritten substitute for the source.
+    const originals = page.getByTestId('comparison-evidence');
+    await expect(originals).not.toHaveAttribute('open', '');
+    await originals.locator(':scope > summary').click();
+    await expect(originals).toHaveAttribute('open', '');
+    const quotes = originals.locator('details.discrepancy').first().locator('.evidence-quote p');
+    await expect(quotes.nth(0)).toBeVisible();
+    const source = (await quotes.nth(0).innerText()).trim();
+    expect(source.length).toBeGreaterThan(0);
+    expect(DEMO_TRANSCRIPTS['en-IN'].outgoing).toContain(source);
+    expect(source).toContain('Joshi');
+    await expect(quotes.nth(1)).toBeVisible();
+    await expect(quotes.nth(1)).toHaveText(DEMO_TRANSCRIPTS['en-IN'].mistaken.replace(/\.$/, ''));
   }
 
   expect(phoneMutations).toEqual([]);
@@ -91,11 +139,13 @@ test('the correction action only fills a real draft, which survives channel swit
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const phoneMutations = await watchPhoneMutations(page);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await expectOriginalMismatch(page);
+  await expectDiagramLane(page, 'checked-plan', [{ action: 'dispatch', quantity: 10 }]);
   await expect(page.getByTestId('confirm-handover')).toBeDisabled();
 
   await page.getByTestId('demo-correct-reply').click();
@@ -103,6 +153,8 @@ test('the correction action only fills a real draft, which survives channel swit
   await expect(composer).toHaveValue(DEMO_TRANSCRIPTS['en-IN'].corrected);
   await expect(composer).toBeFocused();
   await expect(page.getByTestId('check-readback')).toBeEnabled();
+  await expect(page.getByTestId('draft-status')).toHaveText('Draft not checked');
+  await expectDiagramLane(page, 'checked-plan', [{ action: 'dispatch', quantity: 10 }]);
   await expectOriginalMismatch(page);
   await expect(page.getByTestId('confirm-handover')).toBeDisabled();
 
@@ -122,11 +174,18 @@ test('the correction action only fills a real draft, which survives channel swit
   await expect(page.locator('#phone-workspace')).toBeHidden();
   await expect(composer).toBeVisible();
   await expect(composer).toHaveValue(DEMO_TRANSCRIPTS['en-IN'].corrected);
+  await expect(page.getByTestId('draft-status')).toHaveText('Draft not checked');
+  await expectDiagramLane(page, 'checked-plan', [{ action: 'dispatch', quantity: 10 }]);
   await expectOriginalMismatch(page);
 
   await page.getByTestId('check-readback').click();
   for (const id of itemIds)
     await expect(page.getByTestId(`item-${id}`)).toHaveAttribute('data-status', 'agreement');
+  await expectDiagramLane(page, 'checked-plan', [
+    { action: 'dispatch', quantity: 8 },
+    { action: 'hold', quantity: 2 },
+  ]);
+  await expect(page.getByTestId('draft-status')).toBeHidden();
   await expectUnconfirmedItems(page);
   await expect(page.getByTestId('confirm-handover')).toBeEnabled();
   await page.getByTestId('confirm-handover').click();

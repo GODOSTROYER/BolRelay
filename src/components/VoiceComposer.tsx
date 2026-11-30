@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowRight,
   Check,
@@ -35,7 +35,9 @@ interface Props {
   /** The question being answered, repeated beside the field while it is on screen. */
   scopeQuestion?: string;
   clearScope: () => void;
-  onExample?: (kind: 'missed' | 'correct') => void;
+  compact?: boolean;
+  draftUnchecked?: boolean;
+  exampleTools?: (disabled: boolean) => ReactNode;
   contextKey?: string;
 }
 
@@ -53,7 +55,9 @@ export function VoiceComposer({
   scope,
   scopeQuestion,
   clearScope,
-  onExample,
+  compact = false,
+  draftUnchecked = false,
+  exampleTools,
   contextKey = '',
 }: Props) {
   const [menu, setMenu] = useState(false);
@@ -115,43 +119,56 @@ export function VoiceComposer({
     setMenu(false);
     languageButton.current?.focus();
   };
+  const fieldHeading =
+    language === 'en-IN'
+      ? `${name}’s ${role === 'incoming' ? 'reply' : 'instructions'}`
+      : `${name} · ${ui(language, role === 'incoming' ? 'incoming' : 'outgoing')}`;
   return (
-    <section className="panel composer" aria-labelledby="composer-heading">
+    <section
+      className={`panel composer ${compact ? 'composer-compact' : ''}`}
+      aria-labelledby="composer-heading"
+    >
       <div className="composer-heading">
-        <h2 id="composer-heading">{ui(language, 'heading')}</h2>
-        <p>{ui(language, 'intro')}</p>
+        <h2 id="composer-heading">{compact ? fieldHeading : ui(language, 'heading')}</h2>
+        {!compact && <p>{ui(language, 'intro')}</p>}
       </div>
       <div className="role-tabs" role="tablist" aria-label="Participant">
         <button
           type="button"
           role="tab"
           aria-selected={role === 'outgoing'}
+          aria-label={ui(language, 'outgoing')}
           disabled={voice.busy || busy}
           onClick={() => setRole('outgoing')}
         >
-          {ui(language, 'outgoing')}
+          {compact && language === 'en-IN' ? 'Instructions' : ui(language, 'outgoing')}
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={role === 'incoming'}
+          aria-label={ui(language, 'incoming')}
           disabled={voice.busy || busy}
           onClick={() => setRole('incoming')}
         >
-          {ui(language, 'incoming')}
+          {compact && language === 'en-IN' ? 'Reply' : ui(language, 'incoming')}
         </button>
       </div>
       <div className="participant-row">
-        <div className={`avatar ${role}`} aria-hidden="true">
-          {name.slice(0, 1).toUpperCase()}
-        </div>
-        <span>
-          <strong>{name}</strong>
-          <span className="muted">
-            {' '}
-            · {ui(language, role === 'outgoing' ? 'sender' : 'receiver')}
-          </span>
-        </span>
+        {!compact && (
+          <>
+            <div className={`avatar ${role}`} aria-hidden="true">
+              {name.slice(0, 1).toUpperCase()}
+            </div>
+            <span>
+              <strong>{name}</strong>
+              <span className="muted">
+                {' '}
+                · {ui(language, role === 'outgoing' ? 'sender' : 'receiver')}
+              </span>
+            </span>
+          </>
+        )}
         <div className="language-control">
           <button
             ref={languageButton}
@@ -230,6 +247,7 @@ export function VoiceComposer({
           )}
         </div>
       </div>
+      {role === 'incoming' && exampleTools?.(voice.busy || busy)}
       {scope && (
         <div className="scope-note">
           {scopeQuestion ? (
@@ -254,6 +272,16 @@ export function VoiceComposer({
       <label className="sr-only" htmlFor={`${role}-transcript`}>
         {ui(language, role === 'incoming' ? 'incoming' : 'outgoing')}
       </label>
+      {draftUnchecked && compact && (
+        <p className="draft-status" data-testid="draft-status" role="status">
+          <span aria-hidden="true" />
+          {language === 'hi-IN'
+            ? 'यह जवाब अभी जाँचा नहीं गया'
+            : language === 'mr-IN'
+              ? 'हे उत्तर अजून तपासलेले नाही'
+              : 'Draft not checked'}
+        </p>
+      )}
       <textarea
         ref={textArea}
         id={`${role}-transcript`}
@@ -268,7 +296,7 @@ export function VoiceComposer({
           onAudio(null);
         }}
         placeholder={role === 'incoming' ? ui(language, 'inputHint') : ui(language, 'outgoingHint')}
-        rows={4}
+        rows={compact ? 3 : 4}
         maxLength={4000}
         disabled={busy || voice.busy}
         spellCheck={false}
@@ -308,7 +336,7 @@ export function VoiceComposer({
       <div className="composer-actions">
         <button
           type="button"
-          className={`button button-primary ${voice.recording ? 'button-recording' : ''}`}
+          className={`button ${!compact ? 'button-primary' : 'button-record'} ${voice.recording ? 'button-recording' : ''}`}
           data-testid="record-voice"
           disabled={busy || voice.starting || voice.finalizing || !voice.canRecord}
           onClick={() => {
@@ -341,30 +369,33 @@ export function VoiceComposer({
         </button>
         <button
           type="button"
-          className="button"
+          className={`button ${compact ? 'button-primary' : ''}`}
           data-testid={role === 'incoming' ? 'check-readback' : 'review-instructions'}
           disabled={busy || voice.busy || !text.trim()}
           onClick={onSubmit}
         >
           {busy ? <LoaderCircle className="spin" size={17} /> : null}
-          {ui(language, role === 'incoming' ? 'check' : 'review')}
+          {compact && role === 'incoming' && language === 'en-IN'
+            ? 'Check reply'
+            : ui(language, role === 'incoming' ? 'check' : 'review')}
           <ArrowRight size={17} />
         </button>
       </div>
-      <p className="capture-note">{ui(language, 'captureNote')}</p>
-      {!voice.canRecord && <p className="capture-note">{ui(language, 'unavailable')}</p>}
-      {onExample && role === 'incoming' && (
-        <div className="examples">
-          <span>Try the example:</span>
-          <button type="button" disabled={voice.busy || busy} onClick={() => onExample('missed')}>
-            A missed hold
-          </button>
-          <span aria-hidden="true">·</span>
-          <button type="button" disabled={voice.busy || busy} onClick={() => onExample('correct')}>
-            A correct read-back
-          </button>
-        </div>
+      {compact ? (
+        <details className="capture-help">
+          <summary>
+            {language === 'hi-IN'
+              ? 'आवाज़ और गोपनीयता'
+              : language === 'mr-IN'
+                ? 'आवाज आणि गोपनीयता'
+                : 'Voice & privacy'}
+          </summary>
+          <p className="capture-note">{ui(language, 'captureNote')}</p>
+        </details>
+      ) : (
+        <p className="capture-note">{ui(language, 'captureNote')}</p>
       )}
+      {!voice.canRecord && <p className="capture-note">{ui(language, 'unavailable')}</p>}
     </section>
   );
 }

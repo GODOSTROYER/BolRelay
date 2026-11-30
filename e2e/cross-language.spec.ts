@@ -52,6 +52,9 @@ test('a Hindi instruction is checked against a Marathi read-back as one plan', a
   await expect(panel.getByTestId('language-pair-note')).toHaveText(
     'सूचना: हिंदी · उत्तर: मराठी · दोन्ही एकाच योजनेशी पडताळले',
   );
+  const originals = panel.getByTestId('comparison-evidence');
+  await originals.locator(':scope > summary').click();
+  await expect(originals).toHaveAttribute('open', '');
   const card = panel.locator('details.discrepancy').first();
   await expect(card).toContainText('Joshi · J1');
   const quotes = card.locator('.evidence-quote p');
@@ -63,11 +66,11 @@ test('a Hindi instruction is checked against a Marathi read-back as one plan', a
   const question = (await card.locator('.clarification-question').innerText()).trim();
   expect(question).toMatch(devanagari);
 
-  // The example read-back buttons follow the incoming worker's Marathi.
-  await page.getByRole('button', { name: 'A missed hold', exact: true }).click();
-  await expect(page.getByTestId('incoming-transcript')).toHaveValue(marathi.mistaken);
-  await page.getByRole('button', { name: 'A correct read-back', exact: true }).click();
+  // The corrected example follows the incoming worker's Marathi, as the
+  // original mistaken read-back did above. Filling it does not check it.
+  await page.getByTestId('demo-correct-reply').click();
   await expect(page.getByTestId('incoming-transcript')).toHaveValue(marathi.corrected);
+  await expect(page.getByTestId('item-J1')).toHaveAttribute('data-status', 'contradiction');
   await page.getByTestId('check-readback').click();
   for (const id of ['NAGPUR', 'J1', 'J2']) {
     await expect(page.getByTestId(`item-${id}`)).toHaveAttribute('data-status', 'agreement');

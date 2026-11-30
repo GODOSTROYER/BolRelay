@@ -164,24 +164,74 @@ export function RecipientGuide({
   useEffect(() => {
     const opening = !shown.current;
     if (!opening && !answering) return;
-    const timer = window.setTimeout(() => {
+    const viewport = window.visualViewport;
+    const keyboardInset = () =>
+      Math.max(
+        0,
+        parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue('--keyboard-inset'),
+        ) || 0,
+        viewport ? window.innerHeight - viewport.height - viewport.offsetTop : 0,
+      );
+    const keepCurrentVisible = () => {
       shown.current = true;
       const anchor = currentRef.current?.getBoundingClientRect();
-      if (!anchor) return;
-      const field = opening
-        ? undefined
-        : document.getElementById('incoming-transcript')?.getBoundingClientRect();
-      const bar = field
-        ? (document.querySelector('.composer-actions')?.getBoundingClientRect().height ?? 0)
-        : 0;
+      if (!anchor?.width || !anchor.height) return;
+      const fieldElement = opening ? null : document.getElementById('incoming-transcript');
+      const field = fieldElement?.getBoundingClientRect();
+      const barElement = fieldElement?.closest('.composer')?.querySelector('.composer-actions');
+      const bar = barElement?.getBoundingClientRect().height ?? 0;
       const inset = topInset();
+      const keyboard = keyboardInset();
+      if (field && keyboard > 0 && document.activeElement === fieldElement) {
+        // The question beside the textarea is the useful context while typing.
+        // Reserve the actual action bar and its spacing above the keyboard.
+        const question = document
+          .getElementById('incoming-scope-question')
+          ?.getBoundingClientRect();
+        const gap = barElement ? parseFloat(getComputedStyle(barElement).marginTop) || 0 : 0;
+        const room = window.innerHeight - keyboard - bar - gap;
+        const top =
+          question && field.bottom - question.top <= room - inset ? question.top : field.top;
+        const shift =
+          field.bottom > room
+            ? Math.ceil(field.bottom - room)
+            : Math.min(0, Math.floor(top - inset));
+        // Also stop an earlier animated step scroll when no further movement is
+        // needed, so it cannot later slide the field behind the pinned actions.
+        window.scrollBy({ top: shift, behavior: 'auto' });
+        return;
+      }
       const room = window.innerHeight - bar - 12;
       const bottom = field?.bottom ?? anchor.bottom;
       if (opening && anchor.top >= inset && bottom <= room) return;
       const shift = bottom - anchor.top + inset <= room ? anchor.top - inset : bottom - room;
       if (Math.abs(shift) > 4) window.scrollBy({ top: shift, behavior: scrollMotion() });
-    }, 0);
-    return () => window.clearTimeout(timer);
+    };
+    const timer = window.setTimeout(keepCurrentVisible, 0);
+    let frame: number | null = null;
+    const scheduleForKeyboard = () => {
+      if (
+        opening ||
+        keyboardInset() <= 0 ||
+        document.activeElement !== document.getElementById('incoming-transcript')
+      )
+        return;
+      window.clearTimeout(timer);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        frame = null;
+        keepCurrentVisible();
+      });
+    };
+    document.addEventListener('focusin', scheduleForKeyboard);
+    viewport?.addEventListener('resize', scheduleForKeyboard);
+    return () => {
+      window.clearTimeout(timer);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      document.removeEventListener('focusin', scheduleForKeyboard);
+      viewport?.removeEventListener('resize', scheduleForKeyboard);
+    };
   }, [answering, item?.id]);
   return (
     <section
