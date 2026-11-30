@@ -37,6 +37,7 @@ const words = {
     unit: 'Unit',
     action: 'Action',
     condition: 'Condition',
+    conditionMissing: 'Condition missing',
     until: 'Until',
   },
   'hi-IN': {
@@ -60,6 +61,7 @@ const words = {
     unit: 'इकाई',
     action: 'काम',
     condition: 'शर्त',
+    conditionMissing: 'शर्त नहीं बताई',
     until: 'शर्त:',
   },
   'mr-IN': {
@@ -83,6 +85,7 @@ const words = {
     unit: 'एकक',
     action: 'काम',
     condition: 'अट',
+    conditionMissing: 'अट सांगितली नाही',
     until: 'अट:',
   },
 } satisfies Record<Language, Record<string, string>>;
@@ -150,7 +153,9 @@ function DetailChip({
         : value
       : fact.certainty === 'uncertain'
         ? `${value ?? label} · ${copy.unclear}`
-        : `${label} · ${copy.notStated}`;
+        : field === 'condition'
+          ? copy.conditionMissing
+          : `${label} · ${copy.notStated}`;
   return (
     <span
       className={`comparison-visual-chip${fact.certainty !== 'known' || explicitNone ? ' is-unresolved' : ''}`}
