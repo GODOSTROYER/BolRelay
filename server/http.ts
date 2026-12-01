@@ -68,7 +68,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse): Prom
   }
   const config = modelConfiguration();
   if (!config) {
-    json(res, 503, { error: 'Model extraction is not configured. Local rules remain available.' });
+    json(res, 503, { error: 'Model extraction: key not set. Local rules remain available.' });
     return true;
   }
   if (!authorized(req.headers.authorization, config.accessToken)) {

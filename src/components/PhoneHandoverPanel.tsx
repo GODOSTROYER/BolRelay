@@ -528,7 +528,7 @@ export function PhoneHandoverPanel({
         {capabilities && !capabilities.liveConfigured && (
           <p className="phone-availability" data-testid="phone-availability">
             {capabilities.rehearsalAvailable
-              ? 'Typed rehearsal is available without keys. Live calling needs server setup.'
+              ? 'Typed rehearsal is available without keys. Live calling: key not set.'
               : capabilities.reason ||
                 'The phone service is unavailable. The handover board still works.'}
           </p>

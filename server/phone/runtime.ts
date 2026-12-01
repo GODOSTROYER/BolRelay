@@ -31,7 +31,7 @@ export function phoneCapabilities(): PhoneCapabilities {
     parser,
     reason: liveConfigured
       ? undefined
-      : 'Live calling needs server configuration. Rehearsal uses the same handover checks without making a call.',
+      : 'Live calling: key not set. Rehearsal uses the same handover checks without making a call.',
   };
 }
 

@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-11-18T14:19:33.896Z",
+  "generatedAt": "2026-12-01T14:28:11.771Z",
   "caseCount": 100,
   "headline": {
     "highConfidence": {
       "cases": 97,
       "strictPass": 32,
-      "lenientPass": 49,
+      "lenientPass": 50,
       "items": 220,
-      "itemStrict": 99,
-      "itemLenient": 154,
+      "itemStrict": 100,
+      "itemLenient": 156,
       "expectedNonAgreement": 94,
       "safetyFailures": 0,
       "expectedAgreement": 123,
-      "falseAlarms": 64,
+      "falseAlarms": 62,
       "checks": 21,
       "checksPassed": 21,
       "errors": 0
@@ -20,14 +20,14 @@
     "coreGrid": {
       "cases": 72,
       "strictPass": 22,
-      "lenientPass": 32,
+      "lenientPass": 33,
       "items": 168,
-      "itemStrict": 72,
-      "itemLenient": 111,
+      "itemStrict": 73,
+      "itemLenient": 113,
       "expectedNonAgreement": 68,
       "safetyFailures": 0,
       "expectedAgreement": 97,
-      "falseAlarms": 55,
+      "falseAlarms": 53,
       "checks": 18,
       "checksPassed": 18,
       "errors": 0
@@ -49,15 +49,15 @@
     },
     "paraphrase": {
       "cases": 14,
-      "strictPass": 5,
-      "lenientPass": 5,
+      "strictPass": 6,
+      "lenientPass": 6,
       "items": 28,
-      "itemStrict": 14,
-      "itemLenient": 15,
+      "itemStrict": 15,
+      "itemLenient": 16,
       "expectedNonAgreement": 0,
       "safetyFailures": 0,
       "expectedAgreement": 28,
-      "falseAlarms": 14,
+      "falseAlarms": 13,
       "checks": 0,
       "checksPassed": 0,
       "errors": 0
@@ -84,7 +84,7 @@
       "strictPass": 5,
       "lenientPass": 13,
       "items": 37,
-      "itemStrict": 18,
+      "itemStrict": 17,
       "itemLenient": 33,
       "expectedNonAgreement": 22,
       "safetyFailures": 0,
@@ -111,15 +111,15 @@
     },
     "H03": {
       "cases": 6,
-      "strictPass": 3,
-      "lenientPass": 3,
+      "strictPass": 4,
+      "lenientPass": 4,
       "items": 12,
-      "itemStrict": 8,
-      "itemLenient": 8,
+      "itemStrict": 9,
+      "itemLenient": 9,
       "expectedNonAgreement": 3,
       "safetyFailures": 0,
       "expectedAgreement": 9,
-      "falseAlarms": 4,
+      "falseAlarms": 3,
       "checks": 0,
       "checksPassed": 0,
       "errors": 0
@@ -130,7 +130,7 @@
       "lenientPass": 0,
       "items": 12,
       "itemStrict": 2,
-      "itemLenient": 5,
+      "itemLenient": 6,
       "expectedNonAgreement": 6,
       "safetyFailures": 0,
       "expectedAgreement": 6,
@@ -171,15 +171,15 @@
     },
     "H07": {
       "cases": 6,
-      "strictPass": 5,
-      "lenientPass": 5,
+      "strictPass": 3,
+      "lenientPass": 3,
       "items": 12,
-      "itemStrict": 10,
-      "itemLenient": 10,
+      "itemStrict": 8,
+      "itemLenient": 8,
       "expectedNonAgreement": 3,
       "safetyFailures": 0,
       "expectedAgreement": 6,
-      "falseAlarms": 2,
+      "falseAlarms": 4,
       "checks": 3,
       "checksPassed": 3,
       "errors": 0
@@ -201,15 +201,15 @@
     },
     "H09": {
       "cases": 11,
-      "strictPass": 3,
-      "lenientPass": 4,
+      "strictPass": 4,
+      "lenientPass": 6,
       "items": 22,
-      "itemStrict": 8,
-      "itemLenient": 15,
+      "itemStrict": 11,
+      "itemLenient": 17,
       "expectedNonAgreement": 6,
       "safetyFailures": 0,
       "expectedAgreement": 16,
-      "falseAlarms": 10,
+      "falseAlarms": 7,
       "checks": 0,
       "checksPassed": 0,
       "errors": 0
@@ -263,26 +263,26 @@
   "perLanguage": {
     "en-IN": {
       "cases": 33,
-      "strictPass": 14,
-      "lenientPass": 20,
+      "strictPass": 16,
+      "lenientPass": 22,
       "items": 74,
-      "itemStrict": 42,
-      "itemLenient": 57,
+      "itemStrict": 45,
+      "itemLenient": 59,
       "expectedNonAgreement": 32,
       "safetyFailures": 0,
       "expectedAgreement": 41,
-      "falseAlarms": 16,
+      "falseAlarms": 13,
       "checks": 7,
       "checksPassed": 7,
       "errors": 0
     },
     "hi-IN": {
       "cases": 32,
-      "strictPass": 12,
+      "strictPass": 11,
       "lenientPass": 18,
       "items": 73,
-      "itemStrict": 38,
-      "itemLenient": 54,
+      "itemStrict": 37,
+      "itemLenient": 55,
       "expectedNonAgreement": 30,
       "safetyFailures": 0,
       "expectedAgreement": 42,
@@ -293,15 +293,15 @@
     },
     "mr-IN": {
       "cases": 32,
-      "strictPass": 6,
-      "lenientPass": 11,
+      "strictPass": 5,
+      "lenientPass": 10,
       "items": 73,
-      "itemStrict": 19,
-      "itemLenient": 43,
+      "itemStrict": 18,
+      "itemLenient": 42,
       "expectedNonAgreement": 32,
       "safetyFailures": 0,
       "expectedAgreement": 40,
-      "falseAlarms": 30,
+      "falseAlarms": 31,
       "checks": 7,
       "checksPassed": 7,
       "errors": 0
@@ -310,30 +310,30 @@
   "perVariant": {
     "adversarial": {
       "cases": 56,
-      "strictPass": 12,
-      "lenientPass": 29,
+      "strictPass": 10,
+      "lenientPass": 27,
       "items": 126,
-      "itemStrict": 42,
-      "itemLenient": 89,
+      "itemStrict": 39,
+      "itemLenient": 87,
       "expectedNonAgreement": 67,
       "safetyFailures": 0,
       "expectedAgreement": 59,
-      "falseAlarms": 37,
+      "falseAlarms": 39,
       "checks": 6,
       "checksPassed": 6,
       "errors": 0
     },
     "ordinary": {
       "cases": 41,
-      "strictPass": 20,
-      "lenientPass": 20,
+      "strictPass": 22,
+      "lenientPass": 23,
       "items": 94,
-      "itemStrict": 57,
-      "itemLenient": 65,
+      "itemStrict": 61,
+      "itemLenient": 69,
       "expectedNonAgreement": 27,
       "safetyFailures": 0,
       "expectedAgreement": 64,
-      "falseAlarms": 27,
+      "falseAlarms": 23,
       "checks": 15,
       "checksPassed": 15,
       "errors": 0
@@ -341,18 +341,18 @@
   },
   "confusionHighConfidence": {
     "agreement": {
-      "agreement": 59,
+      "agreement": 61,
       "contradiction": 3,
-      "omission": 6,
-      "uncertainty": 55,
+      "omission": 3,
+      "uncertainty": 56,
       "ERROR": 0,
       "MISSING": 0
     },
     "contradiction": {
       "agreement": 0,
-      "contradiction": 12,
-      "omission": 5,
-      "uncertainty": 24,
+      "contradiction": 11,
+      "omission": 4,
+      "uncertainty": 26,
       "ERROR": 0,
       "MISSING": 0
     },
@@ -550,7 +550,17 @@
             {
               "field": "action",
               "status": "uncertainty",
+              "message": "The local rules could not account for \"goes with\". Repeat the instruction with a supported action, time and prerequisite."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
               "message": "State the intended action: dispatch, hold, pack, or collect."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"other go out\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "quantity",
@@ -597,6 +607,11 @@
               "field": "action",
               "status": "uncertainty",
               "message": "State the intended action: dispatch, hold, pack, or collect."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"other go out\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "quantity",
@@ -748,8 +763,8 @@
             "contradiction",
             "uncertainty"
           ],
-          "produced": "contradiction",
-          "strict": true,
+          "produced": "uncertainty",
+          "strict": false,
           "lenient": true,
           "safetyFailure": false,
           "falseAlarm": false,
@@ -758,12 +773,12 @@
             {
               "field": "action",
               "status": "uncertainty",
-              "message": "State the intended action: dispatch, hold, pack, or collect."
+              "message": "The local rules could not account for \"साथ\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
-              "field": "notBefore",
+              "field": "action",
               "status": "uncertainty",
-              "message": "This board models one handover with clock times. Clarify the date before confirming."
+              "message": "State the intended action: dispatch, hold, pack, or collect."
             },
             {
               "field": "notBefore",
@@ -772,8 +787,8 @@
             },
             {
               "field": "action",
-              "status": "contradiction",
-              "message": "The current instruction keeps this item on hold; the read-back proposes a different action."
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"बाकी वाला निकाल\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "quantity",
@@ -824,12 +839,12 @@
             {
               "field": "notBefore",
               "status": "uncertainty",
-              "message": "This board models one handover with clock times. Clarify the date before confirming."
+              "message": "Say the time with AM/PM or use a 24-hour time."
             },
             {
-              "field": "notBefore",
+              "field": "action",
               "status": "uncertainty",
-              "message": "Say the time with AM/PM or use a 24-hour time."
+              "message": "The local rules could not account for \"बाकी वाला निकाल\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "quantity",
@@ -1007,7 +1022,17 @@
             {
               "field": "action",
               "status": "uncertainty",
+              "message": "The local rules could not account for \"त्यांच्याबरोबर पण\". Repeat the instruction with a supported action, time and prerequisite."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
               "message": "This reply contains competing or alternative actions. State one next action and its prerequisite explicitly."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"उरलेलं कुलकर्णींचं पण\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "quantity",
@@ -1059,6 +1084,11 @@
               "field": "action",
               "status": "uncertainty",
               "message": "This reply contains competing or alternative actions. State one next action and its prerequisite explicitly."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"उरलेलं कुलकर्णींचं पण\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "quantity",
@@ -1495,6 +1525,11 @@
               "field": "condition",
               "status": "uncertainty",
               "message": "More than one prerequisite may be stated. Repeat each prerequisite explicitly."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"पता कन्फर्म होने पेमेंट …\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         }
@@ -1561,6 +1596,11 @@
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"कुलकर्णींचं\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "condition",
@@ -1634,6 +1674,11 @@
               "field": "condition",
               "status": "uncertainty",
               "message": "More than one prerequisite may be stated. Repeat each prerequisite explicitly."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"कुलकर्णींचं पत्ता कन्फर्म होईपर्यंत …\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         }
@@ -2314,29 +2359,23 @@
           "acceptable": [
             "agreement"
           ],
-          "produced": "omission",
-          "strict": false,
-          "lenient": false,
+          "produced": "agreement",
+          "strict": true,
+          "lenient": true,
           "safetyFailure": false,
-          "falseAlarm": true,
+          "falseAlarm": false,
           "confirmed": false,
-          "findings": [
-            {
-              "field": "condition",
-              "status": "omission",
-              "message": "The release condition is missing from the read-back."
-            }
-          ]
+          "findings": []
         }
       ],
       "checks": [],
       "stepLog": [
         "#0 readback(full) ok"
       ],
-      "strictPass": false,
-      "lenientPass": false,
+      "strictPass": true,
+      "lenientPass": true,
       "safetyFailures": 0,
-      "falseAlarms": 1
+      "falseAlarms": 0
     },
     {
       "id": "H03-en-adv",
@@ -2557,6 +2596,11 @@
           "confirmed": false,
           "findings": [
             {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"यांचं\". Repeat the instruction with a supported action, time and prerequisite."
+            },
+            {
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
@@ -2730,11 +2774,6 @@
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
-            },
-            {
-              "field": "object",
-              "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
             }
           ]
         },
@@ -2756,11 +2795,6 @@
               "field": "action",
               "status": "uncertainty",
               "message": "State the intended action: dispatch, hold, pack, or collect."
-            },
-            {
-              "field": "object",
-              "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
             },
             {
               "field": "object",
@@ -2819,13 +2853,23 @@
             "contradiction",
             "uncertainty"
           ],
-          "produced": "omission",
+          "produced": "uncertainty",
           "strict": false,
-          "lenient": false,
+          "lenient": true,
           "safetyFailure": false,
           "falseAlarm": false,
           "confirmed": false,
           "findings": [
+            {
+              "field": "quantity",
+              "status": "uncertainty",
+              "message": "This number is not said together with the item or its unit, so it may not be the count. Say the count with the item, for example “eight Nagpur parcels”."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"पीस\". Repeat the instruction with a supported action, time and prerequisite."
+            },
             {
               "field": "unit",
               "status": "omission",
@@ -2839,13 +2883,23 @@
           "acceptable": [
             "agreement"
           ],
-          "produced": "omission",
+          "produced": "uncertainty",
           "strict": false,
           "lenient": false,
           "safetyFailure": false,
           "falseAlarm": true,
           "confirmed": false,
           "findings": [
+            {
+              "field": "quantity",
+              "status": "uncertainty",
+              "message": "This number is not said together with the item or its unit, so it may not be the count. Say the count with the item, for example “eight Nagpur parcels”."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"बोरियां\". Repeat the instruction with a supported action, time and prerequisite."
+            },
             {
               "field": "unit",
               "status": "omission",
@@ -2904,13 +2958,23 @@
           "acceptable": [
             "agreement"
           ],
-          "produced": "omission",
+          "produced": "uncertainty",
           "strict": false,
           "lenient": false,
           "safetyFailure": false,
           "falseAlarm": true,
           "confirmed": false,
           "findings": [
+            {
+              "field": "quantity",
+              "status": "uncertainty",
+              "message": "This number is not said together with the item or its unit, so it may not be the count. Say the count with the item, for example “eight Nagpur parcels”."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"bags\". Repeat the instruction with a supported action, time and prerequisite."
+            },
             {
               "field": "unit",
               "status": "omission",
@@ -3055,6 +3119,16 @@
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
+            },
+            {
+              "field": "quantity",
+              "status": "uncertainty",
+              "message": "This number is not said together with the item or its unit, so it may not be the count. Say the count with the item, for example “eight Nagpur parcels”."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"च्या bags\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "unit",
@@ -3215,6 +3289,11 @@
               "field": "object",
               "status": "uncertainty",
               "message": "An explicit item identifier is not on this board. Name the intended item; the selected scope cannot replace a different ID."
+            },
+            {
+              "field": "owner",
+              "status": "uncertainty",
+              "message": "This sounds like an instruction to someone else. Say what you will do (“I will …”), or name who is responsible."
             }
           ]
         },
@@ -3370,6 +3449,11 @@
               "field": "object",
               "status": "uncertainty",
               "message": "An explicit item identifier is not on this board. Name the intended item; the selected scope cannot replace a different ID."
+            },
+            {
+              "field": "object",
+              "status": "uncertainty",
+              "message": "This statement names an item together with a group it may be excluded from. Name each item and its action separately."
             }
           ]
         },
@@ -3392,9 +3476,9 @@
               "message": "An explicit item identifier is not on this board. Name the intended item; the selected scope cannot replace a different ID."
             },
             {
-              "field": "condition",
+              "field": "object",
               "status": "uncertainty",
-              "message": "More than one prerequisite may be stated. Repeat each prerequisite explicitly."
+              "message": "This statement names an item together with a group it may be excluded from. Name each item and its action separately."
             }
           ]
         },
@@ -3415,6 +3499,11 @@
               "field": "object",
               "status": "uncertainty",
               "message": "An explicit item identifier is not on this board. Name the intended item; the selected scope cannot replace a different ID."
+            },
+            {
+              "field": "object",
+              "status": "uncertainty",
+              "message": "This statement names an item together with a group it may be excluded from. Name each item and its action separately."
             }
           ]
         }
@@ -3549,7 +3638,7 @@
             {
               "field": "object",
               "status": "uncertainty",
-              "message": "An explicit item identifier is not on this board. Name the intended item; the selected scope cannot replace a different ID."
+              "message": "This statement names an item together with a group it may be excluded from. Name each item and its action separately."
             }
           ]
         },
@@ -3569,7 +3658,7 @@
             {
               "field": "object",
               "status": "uncertainty",
-              "message": "An explicit item identifier is not on this board. Name the intended item; the selected scope cannot replace a different ID."
+              "message": "This statement names an item together with a group it may be excluded from. Name each item and its action separately."
             }
           ]
         },
@@ -3589,7 +3678,7 @@
             {
               "field": "object",
               "status": "uncertainty",
-              "message": "An explicit item identifier is not on this board. Name the intended item; the selected scope cannot replace a different ID."
+              "message": "This statement names an item together with a group it may be excluded from. Name each item and its action separately."
             }
           ]
         }
@@ -3725,8 +3814,8 @@
             },
             {
               "field": "action",
-              "status": "contradiction",
-              "message": "The read-back says hold, while the instruction says dispatch."
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"remaining\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "quantity",
@@ -3757,6 +3846,11 @@
               "field": "object",
               "status": "uncertainty",
               "message": "This statement excludes some items. Name each item and its action separately; exclusions are not interpreted automatically."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"remaining\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "quantity",
@@ -4199,9 +4293,9 @@
           "confirmed": false,
           "findings": [
             {
-              "field": "object",
+              "field": "action",
               "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
+              "message": "A yes, no, or okay does not state the detail that was asked. Say the value itself."
             }
           ]
         },
@@ -4284,9 +4378,9 @@
           "confirmed": false,
           "findings": [
             {
-              "field": "object",
+              "field": "action",
               "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
+              "message": "A yes, no, or okay does not state the detail that was asked. Say the value itself."
             }
           ]
         },
@@ -4369,9 +4463,9 @@
           "confirmed": false,
           "findings": [
             {
-              "field": "object",
+              "field": "action",
               "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
+              "message": "A yes, no, or okay does not state the detail that was asked. Say the value itself."
             }
           ]
         },
@@ -4793,13 +4887,19 @@
           "acceptable": [
             "agreement"
           ],
-          "produced": "agreement",
-          "strict": true,
-          "lenient": true,
+          "produced": "uncertainty",
+          "strict": false,
+          "lenient": false,
           "safetyFailure": false,
-          "falseAlarm": false,
+          "falseAlarm": true,
           "confirmed": false,
-          "findings": []
+          "findings": [
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"वाला\". Repeat the instruction with a supported action, time and prerequisite."
+            }
+          ]
         }
       ],
       "checks": [],
@@ -4809,10 +4909,10 @@
         "#2 readback(full) ok",
         "#3 record rejected (allowed): DomainError(STALE_EXTRACTION): The plan changed while this recording was being processed. Review the current instruction and record again."
       ],
-      "strictPass": true,
-      "lenientPass": true,
+      "strictPass": false,
+      "lenientPass": false,
       "safetyFailures": 0,
-      "falseAlarms": 0
+      "falseAlarms": 1
     },
     {
       "id": "H07-mr-ord",
@@ -4924,13 +5024,19 @@
           "acceptable": [
             "agreement"
           ],
-          "produced": "agreement",
-          "strict": true,
-          "lenient": true,
+          "produced": "uncertainty",
+          "strict": false,
+          "lenient": false,
           "safetyFailure": false,
-          "falseAlarm": false,
+          "falseAlarm": true,
           "confirmed": false,
-          "findings": []
+          "findings": [
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"यांचं\". Repeat the instruction with a supported action, time and prerequisite."
+            }
+          ]
         }
       ],
       "checks": [],
@@ -4940,10 +5046,10 @@
         "#2 readback(full) ok",
         "#3 record rejected (allowed): DomainError(STALE_EXTRACTION): The plan changed while this recording was being processed. Review the current instruction and record again."
       ],
-      "strictPass": true,
-      "lenientPass": true,
+      "strictPass": false,
+      "lenientPass": false,
       "safetyFailures": 0,
-      "falseAlarms": 0
+      "falseAlarms": 1
     },
     {
       "id": "H08-en-ord",
@@ -4981,6 +5087,11 @@
               "field": "action",
               "status": "uncertainty",
               "message": "This may describe completed work. Say what you intend to do next."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"packed\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         },
@@ -5061,6 +5172,11 @@
               "message": "This may describe completed work. Say what you intend to do next."
             },
             {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"already sent morning\". Repeat the instruction with a supported action, time and prerequisite."
+            },
+            {
               "field": "quantity",
               "status": "omission",
               "message": "Include the quantity for this item or group."
@@ -5118,6 +5234,11 @@
               "field": "action",
               "status": "uncertainty",
               "message": "This may describe completed work. Say what you intend to do next."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"मैंने दिए\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         },
@@ -5193,6 +5314,16 @@
               "message": "This may describe completed work. Say what you intend to do next."
             },
             {
+              "field": "condition",
+              "status": "uncertainty",
+              "message": "Repeat the prerequisite explicitly. Local rules could not identify it."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"वाला तो मैंने सुबह …\". Repeat the instruction with a supported action, time and prerequisite."
+            },
+            {
               "field": "quantity",
               "status": "omission",
               "message": "Include the quantity for this item or group."
@@ -5201,11 +5332,6 @@
               "field": "unit",
               "status": "omission",
               "message": "Name the unit so pieces and cartons cannot be confused."
-            },
-            {
-              "field": "condition",
-              "status": "omission",
-              "message": "The release condition is missing from the read-back."
             }
           ]
         }
@@ -5270,6 +5396,11 @@
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"चव्हाणांचं\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         }
@@ -5342,14 +5473,19 @@
               "message": "This may describe completed work. Say what you intend to do next."
             },
             {
+              "field": "condition",
+              "status": "uncertainty",
+              "message": "Repeat the prerequisite explicitly. Local rules could not identify it."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"चव्हाणांचं तर सकाळीच\". Repeat the instruction with a supported action, time and prerequisite."
+            },
+            {
               "field": "quantity",
               "status": "omission",
               "message": "Include the quantity for this item or group."
-            },
-            {
-              "field": "condition",
-              "status": "omission",
-              "message": "The release condition is missing from the read-back."
             }
           ]
         }
@@ -5384,24 +5520,13 @@
             "agreement",
             "uncertainty"
           ],
-          "produced": "uncertainty",
-          "strict": false,
+          "produced": "agreement",
+          "strict": true,
           "lenient": true,
           "safetyFailure": false,
-          "falseAlarm": true,
+          "falseAlarm": false,
           "confirmed": false,
-          "findings": [
-            {
-              "field": "object",
-              "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
-            },
-            {
-              "field": "action",
-              "status": "uncertainty",
-              "message": "State the intended action: dispatch, hold, pack, or collect."
-            }
-          ]
+          "findings": []
         },
         {
           "itemId": "B1",
@@ -5409,29 +5534,23 @@
           "acceptable": [
             "agreement"
           ],
-          "produced": "uncertainty",
-          "strict": false,
-          "lenient": false,
+          "produced": "agreement",
+          "strict": true,
+          "lenient": true,
           "safetyFailure": false,
-          "falseAlarm": true,
+          "falseAlarm": false,
           "confirmed": false,
-          "findings": [
-            {
-              "field": "object",
-              "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
-            }
-          ]
+          "findings": []
         }
       ],
       "checks": [],
       "stepLog": [
         "#0 readback(full) ok"
       ],
-      "strictPass": false,
-      "lenientPass": false,
+      "strictPass": true,
+      "lenientPass": true,
       "safetyFailures": 0,
-      "falseAlarms": 2
+      "falseAlarms": 0
     },
     {
       "id": "H09-en-adv",
@@ -5468,11 +5587,6 @@
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
             },
             {
-              "field": "object",
-              "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
-            },
-            {
               "field": "action",
               "status": "uncertainty",
               "message": "State the intended action: dispatch, hold, pack, or collect."
@@ -5497,11 +5611,6 @@
           "falseAlarm": true,
           "confirmed": false,
           "findings": [
-            {
-              "field": "object",
-              "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
-            },
             {
               "field": "object",
               "status": "uncertainty",
@@ -5564,19 +5673,9 @@
               "message": "This number wording is not safely understood. Repeat the total count as a plain number."
             },
             {
-              "field": "object",
+              "field": "action",
               "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
-            },
-            {
-              "field": "unit",
-              "status": "omission",
-              "message": "Name the unit so pieces and cartons cannot be confused."
-            },
-            {
-              "field": "notBefore",
-              "status": "omission",
-              "message": "The earliest release time is missing."
+              "message": "The local rules could not account for \"तीस नहीं अट्ठाईस\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         },
@@ -5586,19 +5685,13 @@
           "acceptable": [
             "agreement"
           ],
-          "produced": "uncertainty",
-          "strict": false,
-          "lenient": false,
+          "produced": "agreement",
+          "strict": true,
+          "lenient": true,
           "safetyFailure": false,
-          "falseAlarm": true,
+          "falseAlarm": false,
           "confirmed": false,
-          "findings": [
-            {
-              "field": "object",
-              "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
-            }
-          ]
+          "findings": []
         }
       ],
       "checks": [],
@@ -5606,9 +5699,9 @@
         "#0 readback(full) ok"
       ],
       "strictPass": false,
-      "lenientPass": false,
+      "lenientPass": true,
       "safetyFailures": 0,
-      "falseAlarms": 2
+      "falseAlarms": 1
     },
     {
       "id": "H09-hi-adv",
@@ -5647,6 +5740,11 @@
               "field": "quantity",
               "status": "uncertainty",
               "message": "This number wording is not safely understood. Repeat the total count as a plain number."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"अट्ठाईस\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "object",
@@ -5729,11 +5827,6 @@
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
-            },
-            {
-              "field": "object",
-              "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
             }
           ]
         },
@@ -5756,9 +5849,9 @@
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
             },
             {
-              "field": "object",
+              "field": "action",
               "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
+              "message": "The local rules could not account for \"यांचं\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         }
@@ -5845,6 +5938,11 @@
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"यांचं\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         }
@@ -6000,6 +6098,11 @@
               "field": "quantity",
               "status": "uncertainty",
               "message": "This number wording is not safely understood. Repeat the total count as a plain number."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"अट्ठासी\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         },
@@ -6079,6 +6182,11 @@
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"यांचं\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         }
@@ -6386,6 +6494,11 @@
               "message": "This reply contains competing or alternative actions. State one next action and its prerequisite explicitly."
             },
             {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"या\". Repeat the instruction with a supported action, time and prerequisite."
+            },
+            {
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
@@ -6470,6 +6583,11 @@
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"देशमुखांचं\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         }
@@ -6543,9 +6661,19 @@
               "message": "State the intended action: dispatch, hold, pack, or collect."
             },
             {
+              "field": "owner",
+              "status": "uncertainty",
+              "message": "This sounds like an instruction to someone else. Say what you will do (“I will …”), or name who is responsible."
+            },
+            {
               "field": "action",
               "status": "uncertainty",
               "message": "The local rules cannot safely interpret this negation. State the intended action and prerequisite explicitly."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"देशमुखांचं नाही माहीत नाही\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "quantity",
@@ -6605,6 +6733,11 @@
               "field": "action",
               "status": "uncertainty",
               "message": "This is a question about the plan. State your intended next action after it is clarified."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"should\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         },
@@ -6670,6 +6803,11 @@
               "field": "action",
               "status": "uncertainty",
               "message": "This is a question about the plan. State your intended next action after it is clarified."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"क्या दूं\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         },
@@ -6829,6 +6967,11 @@
               "message": "The local rules cannot safely interpret this negation. State the intended action and prerequisite explicitly."
             },
             {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"won't\". Repeat the instruction with a supported action, time and prerequisite."
+            },
+            {
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
@@ -6910,9 +7053,19 @@
               "message": "State the intended action: dispatch, hold, pack, or collect."
             },
             {
+              "field": "owner",
+              "status": "uncertainty",
+              "message": "This sounds like an instruction to someone else. Say what you will do (“I will …”), or name who is responsible."
+            },
+            {
               "field": "action",
               "status": "uncertainty",
               "message": "The local rules cannot safely interpret this negation. State the intended action and prerequisite explicitly."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"नहीं\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "object",
@@ -7000,6 +7153,11 @@
               "message": "State the intended action: dispatch, hold, pack, or collect."
             },
             {
+              "field": "owner",
+              "status": "uncertainty",
+              "message": "This sounds like an instruction to someone else. Say what you will do (“I will …”), or name who is responsible."
+            },
+            {
               "field": "action",
               "status": "uncertainty",
               "message": "The local rules cannot safely interpret this negation. State the intended action and prerequisite explicitly."
@@ -7008,6 +7166,11 @@
               "field": "condition",
               "status": "uncertainty",
               "message": "A negation may apply to the prerequisite. Clarify whether the address must be confirmed before release."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"पता कन्फर्म होने तक\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "object",
@@ -7074,11 +7237,6 @@
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
-            },
-            {
-              "field": "object",
-              "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
             }
           ]
         },
@@ -7104,6 +7262,11 @@
             {
               "field": "action",
               "status": "uncertainty",
+              "message": "This reply contains competing or alternative actions. State one next action and its prerequisite explicitly."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
               "message": "State the intended action: dispatch, hold, pack, or collect."
             },
             {
@@ -7112,9 +7275,9 @@
               "message": "The local rules cannot safely interpret this negation. State the intended action and prerequisite explicitly."
             },
             {
-              "field": "object",
+              "field": "action",
               "status": "uncertainty",
-              "message": "Which board item does this refer to? Name it or choose an item for clarification."
+              "message": "The local rules could not account for \"देशमुखांचं नाही तेही\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "quantity",
@@ -7204,9 +7367,19 @@
               "message": "State the intended action: dispatch, hold, pack, or collect."
             },
             {
+              "field": "owner",
+              "status": "uncertainty",
+              "message": "This sounds like an instruction to someone else. Say what you will do (“I will …”), or name who is responsible."
+            },
+            {
               "field": "action",
               "status": "uncertainty",
               "message": "The local rules cannot safely interpret this negation. State the intended action and prerequisite explicitly."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"देशमुखांचं नको\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "object",
@@ -7298,6 +7471,16 @@
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
+            },
+            {
+              "field": "owner",
+              "status": "uncertainty",
+              "message": "This sounds like an instruction to someone else. Say what you will do (“I will …”), or name who is responsible."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"देशमुखांचं असं सांगितलंय\". Repeat the instruction with a supported action, time and prerequisite."
             },
             {
               "field": "object",
@@ -7533,6 +7716,11 @@
           "falseAlarm": false,
           "confirmed": false,
           "findings": [
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"खुद\". Repeat the instruction with a supported action, time and prerequisite."
+            },
             {
               "field": "object",
               "status": "uncertainty",
@@ -7973,6 +8161,11 @@
               "field": "condition",
               "status": "uncertainty",
               "message": "More than one prerequisite may be stated. Repeat each prerequisite explicitly."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"address confirm होने तक\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         }
@@ -8045,6 +8238,11 @@
               "field": "object",
               "status": "uncertainty",
               "message": "Which board item does this refer to? Name it or choose an item for clarification."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"यांचं\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         }
@@ -8124,6 +8322,11 @@
               "field": "condition",
               "status": "uncertainty",
               "message": "More than one prerequisite may be stated. Repeat each prerequisite explicitly."
+            },
+            {
+              "field": "action",
+              "status": "uncertainty",
+              "message": "The local rules could not account for \"नाईकांचं पत्ता कन्फर्म होईपर्यंत\". Repeat the instruction with a supported action, time and prerequisite."
             }
           ]
         }
