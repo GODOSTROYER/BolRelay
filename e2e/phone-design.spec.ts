@@ -1,132 +1,61 @@
 import { expect, test as base, type Page, type TestInfo } from '@playwright/test';
 import { DEMO_TRANSCRIPTS } from '../src/domain';
-import { PhoneError, PhoneService } from '../server/phone/service';
-import { PhoneStore } from '../server/phone/store';
 import type { PhoneSession } from '../src/phone/types';
 
-interface TurnRequest {
-  text: string;
-  expectedVersion: number;
-  utteranceId: string;
-}
 interface PhoneFixture {
-  calls: number;
-  creates: number;
-  turns: TurnRequest[];
-  failNextTurn: boolean;
-  session: () => PhoneSession;
+  /** Every phone request except the status check. A rehearsal must make none. */
+  requests: string[];
+  session: () => Promise<PhoneSession>;
 }
 
-// Every phone request is intercepted. The fixture uses the real local comparison
-// service and an in-memory store; it has no telephone or speech transport.
+// The server is never used for a rehearsal: only the status check is answered, and the
+// session is read back from the tab storage that the browser itself wrote.
 const test = base.extend<{ phone: PhoneFixture }>({
   phone: async ({ page }, use) => {
-    const store = new PhoneStore(':memory:');
-    const service = new PhoneService(store);
-    let sessionId = '';
-    let accessKey = '';
-    const fixture: PhoneFixture = {
-      calls: 0,
-      creates: 0,
-      turns: [],
-      failNextTurn: false,
-      session: () => service.get(sessionId),
-    };
+    const requests: string[] = [];
     await page.route('**/api/phone/**', async (route) => {
-      const request = route.request();
-      const path = new URL(request.url()).pathname;
-      if (path.endsWith('/status')) {
-        await route.fulfill({
-          json: {
-            provider: 'vobiz',
-            speechProvider: 'sarvam',
-            liveConfigured: false,
-            rehearsalAvailable: true,
-            requiresToken: false,
-            inboundNumber: null,
-            parser: 'local-rules',
-            missing: [],
-            invalid: [],
-          },
-        });
+      const path = new URL(route.request().url()).pathname;
+      if (!path.endsWith('/status')) {
+        requests.push(route.request().method() + ' ' + path);
+        await route.fulfill({ status: 500, json: { error: 'A rehearsal must not call this.' } });
         return;
       }
-      if (path.endsWith('/call')) {
-        fixture.calls++;
-        await route.fulfill({ status: 400, json: { error: 'This fixture never places calls.' } });
-        return;
-      }
-      try {
-        if (path === '/api/phone/sessions' && request.method() === 'POST') {
-          const body = request.postDataJSON();
-          expect(body.mode).toBe('rehearsal');
-          expect(body.approved).toBe(true);
-          fixture.creates++;
-          const created = service.create(body.state, body.mode);
-          sessionId = created.session.id;
-          accessKey = created.accessKey;
-          await route.fulfill({ json: created });
-          return;
-        }
-        expect(request.headers()['x-phone-session-key']).toBe(accessKey);
-        if (path.endsWith('/turn') && request.method() === 'POST') {
-          const body = request.postDataJSON() as TurnRequest;
-          fixture.turns.push(body);
-          if (fixture.failNextTurn) {
-            fixture.failNextTurn = false;
-            await route.fulfill({
-              status: 503,
-              json: {
-                error: 'This reply was not checked. Your words are still here; try sending again.',
-              },
-            });
-            return;
-          }
-          const session = await service.transcript(
-            sessionId,
-            body.text,
-            body.utteranceId,
-            body.expectedVersion,
-          );
-          await route.fulfill({ json: { session } });
-          return;
-        }
-        if (path === '/api/phone/sessions/' + sessionId && request.method() === 'GET') {
-          await route.fulfill({ json: { session: service.get(sessionId) } });
-          return;
-        }
-        throw new Error('Unexpected phone fixture request: ' + request.method() + ' ' + path);
-      } catch (cause) {
-        if (cause instanceof PhoneError) {
-          await route.fulfill({ status: cause.status, json: { error: cause.message } });
-          return;
-        }
-        throw cause;
-      }
+      await route.fulfill({
+        json: {
+          provider: 'vobiz',
+          speechProvider: 'sarvam',
+          liveConfigured: false,
+          rehearsalAvailable: true,
+          requiresToken: false,
+          inboundNumber: null,
+          parser: 'local-rules',
+          missing: [],
+          invalid: [],
+        },
+      });
     });
-    try {
-      await use(fixture);
-    } finally {
-      // Stop polling before disposing the fixture, so no request can fall through
-      // to a configured development service during teardown.
-      await page.close();
-      store.close();
-    }
+    await use({
+      requests,
+      session: async () =>
+        JSON.parse(
+          await page.evaluate(() => {
+            const keys = Object.keys(sessionStorage).filter((key) =>
+              key.startsWith('vakya.phone-rehearsal.v1:'),
+            );
+            if (keys.length !== 1) throw new Error('Expected one saved rehearsal.');
+            return sessionStorage.getItem(keys[0])!;
+          }),
+        ) as PhoneSession,
+    });
   },
 });
 
-function watchErrors(page: Page, expectedServiceFailure = false) {
+function watchErrors(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() !== 'error' && message.type() !== 'warning') return;
-    if (
-      expectedServiceFailure &&
-      message.type() === 'error' &&
-      /Failed to load resource.*503/.test(message.text())
-    )
-      return;
-    errors.push(message.type() + ': ' + message.text());
+    if (message.type() === 'error' || message.type() === 'warning')
+      errors.push(message.type() + ': ' + message.text());
   });
   return errors;
 }
@@ -184,8 +113,6 @@ for (const viewport of [
       await expect(
         page.getByRole('button', { name: 'Use live calling', exact: true }),
       ).toBeDisabled();
-      expect(phone.creates).toBe(0);
-      expect(phone.calls).toBe(0);
       await capture(
         page,
         testInfo,
@@ -211,7 +138,9 @@ for (const viewport of [
       await expect(page.getByTestId('phone-checks')).toContainText('Waiting for explanation');
       await expect(page.getByTestId('phone-checks')).not.toContainText('Details missing');
       await expect(page.getByTestId('phone-apply')).toBeDisabled();
-      expect(phone.session().turns.filter((turn) => turn.role === 'worker')).toHaveLength(0);
+      expect((await phone.session()).turns.filter((turn) => turn.role === 'worker')).toHaveLength(
+        0,
+      );
       await capture(page, testInfo, 'phone-waiting-' + viewport.name + '.png');
       await expect(page.getByTestId('phone-mode')).toBeInViewport({ ratio: 1 });
       await expect(page.getByTestId('phone-current-prompt')).toBeInViewport({ ratio: 1 });
@@ -223,7 +152,9 @@ for (const viewport of [
       await expect(page.getByTestId('phone-current-prompt')).toContainText(
         'Nagpur parcels: 8 parcels.',
       );
-      await expect(page.locator('.phone-full-prompt p')).toHaveText(phone.session().currentPrompt);
+      await expect(page.locator('.phone-full-prompt p')).toHaveText(
+        (await phone.session()).currentPrompt,
+      );
       await page.locator('.phone-full-prompt > summary').click();
       const plan = page.getByTestId('phone-checks');
       if (viewport.name === 'mobile') {
@@ -250,9 +181,11 @@ for (const viewport of [
       );
       await capture(page, testInfo, 'phone-clarification-' + viewport.name + '.png');
       await page.locator('.phone-full-prompt > summary').click();
-      await expect(page.locator('.phone-full-prompt p')).toHaveText(phone.session().currentPrompt);
+      await expect(page.locator('.phone-full-prompt p')).toHaveText(
+        (await phone.session()).currentPrompt,
+      );
       await page.locator('.phone-full-prompt > summary').click();
-      expect(phone.calls).toBe(0);
+      expect(phone.requests).toEqual([]);
       expect(errors).toEqual([]);
     },
   );
@@ -274,7 +207,7 @@ for (const language of [
       await page.getByTestId('phone-approve').check();
       await page.getByTestId('phone-publish').click();
       await expect(page.getByTestId('phone-rehearsal-text')).toBeVisible();
-      expect(phone.session().language).toBe(language.code);
+      expect((await phone.session()).language).toBe(language.code);
       await reply(page, DEMO_TRANSCRIPTS[language.code].mistaken);
       await expect(page.getByTestId('phone-session-status')).toContainText('Clarification needed');
       const prompt = page.getByTestId('phone-next-reply-instruction');
@@ -283,12 +216,14 @@ for (const language of [
       await expect(prompt).toBeFocused();
       await capture(page, testInfo, 'phone-clarification-' + language.code + '-mobile.png');
       await page.locator('.phone-full-prompt > summary').click();
-      await expect(page.locator('.phone-full-prompt p')).toHaveText(phone.session().currentPrompt);
+      await expect(page.locator('.phone-full-prompt p')).toHaveText(
+        (await phone.session()).currentPrompt,
+      );
       await page.locator('.phone-full-prompt > summary').click();
       await reply(page, DEMO_TRANSCRIPTS[language.code].corrected);
       await expect(page.getByTestId('phone-session-status')).toContainText('confirmation needed');
       await expect(prompt).toContainText(language.typed);
-      expect(phone.calls).toBe(0);
+      expect(phone.requests).toEqual([]);
       expect(errors).toEqual([]);
     },
   );
@@ -361,37 +296,47 @@ test('phone matched desktop keeps confirmation and explicit board application se
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('phone-review-heading')).toBeFocused();
   await expect(page.getByTestId('phone-approve')).not.toBeChecked();
-  expect(phone.calls).toBe(0);
+  expect(phone.requests).toEqual([]);
   expect(errors).toEqual([]);
 });
 
-test('phone mobile error keeps the reply and retries the same turn identity once', async ({
+test('phone mobile error keeps the reply and the last check, then a new session continues', async ({
   page,
   phone,
 }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const errors = watchErrors(page, true);
+  const errors = watchErrors(page);
   await startRehearsal(page);
-  phone.failNextTurn = true;
+  // Fill the conversation to its turn limit, then let a reload restore it.
+  const full = await phone.session();
+  while (full.turns.length < 118)
+    full.turns.push({ ...full.turns[0], id: 'agent-filler-' + full.turns.length });
+  await page.evaluate((payload) => {
+    const key = Object.keys(sessionStorage).find((entry) =>
+      entry.startsWith('vakya.phone-rehearsal.v1:'),
+    )!;
+    sessionStorage.setItem(key, payload);
+  }, JSON.stringify(full));
+  await page.reload();
+  await page.getByTestId('phone-channel').click();
   const text = DEMO_TRANSCRIPTS['en-IN'].corrected;
   await page.getByTestId('phone-rehearsal-text').fill(text);
   await page.getByTestId('phone-send-rehearsal').click();
-  await expect(page.getByTestId('phone-request-error')).toContainText('Your words are still here');
+  await expect(page.getByTestId('phone-request-error')).toContainText('turn limit');
   await expect(page.getByTestId('phone-rehearsal-text')).toHaveValue(text);
-  await expect(page.getByTestId('phone-send-rehearsal')).toBeEnabled();
   await expect(page.getByTestId('phone-apply')).toBeDisabled();
-  expect(phone.session().turns.filter((turn) => turn.role === 'worker')).toHaveLength(0);
+  expect((await phone.session()).turns.filter((turn) => turn.role === 'worker')).toHaveLength(0);
   await capture(page, testInfo, 'phone-error-mobile.png');
 
-  await page.getByTestId('phone-send-rehearsal').click();
+  await page.getByTestId('phone-new-session').click();
   await expect(page.getByTestId('phone-request-error')).toHaveCount(0);
-  await expect(page.getByTestId('phone-rehearsal-text')).toHaveValue('');
+  await page.getByTestId('phone-approve').check();
+  await page.getByTestId('phone-publish').click();
+  await reply(page, text);
   await expect(page.getByTestId('phone-latest-reply')).toContainText(text);
   await expect(page.getByTestId('phone-session-status')).toContainText('confirmation needed');
-  expect(phone.turns).toHaveLength(2);
-  expect(phone.turns[1]).toEqual(phone.turns[0]);
-  expect(phone.session().turns.filter((turn) => turn.role === 'worker')).toHaveLength(1);
-  expect(phone.calls).toBe(0);
+  expect((await phone.session()).turns.filter((turn) => turn.role === 'worker')).toHaveLength(1);
+  expect(phone.requests).toEqual([]);
   await capture(page, testInfo, 'phone-retry-mobile.png');
   expect(errors).toEqual([]);
 });

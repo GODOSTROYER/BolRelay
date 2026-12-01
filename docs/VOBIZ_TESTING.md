@@ -28,7 +28,7 @@ npm start
 5. Enter **confirm handover**. Review the result and explicitly apply it to the board.
 6. Change an instruction. The previous phone result cannot approve the new local plan. Review and publish the updated instructions; the phone channel asks for a fresh explanation of the complete short plan.
 
-English, Hindi and Marathi prompts are implemented. The local interpreter is bounded: see the existing evaluation limitations in [VOBIZ_COMPARISON.md](VOBIZ_COMPARISON.md). Rehearsal checks neither speech recognition nor phone audio.
+English, Hindi and Marathi prompts are implemented. The local interpreter is bounded: see the existing evaluation limitations in [VOBIZ_COMPARISON.md](VOBIZ_COMPARISON.md). Rehearsal checks neither speech recognition nor phone audio. It runs entirely in the browser with the same checks and prompts (`src/phone/service.ts`), so it works the same on Vercel, Docker or a static host. The session stays in that tab (`sessionStorage`), survives a reload, and is never sent to the server. Live calls still use the server.
 
 ## Configure a real requested call
 
