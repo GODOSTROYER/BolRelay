@@ -1,6 +1,6 @@
 // Runtime imports keep their extension: `server/model.ts` loads this file directly.
 import { canonicalCondition, canonicalUnit, normalizeText } from './parser.ts';
-import type { ClaimField, Evidence, ParsedClaim } from './types';
+import type { ClaimField, Evidence, ParsedClaim } from './types.ts';
 
 type ValueField = Exclude<ClaimField, 'object'>;
 type ClaimReading = Pick<ParsedClaim, 'itemIds' | 'uncertainFields'> &

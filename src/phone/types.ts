@@ -1,4 +1,4 @@
-import type { HandoverState, ItemComparison, Language } from '../domain/types';
+import type { HandoverState, ItemComparison, Language } from '../domain/types.ts';
 
 export type PhoneMode = 'rehearsal' | 'live';
 export type PhoneSpeechProvider = 'sarvam' | 'gnani';

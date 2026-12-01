@@ -5,15 +5,15 @@ import {
   normalizeText,
   parseTranscript,
   statesProhibition,
-} from './parser';
-import { revalidateInterpretations, type RevalidationOptions } from './revalidation';
-import { stampInterpretation } from './rulesVersion';
+} from './parser.ts';
+import { revalidateInterpretations, type RevalidationOptions } from './revalidation.ts';
+import { stampInterpretation } from './rulesVersion.ts';
 import {
   handoverItemSchema,
   handoverStateSchema,
   languageSchema,
   parsedTranscriptSchema,
-} from './schema';
+} from './schema.ts';
 import type {
   ClaimField,
   ComparisonStatus,
@@ -32,7 +32,7 @@ import type {
   ParsedTranscript,
   ParticipantRole,
   SubmitReadbackOptions,
-} from './types';
+} from './types.ts';
 
 export class DomainError extends Error {
   readonly code: string;

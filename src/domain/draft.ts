@@ -1,6 +1,6 @@
-import { createHandover, restoreHandover } from './engine';
-import { canonicalUnit, normalizeNumbers, parseTranscript } from './parser';
-import { stampInterpretation } from './rulesVersion';
+import { createHandover, restoreHandover } from './engine.ts';
+import { canonicalUnit, normalizeNumbers, parseTranscript } from './parser.ts';
+import { stampInterpretation } from './rulesVersion.ts';
 import type {
   CreateHandoverInput,
   HandoverItem,
@@ -8,7 +8,7 @@ import type {
   ItemInput,
   Language,
   ParsedTranscript,
-} from './types';
+} from './types.ts';
 
 export type DraftProblemCode =
   'empty' | 'too_many' | 'identity' | 'duplicate' | 'unclear' | 'quantity' | 'hold';

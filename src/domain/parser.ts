@@ -7,8 +7,8 @@ import type {
   ParsedTranscript,
   ParseTranscriptInput,
   WorkAction,
-} from './types';
-import { allItemsMarker } from './markers';
+} from './types.ts';
+import { allItemsMarker } from './markers.ts';
 
 /** Bounded local grammar. It never pretends to understand arbitrary conversation. */
 export const LOCAL_PARSER_LIMITATIONS = [

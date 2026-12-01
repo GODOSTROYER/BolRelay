@@ -1,7 +1,7 @@
-import { createHandover } from './engine';
-import { parseTranscript } from './parser';
-import { stampInterpretation } from './rulesVersion';
-import type { HandoverState, Language } from './types';
+import { createHandover } from './engine.ts';
+import { parseTranscript } from './parser.ts';
+import { stampInterpretation } from './rulesVersion.ts';
+import type { HandoverState, Language } from './types.ts';
 
 export const DEMO_TRANSCRIPTS = {
   'en-IN': {

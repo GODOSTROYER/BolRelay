@@ -1,6 +1,6 @@
-import { parseTranscript } from '../domain/parser';
-import { parsedTranscriptSchema } from '../domain/schema';
-import type { ParseTranscriptInput, ParsedTranscript } from '../domain/types';
+import { parseTranscript } from '../domain/parser.ts';
+import { parsedTranscriptSchema } from '../domain/schema.ts';
+import type { ParseTranscriptInput, ParsedTranscript } from '../domain/types.ts';
 
 export interface Capabilities {
   modelConfigured: boolean;

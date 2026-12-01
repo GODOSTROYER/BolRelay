@@ -1,4 +1,4 @@
-import type { ParseIssue, ParsedClaim } from './types';
+import type { ParseIssue, ParsedClaim } from './types.ts';
 
 /**
  * Version of the interpretation rules (local parser and the local guards the

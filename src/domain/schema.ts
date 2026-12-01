@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { HandoverState, ParsedTranscript } from './types';
+import type { HandoverState, ParsedTranscript } from './types.ts';
 
 const shortText = z.string().trim().min(1).max(300);
 const timestamp = z.string().datetime({ offset: true });

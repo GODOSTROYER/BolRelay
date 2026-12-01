@@ -6,7 +6,7 @@ import type {
   ItemReadback,
   ParsedClaim,
   WorkAction,
-} from '../domain/types';
+} from '../domain/types.ts';
 
 export type ComparisonViewStatus =
   'plan' | 'waiting' | 'not-stated' | 'uncertain' | 'stale' | 'different' | 'matches' | 'confirmed';
