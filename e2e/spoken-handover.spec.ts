@@ -25,7 +25,7 @@ async function readback(page: Page, text: string) {
 }
 async function activeState(page: Page): Promise<HandoverState> {
   return page.evaluate(() => {
-    const workspace = JSON.parse(localStorage.getItem('bolrelay.workspace.v1')!);
+    const workspace = JSON.parse(localStorage.getItem('vakya.workspace.v1')!);
     return workspace.handovers.find((state: { id: string }) => state.id === workspace.activeId);
   });
 }
@@ -214,7 +214,7 @@ for (const viewport of [
       await page.setViewportSize(viewport);
       const errors = watchErrors(page);
       await page.goto('/');
-      await expect(page).toHaveTitle(/BolRelay/);
+      await expect(page).toHaveTitle(/Vakya/);
       await openDraft(page);
       await expect(page.getByTestId('spoken-draft-preview')).toBeVisible();
       await expect(page.getByTestId('create-spoken-handover')).toBeDisabled();

@@ -1,4 +1,4 @@
-name: Verify BolRelay
+name: Verify Vakya
 on:
   push:
     branches: [main]

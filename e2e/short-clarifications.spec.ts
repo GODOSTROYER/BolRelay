@@ -25,7 +25,7 @@ async function clarify(page: Page, text: string) {
 }
 async function activeState(page: Page): Promise<HandoverState> {
   return page.evaluate(() => {
-    const workspace = JSON.parse(localStorage.getItem('bolrelay.workspace.v1')!);
+    const workspace = JSON.parse(localStorage.getItem('vakya.workspace.v1')!);
     return workspace.handovers.find((state: { id: string }) => state.id === workspace.activeId);
   });
 }

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const storageKey = 'bolrelay.workspace.v1';
+const storageKey = 'vakya.workspace.v1';
 const correctReadback =
   'I will send eight Nagpur parcels after 3 pm. I will hold two Joshi parcels until the address is confirmed.';
 

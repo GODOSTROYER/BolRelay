@@ -34,9 +34,9 @@ afterEach(() => {
 
 describe('asynchronous request budget', () => {
   it('reserves only two provider slots when multiple request bodies finish together', async () => {
-    vi.stubEnv('BOLRELAY_MODEL_URL', 'https://example.invalid/v1/chat/completions');
-    vi.stubEnv('BOLRELAY_MODEL', 'synthetic-test-model');
-    vi.stubEnv('BOLRELAY_ACCESS_TOKEN', 'synthetic-only-token-at-least-24-characters');
+    vi.stubEnv('VAKYA_MODEL_URL', 'https://example.invalid/v1/chat/completions');
+    vi.stubEnv('VAKYA_MODEL', 'synthetic-test-model');
+    vi.stubEnv('VAKYA_ACCESS_TOKEN', 'synthetic-only-token-at-least-24-characters');
 
     const input = {
       text: 'I will send eight Nagpur parcels after 3 pm.',

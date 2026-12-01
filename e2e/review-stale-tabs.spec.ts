@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createDemoHandover } from '../src/domain/fixtures';
 
-const storageKey = 'bolrelay.workspace.v1';
+const storageKey = 'vakya.workspace.v1';
 const correctReadback =
   'I will send eight Nagpur parcels after 3 pm. I will hold two Joshi parcels until the address is confirmed.';
 
@@ -94,7 +94,7 @@ test('a stale tab reports refused new handovers instead of success', async ({ co
     mimeType: 'application/json',
     buffer: Buffer.from(
       JSON.stringify({
-        format: 'bolrelay-handover',
+        format: 'vakya-handover',
         version: 1,
         handover: { ...createDemoHandover(), id: 'imported-handover' },
       }),

@@ -45,9 +45,9 @@ const environments = {
   VOBIZ_AUTH_ID: config.authId,
   VOBIZ_AUTH_TOKEN: config.authToken,
   VOBIZ_CALLER_ID: config.callerId,
-  BOLRELAY_PUBLIC_URL: config.publicUrl,
-  BOLRELAY_PHONE_SECRET: config.sessionSecret,
-  BOLRELAY_PHONE_ALLOWED_NUMBERS: '+919001234567',
+  VAKYA_PUBLIC_URL: config.publicUrl,
+  VAKYA_PHONE_SECRET: config.sessionSecret,
+  VAKYA_PHONE_ALLOWED_NUMBERS: '+919001234567',
   SARVAM_API_KEY: config.sarvamApiKey,
 };
 
@@ -193,15 +193,15 @@ describe('phone configuration and capabilities', () => {
 
   it('requires canonical HTTPS public origin and a bounded explicit caller allowlist', () => {
     expect(
-      readPhoneConfiguration({ ...environments, BOLRELAY_PUBLIC_URL: 'http://phone.example' }),
+      readPhoneConfiguration({ ...environments, VAKYA_PUBLIC_URL: 'http://phone.example' }),
     ).toBeNull();
     expect(
       readPhoneConfiguration({
         ...environments,
-        BOLRELAY_PHONE_ALLOWED_NUMBERS: '+919001234567<sip:intruder',
+        VAKYA_PHONE_ALLOWED_NUMBERS: '+919001234567<sip:intruder',
       }),
     ).toBeNull();
-    expect(readPhoneConfiguration({ ...environments, BOLRELAY_PHONE_SECRET: 'short' })).toBeNull();
+    expect(readPhoneConfiguration({ ...environments, VAKYA_PHONE_SECRET: 'short' })).toBeNull();
     expect(normalizePhoneNumber('919001234567')).toBe('+919001234567');
     expect(normalizePhoneNumber('+919001234567<+919009876543')).toBeNull();
   });

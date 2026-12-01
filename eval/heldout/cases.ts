@@ -1,5 +1,5 @@
 /**
- * Held-out adversarial read-back cases for BolRelay.
+ * Held-out adversarial read-back cases for Vakya.
  *
  * Labels were written from docs/VALIDATION.md, docs/ARCHITECTURE.md, README.md and the
  * judgement of a careful dispatcher, WITHOUT reading the parser/engine implementation and

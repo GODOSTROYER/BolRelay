@@ -21,9 +21,9 @@ class AppBoundary extends React.Component<React.PropsWithChildren, { failed: boo
             fontFamily: '"Manrope Variable", sans-serif',
           }}
         >
-          <h1>BolRelay could not open this view.</h1>
+          <h1>Vakya could not open this view.</h1>
           <p>Your saved handovers have not been deleted. Reload to try again.</p>
-          <button onClick={() => window.location.reload()}>Reload BolRelay</button>
+          <button onClick={() => window.location.reload()}>Reload Vakya</button>
         </main>
       );
     return this.props.children;

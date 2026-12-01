@@ -1,8 +1,8 @@
-# BolRelay demonstration
+# Vakya demonstration
 
 ## What the demo establishes
 
-BolRelay checks whether the actions a recipient states agree with the current recorded instructions. The synthetic example demonstrates a missed hold, a targeted repair, and a later change that invalidates only the affected confirmation.
+Vakya checks whether the actions a recipient states agree with the current recorded instructions. The synthetic example demonstrates a missed hold, a targeted repair, and a later change that invalidates only the affected confirmation.
 
 It does not establish field adoption, general multilingual recognition accuracy, or a guarantee that work will be performed. Label the example as synthetic when presenting it.
 

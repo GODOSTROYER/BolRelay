@@ -3,7 +3,7 @@ import { handoverStateSchema } from '../domain/schema';
 import { isRestoredHandover, restoreHandover, type RestoreOptions } from '../domain/engine';
 import type { HandoverState } from '../domain/types';
 
-export const STORAGE_KEY = 'bolrelay.workspace.v1';
+export const STORAGE_KEY = 'vakya.workspace.v1';
 export const MAX_WORKSPACE_CHARACTERS = 4_000_000;
 // UTF-8 can use three bytes per UTF-16 code unit for Hindi/Marathi text.
 const MAX_WORKSPACE_FILE_BYTES = MAX_WORKSPACE_CHARACTERS * 3;
@@ -123,12 +123,12 @@ export function parseWorkspaceBackup(raw: string, options: RestoreOptions = {}):
 /** Reads a workspace backup without changing either the current UI or saved data. */
 export async function importWorkspaceBackup(file: File): Promise<WorkspaceSnapshot> {
   if (file.size > MAX_WORKSPACE_FILE_BYTES)
-    throw new Error('Choose a BolRelay workspace backup no larger than 12 MB.');
+    throw new Error('Choose a Vakya workspace backup no larger than 12 MB.');
   try {
     return parseWorkspaceBackup(await file.text(), { origin: 'import' });
   } catch {
     throw new Error(
-      'This is not a valid BolRelay workspace backup. Your current workspace has not changed.',
+      'This is not a valid Vakya workspace backup. Your current workspace has not changed.',
     );
   }
 }
@@ -333,12 +333,12 @@ export function downloadStoredWorkspace(): void {
   const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'bolrelay-workspace-backup.json';
+  a.download = 'vakya-workspace-backup.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const DB_NAME = 'bolrelay-recordings';
+const DB_NAME = 'vakya-recordings';
 function audioDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (!('indexedDB' in globalThis))
@@ -346,8 +346,7 @@ function audioDatabase(): Promise<IDBDatabase> {
     const req = indexedDB.open(DB_NAME, 1);
     req.onupgradeneeded = () => req.result.createObjectStore('recordings');
     req.onerror = () => reject(new Error('Recording storage could not be opened.'));
-    req.onblocked = () =>
-      reject(new Error('Close other BolRelay tabs to update recording storage.'));
+    req.onblocked = () => reject(new Error('Close other Vakya tabs to update recording storage.'));
     req.onsuccess = () => resolve(req.result);
   });
 }

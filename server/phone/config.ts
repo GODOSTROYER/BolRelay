@@ -37,28 +37,28 @@ function configuration(env: NodeJS.ProcessEnv): {
   value: PhoneConfiguration | null;
   status: PhoneConfigurationStatus;
 } {
-  const selectedSpeech = env.BOLRELAY_PHONE_SPEECH_PROVIDER?.trim().toLowerCase() || 'sarvam';
+  const selectedSpeech = env.VAKYA_PHONE_SPEECH_PROVIDER?.trim().toLowerCase() || 'sarvam';
   const speechProvider =
     selectedSpeech === 'sarvam' || selectedSpeech === 'gnani' ? selectedSpeech : null;
   const required = [
     'VOBIZ_AUTH_ID',
     'VOBIZ_AUTH_TOKEN',
     'VOBIZ_CALLER_ID',
-    'BOLRELAY_PUBLIC_URL',
-    'BOLRELAY_PHONE_SECRET',
-    'BOLRELAY_PHONE_ALLOWED_NUMBERS',
+    'VAKYA_PUBLIC_URL',
+    'VAKYA_PHONE_SECRET',
+    'VAKYA_PHONE_ALLOWED_NUMBERS',
     ...(speechProvider === 'sarvam' ? ['SARVAM_API_KEY'] : []),
     ...(speechProvider === 'gnani' ? ['GNANI_API_KEY'] : []),
   ];
   const missing = required.filter((name) => !env[name]?.trim());
   const invalid: string[] = [];
-  if (!speechProvider) invalid.push('BOLRELAY_PHONE_SPEECH_PROVIDER');
+  if (!speechProvider) invalid.push('VAKYA_PHONE_SPEECH_PROVIDER');
   const callerId = normalizePhoneNumber(env.VOBIZ_CALLER_ID ?? '');
   if (env.VOBIZ_CALLER_ID && !callerId) invalid.push('VOBIZ_CALLER_ID');
   let publicUrl = '';
-  if (env.BOLRELAY_PUBLIC_URL) {
+  if (env.VAKYA_PUBLIC_URL) {
     try {
-      const url = new URL(env.BOLRELAY_PUBLIC_URL.trim());
+      const url = new URL(env.VAKYA_PUBLIC_URL.trim());
       if (
         url.protocol !== 'https:' ||
         url.username ||
@@ -70,27 +70,27 @@ function configuration(env: NodeJS.ProcessEnv): {
         throw new Error('origin');
       publicUrl = url.origin;
     } catch {
-      invalid.push('BOLRELAY_PUBLIC_URL');
+      invalid.push('VAKYA_PUBLIC_URL');
     }
   }
-  const sessionSecret = env.BOLRELAY_PHONE_SECRET?.trim() ?? '';
-  if (sessionSecret && sessionSecret.length < 32) invalid.push('BOLRELAY_PHONE_SECRET');
+  const sessionSecret = env.VAKYA_PHONE_SECRET?.trim() ?? '';
+  if (sessionSecret && sessionSecret.length < 32) invalid.push('VAKYA_PHONE_SECRET');
   const authId = env.VOBIZ_AUTH_ID?.trim() ?? '';
   if (authId && !/^[A-Za-z0-9_-]{1,120}$/.test(authId)) invalid.push('VOBIZ_AUTH_ID');
-  const numberInputs = (env.BOLRELAY_PHONE_ALLOWED_NUMBERS ?? '')
+  const numberInputs = (env.VAKYA_PHONE_ALLOWED_NUMBERS ?? '')
     .split(',')
     .map((n) => n.trim())
     .filter(Boolean);
   const numbers = numberInputs.map(normalizePhoneNumber);
   if (numberInputs.length > 50 || numbers.some((n) => !n))
-    invalid.push('BOLRELAY_PHONE_ALLOWED_NUMBERS');
+    invalid.push('VAKYA_PHONE_ALLOWED_NUMBERS');
   const allowedNumbers = new Set(numbers.filter((n): n is string => n !== null));
   if (
-    env.BOLRELAY_PHONE_ALLOWED_NUMBERS &&
+    env.VAKYA_PHONE_ALLOWED_NUMBERS &&
     !allowedNumbers.size &&
-    !invalid.includes('BOLRELAY_PHONE_ALLOWED_NUMBERS')
+    !invalid.includes('VAKYA_PHONE_ALLOWED_NUMBERS')
   )
-    invalid.push('BOLRELAY_PHONE_ALLOWED_NUMBERS');
+    invalid.push('VAKYA_PHONE_ALLOWED_NUMBERS');
   const sttModel = env.SARVAM_STT_MODEL?.trim() || 'saaras:v4';
   const ttsModel = env.SARVAM_TTS_MODEL?.trim() || 'bulbul:v4-flash';
   const ttsSpeaker = env.SARVAM_TTS_SPEAKER?.trim() || undefined;
@@ -100,12 +100,12 @@ function configuration(env: NodeJS.ProcessEnv): {
     if (ttsSpeaker && !/^[a-z][a-z0-9_]{0,99}$/.test(ttsSpeaker))
       invalid.push('SARVAM_TTS_SPEAKER');
   }
-  const maxCallSeconds = Number(env.BOLRELAY_PHONE_MAX_SECONDS || 600);
+  const maxCallSeconds = Number(env.VAKYA_PHONE_MAX_SECONDS || 600);
   if (!Number.isInteger(maxCallSeconds) || maxCallSeconds < 30 || maxCallSeconds > 1800)
-    invalid.push('BOLRELAY_PHONE_MAX_SECONDS');
-  const maxConcurrentCalls = Number(env.BOLRELAY_PHONE_MAX_CALLS || 3);
+    invalid.push('VAKYA_PHONE_MAX_SECONDS');
+  const maxConcurrentCalls = Number(env.VAKYA_PHONE_MAX_CALLS || 3);
   if (!Number.isInteger(maxConcurrentCalls) || maxConcurrentCalls < 1 || maxConcurrentCalls > 10)
-    invalid.push('BOLRELAY_PHONE_MAX_CALLS');
+    invalid.push('VAKYA_PHONE_MAX_CALLS');
   const configured = !missing.length && !invalid.length;
   const status: PhoneConfigurationStatus = {
     configured,

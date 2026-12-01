@@ -1,5 +1,5 @@
 services:
-  bolrelay:
+  vakya:
     build: .
     ports:
       - '${APP_PORT:-3000}:3000'
@@ -9,9 +9,9 @@ services:
     environment:
       HOST: 0.0.0.0
       PORT: 3000
-      BOLRELAY_PHONE_DB_PATH: /app/.bolrelay/phone.sqlite
+      VAKYA_PHONE_DB_PATH: /app/.vakya/phone.sqlite
     volumes:
-      - phone-data:/app/.bolrelay
+      - phone-data:/app/.vakya
     init: true
 
 volumes:

@@ -47,7 +47,7 @@ const copy: Record<
 > = {
   'en-IN': {
     intro:
-      'This is BolRelay, an AI handover assistant. Your recognized words are saved for this handover.',
+      'This is Vakya, an AI handover assistant. Your recognized words are saved for this handover.',
     explain:
       'Explain the complete short plan in your own words, including quantities, times, and holds. Finish within twenty seconds, then pause or press hash.',
     match:
@@ -57,7 +57,7 @@ const copy: Record<
       'The instructions have changed. The previous acknowledgment does not approve this version.',
   },
   'hi-IN': {
-    intro: 'यह बोलरिले का एआई हैंडओवर सहायक है। आपके पहचाने गए शब्द इस हैंडओवर के लिए सहेजे जाएंगे।',
+    intro: 'यह वाक्य का एआई हैंडओवर सहायक है। आपके पहचाने गए शब्द इस हैंडओवर के लिए सहेजे जाएंगे।',
     explain:
       'मात्रा, समय और रोके गए काम सहित पूरी छोटी योजना अपने शब्दों में बीस सेकंड के अंदर बताएं। फिर रुकें या हैश दबाएं।',
     match: 'आपकी योजना मौजूदा निर्देशों से मिलती है। इस संस्करण की पुष्टि के लिए कहें: हैंडओवर की पुष्टि करें।',
@@ -65,7 +65,7 @@ const copy: Record<
     changed: 'निर्देश बदल गए हैं। पिछली पुष्टि नए निर्देशों के लिए मान्य नहीं है।',
   },
   'mr-IN': {
-    intro: 'हा बोलरिलेचा एआय हँडओव्हर सहाय्यक आहे. ओळखलेले शब्द या हँडओव्हरसाठी जतन केले जातील.',
+    intro: 'हा वाक्यचा एआय हँडओव्हर सहाय्यक आहे. ओळखलेले शब्द या हँडओव्हरसाठी जतन केले जातील.',
     explain:
       'संख्या, वेळ आणि थांबवलेली कामे यांसह संपूर्ण छोटी योजना तुमच्या शब्दांत वीस सेकंदांच्या आत सांगा. नंतर थांबा किंवा हॅश दाबा.',
     match: 'तुमची योजना सध्याच्या सूचनांशी जुळते. या आवृत्तीची पुष्टी करण्यासाठी म्हणा: हँडओव्हरची पुष्टी करा.',

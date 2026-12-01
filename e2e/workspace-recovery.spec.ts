@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { createHandover } from '../src/domain/engine';
 import type { HandoverState } from '../src/domain/types';
 
-const storageKey = 'bolrelay.workspace.v1';
+const storageKey = 'vakya.workspace.v1';
 const stored = (page: Page) => page.evaluate((key) => localStorage.getItem(key), storageKey);
 
 function backupFixture() {
@@ -67,7 +67,7 @@ test('downloads the actual saved workspace as a restorable backup', async ({ pag
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Back up saved workspace', exact: true }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe('bolrelay-workspace-backup.json');
+  expect(download.suggestedFilename()).toBe('vakya-workspace-backup.json');
   const path = await download.path();
   expect(path).not.toBeNull();
   expect(await readFile(path!, 'utf8')).toBe(original);
@@ -136,7 +136,7 @@ for (const invalidKind of ['malformed JSON', 'inconsistent source evidence']) {
       invalidKind === 'malformed JSON' ? '{ unfinished' : JSON.stringify(invalid),
     );
     await expect(
-      page.getByRole('alert').filter({ hasText: /not a valid BolRelay workspace backup/i }),
+      page.getByRole('alert').filter({ hasText: /not a valid Vakya workspace backup/i }),
     ).toBeVisible();
     await expect(
       page.getByRole('dialog', { name: 'Restore this workspace backup?', exact: true }),

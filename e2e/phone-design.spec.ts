@@ -147,11 +147,11 @@ async function capture(page: Page, testInfo: TestInfo, name: string, fullPage = 
 
 async function openPhone(page: Page) {
   await page.goto('/');
-  await expect(page).toHaveTitle(/BolRelay/);
+  await expect(page).toHaveTitle(/Vakya/);
   await expect(page.getByTestId('phone-panel')).toBeHidden();
   await page.getByTestId('phone-channel').click();
   await expect(page.getByTestId('phone-panel')).toBeVisible();
-  await expect(page.getByTestId('phone-readiness')).toHaveText('Live calling needs setup');
+  await expect(page.getByTestId('phone-readiness')).toHaveText('Live calling: key not set');
   await expect(page.getByTestId('phone-mode')).toHaveText('Rehearsal · no phone call');
 }
 
@@ -301,7 +301,7 @@ test('phone matched desktop keeps confirmation and explicit board application se
   await page.setViewportSize({ width: 1536, height: 1024 });
   const errors = watchErrors(page);
   await startRehearsal(page);
-  const boardBefore = await page.evaluate(() => localStorage.getItem('bolrelay.workspace.v1'));
+  const boardBefore = await page.evaluate(() => localStorage.getItem('vakya.workspace.v1'));
   await reply(page, DEMO_TRANSCRIPTS['en-IN'].corrected);
   await expect(page.getByTestId('phone-next-reply-instruction')).toBeFocused();
   await expect(page.getByTestId('phone-session-status')).toContainText('confirmation needed');
@@ -325,9 +325,7 @@ test('phone matched desktop keeps confirmation and explicit board application se
     expect(target!.height).toBeGreaterThanOrEqual(44);
   }
   await capture(page, testInfo, 'phone-matched-desktop.png');
-  expect(await page.evaluate(() => localStorage.getItem('bolrelay.workspace.v1'))).toBe(
-    boardBefore,
-  );
+  expect(await page.evaluate(() => localStorage.getItem('vakya.workspace.v1'))).toBe(boardBefore);
 
   // The quieter action still applies an unconfirmed check explicitly. It must
   // never grant confirmation or require acknowledgment before it can be used.
@@ -338,7 +336,7 @@ test('phone matched desktop keeps confirmation and explicit board application se
   await page.getByTestId('board-channel').click();
   for (const id of ['NAGPUR', 'J1', 'J2'])
     await expect(page.getByTestId('item-' + id)).toHaveAttribute('data-confirmed', 'false');
-  const unconfirmedBoard = await page.evaluate(() => localStorage.getItem('bolrelay.workspace.v1'));
+  const unconfirmedBoard = await page.evaluate(() => localStorage.getItem('vakya.workspace.v1'));
   expect(unconfirmedBoard).not.toBe(boardBefore);
   await page.getByTestId('phone-channel').click();
 
@@ -349,7 +347,7 @@ test('phone matched desktop keeps confirmation and explicit board application se
   await expect(page.getByTestId('phone-apply')).toHaveClass(/button-primary/);
   await expect(page.getByTestId('phone-apply')).toBeEnabled();
   await expect(page.getByTestId('phone-send-rehearsal')).not.toHaveClass(/button-primary/);
-  expect(await page.evaluate(() => localStorage.getItem('bolrelay.workspace.v1'))).toBe(
+  expect(await page.evaluate(() => localStorage.getItem('vakya.workspace.v1'))).toBe(
     unconfirmedBoard,
   );
   await page.getByTestId('phone-apply').click();

@@ -162,7 +162,7 @@ describe('saved approvals are revalidated after interpretation rule changes', ()
     const saved = approvedUnderOldRules();
     for (const utterance of saved.utterances) utterance.rulesVersion = INTERPRETATION_RULES_VERSION;
     const file = new File(
-      [JSON.stringify({ format: 'bolrelay-handover', version: 1, handover: saved })],
+      [JSON.stringify({ format: 'vakya-handover', version: 1, handover: saved })],
       'handover.json',
       { type: 'application/json' },
     );

@@ -5,7 +5,7 @@ import { parseTranscript } from '../../src/domain/parser';
 import type { HandoverState } from '../../src/domain/types';
 
 type Persistence = typeof import('../../src/lib/persistence');
-const KEY = 'bolrelay.workspace.v1';
+const KEY = 'vakya.workspace.v1';
 
 class MemoryStorage implements Storage {
   private values = new Map<string, string>();

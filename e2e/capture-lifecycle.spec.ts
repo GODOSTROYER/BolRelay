@@ -91,7 +91,7 @@ test('mocked capture waits for final audio and speech, then preserves the same r
         Recognition.instances.at(-1)?.onend?.();
       },
     };
-    Object.assign(window, { bolrelayCaptureTest: control });
+    Object.assign(window, { vakyaCaptureTest: control });
   });
 
   await page.goto('/');
@@ -103,8 +103,8 @@ test('mocked capture waits for final audio and speech, then preserves the same r
   const transcript =
     'I will send eight Nagpur parcels after 3 pm. I will hold two Joshi parcels until the address is confirmed.';
   await page.evaluate((words) => {
-    const control = (window as unknown as { bolrelayCaptureTest: { words(text: string): void } })
-      .bolrelayCaptureTest;
+    const control = (window as unknown as { vakyaCaptureTest: { words(text: string): void } })
+      .vakyaCaptureTest;
     control.words(words);
   }, transcript);
   await page.getByTestId('record-voice').click();
@@ -114,14 +114,14 @@ test('mocked capture waits for final audio and speech, then preserves the same r
 
   await page.evaluate(() =>
     (
-      window as unknown as { bolrelayCaptureTest: { audioFinished(): void } }
-    ).bolrelayCaptureTest.audioFinished(),
+      window as unknown as { vakyaCaptureTest: { audioFinished(): void } }
+    ).vakyaCaptureTest.audioFinished(),
   );
   await expect(page.getByTestId('check-readback')).toBeDisabled();
   await page.evaluate(() =>
     (
-      window as unknown as { bolrelayCaptureTest: { speechFinished(): void } }
-    ).bolrelayCaptureTest.speechFinished(),
+      window as unknown as { vakyaCaptureTest: { speechFinished(): void } }
+    ).vakyaCaptureTest.speechFinished(),
   );
   await expect(page.getByTestId('incoming-transcript')).toHaveValue(transcript);
   await expect(page.getByTestId('check-readback')).toBeEnabled();

@@ -7,9 +7,9 @@ const carrier = {
   VOBIZ_AUTH_ID: 'test-account',
   VOBIZ_AUTH_TOKEN: 'test-carrier-key',
   VOBIZ_CALLER_ID: '+918001234567',
-  BOLRELAY_PUBLIC_URL: 'https://phone.example',
-  BOLRELAY_PHONE_SECRET: 's'.repeat(32),
-  BOLRELAY_PHONE_ALLOWED_NUMBERS: '+919001234567',
+  VAKYA_PUBLIC_URL: 'https://phone.example',
+  VAKYA_PHONE_SECRET: 's'.repeat(32),
+  VAKYA_PHONE_ALLOWED_NUMBERS: '+919001234567',
 };
 
 afterEach(() => {
@@ -19,7 +19,7 @@ afterEach(() => {
 
 describe('environment-selected phone speech', () => {
   it.each([undefined, '', 'sarvam'])('keeps Sarvam as the default for %s', (flag) => {
-    const env = { ...carrier, BOLRELAY_PHONE_SPEECH_PROVIDER: flag, SARVAM_API_KEY: 'sarvam-only' };
+    const env = { ...carrier, VAKYA_PHONE_SPEECH_PROVIDER: flag, SARVAM_API_KEY: 'sarvam-only' };
     expect(readPhoneConfiguration(env)?.speechProvider).toBe('sarvam');
     expect(phoneConfigurationStatus(env)).toMatchObject({
       configured: true,
@@ -31,7 +31,7 @@ describe('environment-selected phone speech', () => {
   it('enables Gnani without a Sarvam key and ignores unused Sarvam-specific settings', () => {
     const env = {
       ...carrier,
-      BOLRELAY_PHONE_SPEECH_PROVIDER: ' GNANI ',
+      VAKYA_PHONE_SPEECH_PROVIDER: ' GNANI ',
       GNANI_API_KEY: 'gnani-only',
       SARVAM_STT_MODEL: 'unused-model',
       SARVAM_TTS_MODEL: 'unused-model',
@@ -43,14 +43,14 @@ describe('environment-selected phone speech', () => {
       missing: [],
       invalid: [],
     });
-    expect(readPhoneConfiguration({ ...env, BOLRELAY_PHONE_SPEECH_PROVIDER: 'sarvam' })).toBeNull();
+    expect(readPhoneConfiguration({ ...env, VAKYA_PHONE_SPEECH_PROVIDER: 'sarvam' })).toBeNull();
   });
 
   it.each([
     ['sarvam', 'SARVAM_API_KEY', { GNANI_API_KEY: 'other-provider-key' }],
     ['gnani', 'GNANI_API_KEY', { SARVAM_API_KEY: 'other-provider-key' }],
   ])('requires the selected %s key even when the other key exists', (provider, key, other) => {
-    const env = { ...carrier, ...other, BOLRELAY_PHONE_SPEECH_PROVIDER: provider };
+    const env = { ...carrier, ...other, VAKYA_PHONE_SPEECH_PROVIDER: provider };
     expect(readPhoneConfiguration(env)).toBeNull();
     expect(phoneConfigurationStatus(env)).toMatchObject({
       configured: false,
@@ -62,7 +62,7 @@ describe('environment-selected phone speech', () => {
   it('rejects an unknown flag instead of silently choosing a provider', () => {
     const env = {
       ...carrier,
-      BOLRELAY_PHONE_SPEECH_PROVIDER: 'gnnai',
+      VAKYA_PHONE_SPEECH_PROVIDER: 'gnnai',
       SARVAM_API_KEY: 'test-sarvam-secret',
       GNANI_API_KEY: 'test-gnani-secret',
     };
@@ -70,7 +70,7 @@ describe('environment-selected phone speech', () => {
     expect(phoneConfigurationStatus(env)).toMatchObject({
       configured: false,
       speechProvider: null,
-      invalid: ['BOLRELAY_PHONE_SPEECH_PROVIDER'],
+      invalid: ['VAKYA_PHONE_SPEECH_PROVIDER'],
     });
   });
 
@@ -79,16 +79,16 @@ describe('environment-selected phone speech', () => {
     async (provider) => {
       const env = {
         ...carrier,
-        BOLRELAY_PHONE_SPEECH_PROVIDER: provider,
+        VAKYA_PHONE_SPEECH_PROVIDER: provider,
         SARVAM_API_KEY: 'test-sarvam-secret',
         GNANI_API_KEY: 'test-gnani-secret',
         SARVAM_STT_MODEL: '',
         SARVAM_TTS_MODEL: '',
         SARVAM_TTS_SPEAKER: '',
-        BOLRELAY_PHONE_ACCESS_TOKEN: 'operator-token'.repeat(3),
-        BOLRELAY_PHONE_PARSER: 'local-rules',
-        BOLRELAY_PHONE_MAX_SECONDS: '600',
-        BOLRELAY_PHONE_MAX_CALLS: '2',
+        VAKYA_PHONE_ACCESS_TOKEN: 'operator-token'.repeat(3),
+        VAKYA_PHONE_PARSER: 'local-rules',
+        VAKYA_PHONE_MAX_SECONDS: '600',
+        VAKYA_PHONE_MAX_CALLS: '2',
       };
       for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
       const serverStatus = phoneCapabilities();

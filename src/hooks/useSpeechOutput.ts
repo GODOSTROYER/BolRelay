@@ -30,7 +30,7 @@ export function useSpeechOutput(language: Language, contextKey = '') {
   const [speaking, setSpeaking] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
-  const owner = useRef(Symbol('bolrelay-speech'));
+  const owner = useRef(Symbol('vakya-speech'));
   const mounted = useRef(true);
   const generation = useRef(0);
   const context = language + '\u0000' + contextKey;
@@ -65,7 +65,7 @@ export function useSpeechOutput(language: Language, contextKey = '') {
         setError('This passage is too long for spoken playback. Listen to one item at a time.');
         return false;
       }
-      // Only an explicit new speak action may interrupt another BolRelay speech control.
+      // Only an explicit new speak action may interrupt another Vakya speech control.
       activeOutput?.release();
       const token = ++generation.current;
       const utterance = new SpeechSynthesisUtterance(text);

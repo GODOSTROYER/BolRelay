@@ -7,8 +7,8 @@ The branch is based on `a21cc750b34fc8c67a48c1a63e3ff45ec69116a8`, the existing 
 ## Try the workflow without credentials
 
 ```bash
-git clone https://github.com/GODOSTROYER/BolRelay.git
-cd BolRelay
+git clone https://github.com/GODOSTROYER/vakya-hackathon.git
+cd vakya-hackathon
 git switch codex/vobiz-handover-test-2026-11-30
 docker compose up --build
 ```
@@ -32,25 +32,25 @@ English, Hindi and Marathi prompts are implemented. The local interpreter is bou
 
 ## Configure a real requested call
 
-Vobiz supplies the telephone connection. The selected speech provider, Sarvam or Gnani, supplies both speech-to-text (STT) and text-to-speech (TTS). BolRelay's domain engine decides whether the stated plan matches; the carrier and speech provider cannot mark it confirmed.
+Vobiz supplies the telephone connection. The selected speech provider, Sarvam or Gnani, supplies both speech-to-text (STT) and text-to-speech (TTS). Vakya's domain engine decides whether the stated plan matches; the carrier and speech provider cannot mark it confirmed.
 
-Copy `.env.example` to `.env` and set the following on the server:
+Copy `.env.example` to `.env` and set the following on the server.
 
 | Variable                            | Purpose                                                                                                         |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `VOBIZ_AUTH_ID`, `VOBIZ_AUTH_TOKEN` | Vobiz account API authentication                                                                                |
 | `VOBIZ_CALLER_ID`                   | Your enabled Vobiz service number in E.164 format                                                               |
-| `BOLRELAY_PHONE_SPEECH_PROVIDER`    | `sarvam` (default) or `gnani`; selects both live-phone STT and TTS                                              |
+| `VAKYA_PHONE_SPEECH_PROVIDER`       | `sarvam` (default) or `gnani`; selects both live-phone STT and TTS                                              |
 | `SARVAM_API_KEY`                    | Required only when `sarvam` is selected                                                                         |
 | `GNANI_API_KEY`                     | Required only when `gnani` is selected                                                                          |
-| `BOLRELAY_PUBLIC_URL`               | Public HTTPS origin forwarding HTTP and WebSocket traffic to this Node server, e.g. `https://phone.example.com` |
-| `BOLRELAY_PHONE_SECRET`             | Separate random signing secret of at least 32 characters                                                        |
-| `BOLRELAY_PHONE_ACCESS_TOKEN`       | Separate operator token of at least 24 characters; enter this in the app's live-phone panel                     |
-| `BOLRELAY_PHONE_ALLOWED_NUMBERS`    | Comma-separated E.164 numbers belonging to consenting test recipients/callers                                   |
+| `VAKYA_PUBLIC_URL`                  | Public HTTPS origin forwarding HTTP and WebSocket traffic to this Node server, e.g. `https://phone.example.com` |
+| `VAKYA_PHONE_SECRET`                | Separate random signing secret of at least 32 characters                                                        |
+| `VAKYA_PHONE_ACCESS_TOKEN`          | Separate operator token of at least 24 characters; enter this in the app's live-phone panel                     |
+| `VAKYA_PHONE_ALLOWED_NUMBERS`       | Comma-separated E.164 numbers belonging to consenting test recipients/callers                                   |
 
 Generate different random values for the two application secrets, for example with `openssl rand -hex 32`. Never put credentials in `VITE_*` variables, frontend code, a commit, or a screenshot.
 
-Both speech API keys may be stored on the server, but only the selected provider's key is required. There is no automatic failover to the other provider. Change `BOLRELAY_PHONE_SPEECH_PROVIDER` to switch both STT and TTS, then restart the Node service or recreate the container. For Compose, use `docker compose up -d --build --force-recreate`; a container restart alone does not reload its environment. Apply the same restart or recreation after changing keys or other environment settings.
+Both speech API keys may be stored on the server, but only the selected provider's key is required. There is no automatic failover to the other provider. Change `VAKYA_PHONE_SPEECH_PROVIDER` to switch both STT and TTS, then restart the Node service or recreate the container. For Compose, use `docker compose up -d --build --force-recreate`; a container restart alone does not reload its environment. Apply the same restart or recreation after changing keys or other environment settings.
 
 When `sarvam` is selected, the default models are `saaras:v4` and `bulbul:v4-flash`; the validated configuration also supports the documented v3 variants. `SARVAM_STT_MODEL`, `SARVAM_TTS_MODEL`, and optional `SARVAM_TTS_SPEAKER` apply only to this provider.
 
@@ -103,7 +103,7 @@ The phone control API uses a random per-session capability; live creation, publi
 
 ## Storage and deployment
 
-Use a long-running Node 24 process with HTTPS/WebSocket forwarding. The existing static/serverless deployment is not a host for this WebSocket/SQLite service. The Compose setup mounts `/app/.bolrelay` as a named volume; direct Node execution defaults to `.bolrelay/phone.sqlite`. `BOLRELAY_PHONE_DB_PATH` overrides it.
+Use a long-running Node 24 process with HTTPS/WebSocket forwarding. The existing static/serverless deployment is not a host for this WebSocket/SQLite service. The Compose setup mounts `/app/.vakya` as a named volume; direct Node execution defaults to `.vakya/phone.sqlite`. `VAKYA_PHONE_DB_PATH` overrides it.
 
 Session access expires after one day. Expired rows are removed at startup and when new sessions are created. The database and audio are excluded from Git and the Docker build context. The session access key is kept in browser session storage; the operator token is memory-only. Use a single application instance for this test branch; distributed call routing is not implemented.
 
@@ -124,7 +124,7 @@ Before claiming live success, record actual attempts and outcomes: connections, 
 
 ## References and attribution
 
-Vakya's existing Vobiz integration informed the provider choice and requirements. This branch implements a new Node adapter; Vakya's historical live-call reports do not validate this code.
+The existing Vobiz integration in the Vakya clinic-booking agent (GODOSTROYER/Vakya), a separate project by the same owner, informed the provider choice and requirements. This branch implements a new Node adapter; the clinic-booking agent's historical live-call reports do not validate this code.
 
 - [Vobiz call creation](https://www.vobiz.ai/docs/call/make-call)
 - [Vobiz stream events](https://www.vobiz.ai/docs/xml/stream/stream-events)

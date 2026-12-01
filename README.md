@@ -1,8 +1,8 @@
-# BolRelay
+# Vakya
 
 **Clear handovers. Shared understanding.**
 
-BolRelay checks whether a worker’s independently stated next actions match a work handover. It catches differences in items, quantities, units, actions, times, prerequisites, and ownership, asks for a targeted read-back, and reopens affected confirmations when instructions change.
+Vakya checks whether a worker’s independently stated next actions match a work handover. It catches differences in items, quantities, units, actions, times, prerequisites, and ownership, asks for a targeted read-back, and reopens affected confirmations when instructions change.
 
 The first version focuses on a small dispatch desk. It is a working, single-browser prototype with an optional server-side model extraction adapter. The default local-rule workflow requires no API key.
 
@@ -16,7 +16,7 @@ The **Board** opens with a checked synthetic mistake: two parcels should stay on
 
 This test branch adds a persistent phone-session service and a **Phone handover** panel: requested Vobiz calls, a per-session inbound route, selectable Sarvam or Gnani speech, explicit acknowledgment, and guarded application of results to the browser board. The phone service checks a reviewed snapshot of one to three instructions; the existing browser workspace remains local.
 
-Start with `docker compose up --build` and open `http://localhost:3000`. With no credentials, use the explicitly labelled typed rehearsal. Live calling requires server configuration and an explicit call action. Set `BOLRELAY_PHONE_SPEECH_PROVIDER` to `sarvam` (default) or `gnani` to select both live-phone recognition and synthesis; only the selected provider's key is required. **Actual PSTN, Sarvam, or Gnani operation has not yet been verified for this branch.**
+Start with `docker compose up --build` and open `http://localhost:3000`. With no credentials, use the explicitly labelled typed rehearsal. Live calling requires server configuration and an explicit call action. Set `VAKYA_PHONE_SPEECH_PROVIDER` to `sarvam` (default) or `gnani` to select both live-phone recognition and synthesis; only the selected provider's key is required. **Actual PSTN, Sarvam, or Gnani operation has not yet been verified for this branch.**
 
 See [Vobiz setup and testing](docs/VOBIZ_TESTING.md) for the full workflow, supported scope and live-test steps, and [the comparative assessment](docs/VOBIZ_COMPARISON.md) for evidence and limitations.
 
@@ -98,12 +98,12 @@ The server supports an explicitly selected OpenAI-compatible `/chat/completions`
 
 Configuration names are listed in `.env.example`:
 
-| Variable                 | Purpose                                                                                 |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| `BOLRELAY_MODEL_URL`     | Full HTTPS chat/completions URL; HTTP is allowed only for loopback local model servers  |
-| `BOLRELAY_MODEL`         | Model identifier supported by that selected server                                      |
-| `BOLRELAY_MODEL_API_KEY` | Provider credential, server-side only; optional for a local server that needs none      |
-| `BOLRELAY_ACCESS_TOKEN`  | Application access token of at least 24 characters; required to enable model extraction |
+| Variable              | Purpose                                                                                 |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `VAKYA_MODEL_URL`     | Full HTTPS chat/completions URL; HTTP is allowed only for loopback local model servers  |
+| `VAKYA_MODEL`         | Model identifier supported by that selected server                                      |
+| `VAKYA_MODEL_API_KEY` | Provider credential, server-side only; optional for a local server that needs none      |
+| `VAKYA_ACCESS_TOKEN`  | Application access token of at least 24 characters; required to enable model extraction |
 
 Configure credentials only through your local/deployment secret settings. Never commit them or put them in `VITE_*` variables. The operator enters the **application** token in Settings; the browser keeps it in memory only. Never enter the provider API key in the UI.
 
@@ -157,6 +157,14 @@ See [the handoff](docs/HANDOFF.md) for the current state, branches and next step
 | `tests/`, `e2e/`                | Domain, API, integrity, persistence, and browser checks                                |
 
 See [architecture](docs/ARCHITECTURE.md) for state invariants and design decisions.
+
+## Name and logo
+
+Vakya (वाक्य) means "sentence" or "utterance".
+
+The mark is a set of voice bars forming a V, followed by a danda (।). A danda ends a sentence, as a confirmation closes a handover. The mark's geometry is reused from the Vakya clinic-booking agent (GODOSTROYER/Vakya) and recoloured to this app's palette.
+
+This project is distinct from that agent, a separate clinic-booking phone agent by the same owner. They share a name and the mark's shape; see [references and attribution](docs/VOBIZ_TESTING.md#references-and-attribution) for what its Vobiz integration informed here.
 
 ## Competition preparation
 

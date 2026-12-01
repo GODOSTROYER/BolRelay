@@ -10,7 +10,7 @@ const digest = (key: string) => createHash('sha256').update(key).digest();
 export class PhoneStore {
   private readonly db: DatabaseSync;
 
-  constructor(path = process.env.BOLRELAY_PHONE_DB_PATH ?? '.bolrelay/phone.sqlite') {
+  constructor(path = process.env.VAKYA_PHONE_DB_PATH ?? '.vakya/phone.sqlite') {
     if (path !== ':memory:') mkdirSync(dirname(resolve(path)), { recursive: true });
     this.db = new DatabaseSync(path);
     this.db.exec(`PRAGMA journal_mode=WAL;

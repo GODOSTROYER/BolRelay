@@ -37,4 +37,4 @@ if (!Number.isInteger(port) || port < 1 || port > 65535)
   throw new Error('PORT must be a valid port number.');
 const server = createServer(app);
 attachPhoneServer(server);
-server.listen(port, host, () => console.log(`BolRelay is listening on http://${host}:${port}`));
+server.listen(port, host, () => console.log(`Vakya is listening on http://${host}:${port}`));

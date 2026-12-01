@@ -19,11 +19,11 @@ Registration closes on 27 November at 11:59 pm IST. Prizes go to the 15 teams wi
 
 **Not confirmed on the public page:** whether Wispr Flow must be used for a submission to qualify (an unofficial participant note says so), the exact format of each Round 1 activity, and whether work prepared before 27 November may be reused in Round 2.
 
-## What this means for BolRelay
+## What this means for Vakya
 
-1. **BolRelay is not automatically the Round 2 entry.** Every team receives the same problem on 27 November. Treat this repository as Round 1 material and as a kit of working parts: multilingual voice capture, spoken prompts, read-back checking, and the rule that anything not understood becomes a question rather than a guess.
+1. **Vakya is not automatically the Round 2 entry.** Every team receives the same problem on 27 November. Treat this repository as Round 1 material and as a kit of working parts: multilingual voice capture, spoken prompts, read-back checking, and the rule that anything not understood becomes a question rather than a guess.
 2. **Voice has to be the way in.** The hands-free talk mode exists for this: the app speaks each question in the worker's language and listens for the answer.
-3. **The distinctive idea is cross-language read-back.** Most voice tools talk to one user. BolRelay listens to two people and checks that they understood each other, even when the instruction is in Hindi and the read-back is in Marathi.
+3. **The distinctive idea is cross-language read-back.** Most voice tools talk to one user. Vakya listens to two people and checks that they understood each other, even when the instruction is in Hindi and the read-back is in Marathi.
 4. **Closest track:** small business. The same approach would also fit healthcare (a patient repeating medicine instructions in their mother tongue), but that grammar is not built.
 
 ## Still to do by a person
@@ -39,6 +39,6 @@ A starting point for the Idea activity. Say it in your own words.
 
 > In small shops, workshops and clinics, work is handed over by voice, often between people who think in different languages. The owner says it in Hindi, the helper nods in Marathi, and one condition ("hold the Joshi parcels until the address is confirmed") is lost. Nobody finds out until the wrong parcel has left.
 >
-> BolRelay is a read-back checker. The outgoing person speaks the instructions. The incoming person says back, in their own language, what they will do. BolRelay compares the two and speaks one short question about only the part that doesn't match. Nothing is confirmed until the read-back matches.
+> Vakya is a read-back checker. The outgoing person speaks the instructions. The incoming person says back, in their own language, what they will do. Vakya compares the two and speaks one short question about only the part that doesn't match. Nothing is confirmed until the read-back matches.
 >
 > Voice comes first because the handover already happens by voice. These users won't type or fill a form.

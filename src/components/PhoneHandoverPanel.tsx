@@ -39,7 +39,7 @@ import {
 import { instructionKey, type PhoneMode, type PhoneSession, type PhoneTurn } from '../phone/types';
 import '../phone/phone.css';
 
-const STORAGE_PREFIX = 'bolrelay.phone-session.v1:';
+const STORAGE_PREFIX = 'vakya.phone-session.v1:';
 interface SavedSession extends PhoneSessionAccess {
   handoverId: string;
   boardUpdatedAt: string;
@@ -567,7 +567,7 @@ export function PhoneHandoverPanel({
                 ? 'Phone service unavailable'
                 : capabilities.liveConfigured
                   ? 'Server configured'
-                  : 'Live calling needs setup'}
+                  : 'Live calling: key not set'}
           </span>
         </div>
       </div>
@@ -751,9 +751,7 @@ export function PhoneHandoverPanel({
                     <span>
                       <strong>Use live calling</strong>
                       <small>
-                        {capabilities?.liveConfigured
-                          ? 'Call an expected receiver'
-                          : 'Server setup required'}
+                        {capabilities?.liveConfigured ? 'Call an expected receiver' : 'Key not set'}
                       </small>
                     </span>
                     {mode === 'live' && <Check size={16} aria-hidden="true" />}
@@ -1264,7 +1262,7 @@ export function PhoneHandoverPanel({
                   <li key={turn.id} className={'phone-turn is-' + turn.role}>
                     <div>
                       <strong>
-                        {turn.role === 'agent' ? 'BolRelay' : session.state.incomingName}
+                        {turn.role === 'agent' ? 'Vakya' : session.state.incomingName}
                       </strong>
                       <span>
                         {sourceNames[turn.source]} · version {turn.version}

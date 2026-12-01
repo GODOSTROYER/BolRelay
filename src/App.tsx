@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
-  AudioLines,
   Check,
   ChevronRight,
   Download,
@@ -72,6 +71,7 @@ import { DemoGuide } from './components/DemoGuide';
 import { ItemEditor, NewHandover } from './components/ItemEditor';
 import { Modal, publishDialogNotice } from './components/Modal';
 import { VoiceComposer } from './components/VoiceComposer';
+import { VakyaMark } from './components/VakyaMark';
 import { SpokenHandover, type SpokenHandoverDraft } from './components/SpokenHandover';
 import { RecipientGuide } from './components/RecipientGuide';
 import { PhoneHandoverPanel } from './components/PhoneHandoverPanel';
@@ -809,8 +809,8 @@ export default function App() {
             setMobileNav(false);
           }}
         >
-          <AudioLines size={34} strokeWidth={2.2} />
-          <span>BolRelay</span>
+          <VakyaMark />
+          <span>Vakya</span>
         </a>
         <p className="brand-note">
           Clear handovers.
@@ -1306,7 +1306,7 @@ export default function App() {
           />
         </div>
         <footer className="page-footer">
-          <span>BolRelay</span>
+          <span>Vakya</span>
           <span>One clear plan. A better handover.</span>
           <button
             type="button"
@@ -1598,7 +1598,7 @@ export default function App() {
               />
               <span>
                 <strong>
-                  Model-assisted extraction {capabilities.modelConfigured ? '' : '· unavailable'}
+                  Model-assisted extraction {capabilities.modelConfigured ? '' : '· key not set'}
                 </strong>
                 <small>
                   {capabilities.modelConfigured

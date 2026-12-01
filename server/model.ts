@@ -104,9 +104,9 @@ export interface ModelConfiguration {
 export function modelConfiguration(
   env: NodeJS.ProcessEnv = process.env,
 ): ModelConfiguration | null {
-  const endpoint = env.BOLRELAY_MODEL_URL?.trim();
-  const model = env.BOLRELAY_MODEL?.trim();
-  const accessToken = env.BOLRELAY_ACCESS_TOKEN;
+  const endpoint = env.VAKYA_MODEL_URL?.trim();
+  const model = env.VAKYA_MODEL?.trim();
+  const accessToken = env.VAKYA_ACCESS_TOKEN;
   if (!endpoint || !model || !accessToken || accessToken.length < 24 || model.length > 160)
     return null;
   try {
@@ -115,7 +115,7 @@ export function modelConfiguration(
     if (url.username || url.password || url.hash || url.search) return null;
     if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) return null;
     if (!url.pathname.endsWith('/chat/completions')) return null;
-    return { endpoint, model, apiKey: env.BOLRELAY_MODEL_API_KEY, accessToken };
+    return { endpoint, model, apiKey: env.VAKYA_MODEL_API_KEY, accessToken };
   } catch {
     return null;
   }

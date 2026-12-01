@@ -349,7 +349,7 @@ function main() {
   const grid = high.filter((r) => r.grid);
   const paraphrase = high.filter((r) => r.tags.includes('paraphrase'));
 
-  console.log('BolRelay held-out adversarial evaluation');
+  console.log('Vakya held-out adversarial evaluation');
   console.log('========================================');
   console.log(
     `${results.length} cases (${results.filter((r) => r.grid).length} core grid + ${results.filter((r) => !r.grid).length} extra); ` +

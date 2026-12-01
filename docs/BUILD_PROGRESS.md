@@ -1,4 +1,4 @@
-# BolRelay build progress
+# Vakya build progress
 
 Updated 19 November 2026. Start with the [handoff](HANDOFF.md) for the current state, branches and next steps. This checklist tracks the implementation wave following the critical submission review. Estimates are focused engineering effort, not scheduled delivery promises. Device access, provider access, user recruitment, and released competition rules are separate dependencies.
 
@@ -30,7 +30,7 @@ Work is on branch `claude/brave-pasteur-qff3gy`. Each code item was reproduced a
 
 ## Current checkpoint
 
-The core repairs and new recipient workflow are implemented and published on `main`. [Code commit 6e95b87](https://github.com/GODOSTROYER/BolRelay/commit/6e95b8770086a8c3a8ffdfb3d88bf961d161ebf0) passed [GitHub Actions run 44083662840](https://github.com/GODOSTROYER/BolRelay/actions/runs/44083662840): 202 automated tests, all 28 Chromium cases, TypeScript, production bundling, and the production HTTP smoke test. Thirteen distinct screenshots have visual-review coverage, including Hindi/Marathi and the mobile text fallback. Do not read an implementation checkbox as evidence of real microphone quality, live model quality, or benefit to workers.
+The core repairs and new recipient workflow are implemented and published on `main`. [Code commit 6e95b87](https://github.com/GODOSTROYER/vakya-hackathon/commit/6e95b8770086a8c3a8ffdfb3d88bf961d161ebf0) passed [GitHub Actions run 44083662840](https://github.com/GODOSTROYER/vakya-hackathon/actions/runs/44083662840): 202 automated tests, all 28 Chromium cases, TypeScript, production bundling, and the production HTTP smoke test. Thirteen distinct screenshots have visual-review coverage, including Hindi/Marathi and the mobile text fallback. Do not read an implementation checkbox as evidence of real microphone quality, live model quality, or benefit to workers.
 
 ## Implemented
 

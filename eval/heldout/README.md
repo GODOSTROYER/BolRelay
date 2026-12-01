@@ -1,6 +1,6 @@
 # Held-out adversarial read-back evaluation
 
-This folder holds a labelled, held-out evaluation of BolRelay's read-back comparison. It is separate from `npm test`. Failing cases are the data it exists to record, so they never fail CI.
+This folder holds a labelled, held-out evaluation of Vakya's read-back comparison. It is separate from `npm test`. Failing cases are the data it exists to record, so they never fail CI.
 
 ```bash
 npm run eval                 # or: npx tsx eval/heldout/run.ts

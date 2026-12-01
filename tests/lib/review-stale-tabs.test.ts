@@ -17,7 +17,7 @@ vi.mock('../../src/domain/parser', async (importOriginal) => {
 });
 
 type Persistence = typeof import('../../src/lib/persistence');
-const KEY = 'bolrelay.workspace.v1';
+const KEY = 'vakya.workspace.v1';
 
 class MemoryStorage implements Storage {
   private values = new Map<string, string>();

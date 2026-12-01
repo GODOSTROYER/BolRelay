@@ -1,6 +1,6 @@
 # Architecture
 
-BolRelay is a small handover workbench. The application keeps a confirmed instruction board, records an incoming participant's stated next actions, compares the two, and tracks confirmation of specific instruction revisions.
+Vakya is a small handover workbench. The application keeps a confirmed instruction board, records an incoming participant's stated next actions, compares the two, and tracks confirmation of specific instruction revisions.
 
 ## Data flow
 
@@ -93,7 +93,7 @@ The access token is a prototype service gate, not a multi-user authentication sy
 
 ## Persistence and imports
 
-The workspace uses the `bolrelay.workspace.v1` local-storage key. Audio uses the separate `bolrelay-recordings` IndexedDB database. Data is local to the browser/origin; there is no cloud team synchronisation in this version.
+The workspace uses the `vakya.workspace.v1` local-storage key. Audio uses the separate `vakya-recordings` IndexedDB database. Data is local to the browser/origin; there is no cloud team synchronisation in this version.
 
 Loading and importing must validate both schema and cross-record integrity. Corrupt original storage is preserved. Saving a replacement workspace requires explicit recovery rather than silently destroying unreadable data. JSON imports are bounded and must not replace the current state on validation failure.
 

@@ -177,7 +177,12 @@ strong {
   line-height: 1.2;
 }
 .brand svg {
-  color: #fb7b3d;
+  flex: none;
+  width: 40px;
+  height: auto;
+}
+.vakya-mark-danda {
+  fill: #fb7b3d;
 }
 .brand-note {
   font-size: 14px;
@@ -1752,7 +1757,7 @@ strong {
     gap: 8px;
   }
   .brand svg {
-    width: 30px;
+    width: 35px;
   }
   .main-content {
     padding: 27px 25px 0;
@@ -1900,7 +1905,7 @@ strong {
     font-size: 32px;
   }
   .brand svg {
-    width: 34px;
+    width: 40px;
   }
   .page-header {
     margin-bottom: 20px;

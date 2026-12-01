@@ -11,13 +11,13 @@ export function phoneCapabilities(): PhoneCapabilities {
   const status = phoneConfigurationStatus();
   const missing = [...status.missing];
   const invalid = [...status.invalid];
-  const access = process.env.BOLRELAY_PHONE_ACCESS_TOKEN;
-  if (!access) missing.push('BOLRELAY_PHONE_ACCESS_TOKEN');
+  const access = process.env.VAKYA_PHONE_ACCESS_TOKEN;
+  if (!access) missing.push('VAKYA_PHONE_ACCESS_TOKEN');
   else if (access.length < 24)
-    invalid.push('BOLRELAY_PHONE_ACCESS_TOKEN must contain at least 24 characters.');
-  const parser = process.env.BOLRELAY_PHONE_PARSER === 'model' ? 'model' : 'local-rules';
+    invalid.push('VAKYA_PHONE_ACCESS_TOKEN must contain at least 24 characters.');
+  const parser = process.env.VAKYA_PHONE_PARSER === 'model' ? 'model' : 'local-rules';
   if (parser === 'model' && !modelConfiguration())
-    missing.push('Complete BOLRELAY_MODEL_* configuration');
+    missing.push('Complete VAKYA_MODEL_* configuration');
   const liveConfigured = status.configured && missing.length === 0 && invalid.length === 0;
   return {
     provider: 'vobiz',
@@ -38,7 +38,7 @@ export function phoneCapabilities(): PhoneCapabilities {
 function createRuntime() {
   const store = new PhoneStore();
   let interpreter: PhoneInterpreter | undefined;
-  if (process.env.BOLRELAY_PHONE_PARSER === 'model') {
+  if (process.env.VAKYA_PHONE_PARSER === 'model') {
     interpreter = async ({ text, state, utteranceId, language, signal }) => {
       const config = modelConfiguration();
       if (!config) throw new Error('Model extraction is not configured.');
@@ -73,7 +73,7 @@ function createRuntime() {
       service,
       transport,
       capabilities: phoneCapabilities,
-      operatorToken: () => process.env.BOLRELAY_PHONE_ACCESS_TOKEN,
+      operatorToken: () => process.env.VAKYA_PHONE_ACCESS_TOKEN,
     }),
   };
 }

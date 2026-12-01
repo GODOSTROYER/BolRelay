@@ -11,7 +11,7 @@ function watchErrors(page: Page) {
 
 async function openWorkspace(page: Page) {
   await page.goto('/');
-  await expect(page).toHaveTitle(/BolRelay/i);
+  await expect(page).toHaveTitle(/Vakya/i);
   await expect(page.getByTestId('incoming-transcript')).toBeVisible();
   await expect(page.locator('vite-error-overlay')).toHaveCount(0);
 }

@@ -15,7 +15,8 @@ COPY --from=build /app/server ./server
 COPY --from=build /app/src/domain ./src/domain
 COPY --from=build /app/src/lib/language.ts ./src/lib/language.ts
 COPY --from=build /app/src/phone ./src/phone
-RUN mkdir -p /app/.bolrelay && chown node:node /app/.bolrelay
+# The second directory keeps deployments with an old explicit data path writable.
+RUN mkdir -p /app/.vakya && chown node:node /app/.vakya
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

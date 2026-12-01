@@ -3,7 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  confirmItem, createDemoHandover, DEMO_TRANSCRIPTS, parseTranscript, reviseItem,
+  confirmItem,
+  createDemoHandover,
+  DEMO_TRANSCRIPTS,
+  parseTranscript,
+  reviseItem,
   submitReadback,
 } from '../../src/domain/index';
 import type { HandoverState, Language, ParsedTranscript } from '../../src/domain/types';
@@ -32,11 +36,13 @@ function makeStore(path = ':memory:'): PhoneStore {
   return store;
 }
 
-function open(options: {
-  mode?: PhoneMode;
-  plan?: HandoverState;
-  interpreter?: PhoneInterpreter;
-} = {}) {
+function open(
+  options: {
+    mode?: PhoneMode;
+    plan?: HandoverState;
+    interpreter?: PhoneInterpreter;
+  } = {},
+) {
   const store = makeStore();
   const service = new PhoneService(store, options.interpreter);
   const plan = options.plan ?? createDemoHandover();
@@ -53,7 +59,9 @@ function expectUnconfirmed(session: PhoneSession) {
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>((accept) => { resolve = accept; });
+  const promise = new Promise<T>((accept) => {
+    resolve = accept;
+  });
   return { promise, resolve };
 }
 
@@ -61,10 +69,19 @@ const interpretLocally: PhoneInterpreter = async ({ text, state, utteranceId, la
   parseTranscript({ text, role: 'incoming', language, items: state.items, utteranceId });
 
 async function explainAndConfirm(service: PhoneService, session: PhoneSession, text?: string) {
-  const explained = await service.transcript(session.id,
-    text ?? DEMO_TRANSCRIPTS[session.language].corrected, 'explanation', session.version);
+  const explained = await service.transcript(
+    session.id,
+    text ?? DEMO_TRANSCRIPTS[session.language].corrected,
+    'explanation',
+    session.version,
+  );
   expect(explained.outcome).toBe('awaiting-confirmation');
-  return service.transcript(session.id, confirmation[session.language], 'acknowledgment', session.version);
+  return service.transcript(
+    session.id,
+    confirmation[session.language],
+    'acknowledgment',
+    session.version,
+  );
 }
 
 describe('phone handover content and acknowledgment', () => {
@@ -72,14 +89,22 @@ describe('phone handover content and acknowledgment', () => {
     'accepts a supported natural paraphrase, then requires a separate acknowledgment (%s)',
     async (language) => {
       const { service, session } = open({ plan: createDemoHandover(language) });
-      const explanation = await service.transcript(session.id,
-        DEMO_TRANSCRIPTS[language].harmless, 'paraphrase', session.version);
+      const explanation = await service.transcript(
+        session.id,
+        DEMO_TRANSCRIPTS[language].harmless,
+        'paraphrase',
+        session.version,
+      );
       expect(explanation.outcome).toBe('awaiting-confirmation');
       expect(explanation.comparisons.every((item) => item.status === 'agreement')).toBe(true);
       expectUnconfirmed(explanation);
 
-      const accepted = await service.transcript(session.id,
-        confirmation[language], 'explicit-ack', session.version);
+      const accepted = await service.transcript(
+        session.id,
+        confirmation[language],
+        'explicit-ack',
+        session.version,
+      );
       expect(accepted.outcome).toBe('confirmed');
       expect(accepted.comparisons.every((item) => item.confirmed && !item.stale)).toBe(true);
       expect(Object.keys(accepted.state.confirmations).sort()).toEqual(['J1', 'J2', 'NAGPUR']);
@@ -87,10 +112,15 @@ describe('phone handover content and acknowledgment', () => {
   );
 
   it.each(['en-IN', 'hi-IN', 'mr-IN'] as Language[])(
-    'does not approve the all-ten dispatch error (%s)', async (language) => {
+    'does not approve the all-ten dispatch error (%s)',
+    async (language) => {
       const { service, session, plan } = open({ plan: createDemoHandover(language) });
-      const result = await service.transcript(session.id,
-        DEMO_TRANSCRIPTS[language].mistaken, 'wrong-hold', session.version);
+      const result = await service.transcript(
+        session.id,
+        DEMO_TRANSCRIPTS[language].mistaken,
+        'wrong-hold',
+        session.version,
+      );
       expect(result.outcome).toBe('needs-clarification');
       expect(result.comparisons.find((item) => item.itemId === 'J1')?.status).toBe('contradiction');
       expect(result.comparisons.find((item) => item.itemId === 'J2')?.status).toBe('contradiction');
@@ -102,22 +132,55 @@ describe('phone handover content and acknowledgment', () => {
   );
 
   it.each([
-    ['wrong quantity', 'I will send seven Nagpur parcels after 3 PM. I will hold two Joshi parcels until the address is confirmed.', 'NAGPUR', 'quantity'],
-    ['too early', 'I will send eight Nagpur parcels after 2 PM. I will hold two Joshi parcels until the address is confirmed.', 'NAGPUR', 'notBefore'],
-    ['missing time', 'I will send eight Nagpur parcels. I will hold two Joshi parcels until the address is confirmed.', 'NAGPUR', 'notBefore'],
-    ['missing hold condition', 'I will send eight Nagpur parcels after 3 PM. I will hold two Joshi parcels.', 'J1', 'condition'],
+    [
+      'wrong quantity',
+      'I will send seven Nagpur parcels after 3 PM. I will hold two Joshi parcels until the address is confirmed.',
+      'NAGPUR',
+      'quantity',
+    ],
+    [
+      'too early',
+      'I will send eight Nagpur parcels after 2 PM. I will hold two Joshi parcels until the address is confirmed.',
+      'NAGPUR',
+      'notBefore',
+    ],
+    [
+      'missing time',
+      'I will send eight Nagpur parcels. I will hold two Joshi parcels until the address is confirmed.',
+      'NAGPUR',
+      'notBefore',
+    ],
+    [
+      'missing hold condition',
+      'I will send eight Nagpur parcels after 3 PM. I will hold two Joshi parcels.',
+      'J1',
+      'condition',
+    ],
     ['missing held group', 'I will send eight Nagpur parcels after 3 PM.', 'J1', null],
-  ])('keeps %s unresolved and cannot bypass it with the confirmation command', async (_, text, itemId, field) => {
-    const { service, session } = open();
-    const result = await service.transcript(session.id, text!, 'unsafe-explanation', session.version);
-    expect(result.outcome).toBe('needs-clarification');
-    const comparison = result.comparisons.find((item) => item.itemId === itemId);
-    if (field) expect(comparison?.findings.some((finding) => finding.field === field)).toBe(true);
-    else expect(comparison?.status).toBe('omission');
-    expectUnconfirmed(result);
-    const attempted = await service.transcript(session.id, 'confirm handover', 'premature-ack', session.version);
-    expectUnconfirmed(attempted);
-  });
+  ])(
+    'keeps %s unresolved and cannot bypass it with the confirmation command',
+    async (_, text, itemId, field) => {
+      const { service, session } = open();
+      const result = await service.transcript(
+        session.id,
+        text!,
+        'unsafe-explanation',
+        session.version,
+      );
+      expect(result.outcome).toBe('needs-clarification');
+      const comparison = result.comparisons.find((item) => item.itemId === itemId);
+      if (field) expect(comparison?.findings.some((finding) => finding.field === field)).toBe(true);
+      else expect(comparison?.status).toBe('omission');
+      expectUnconfirmed(result);
+      const attempted = await service.transcript(
+        session.id,
+        'confirm handover',
+        'premature-ack',
+        session.version,
+      );
+      expectUnconfirmed(attempted);
+    },
+  );
 
   it('does not inherit an acknowledgment from a browser or a prior recipient', () => {
     let plan = submitReadback(createDemoHandover(), DEMO_TRANSCRIPTS['en-IN'].corrected);
@@ -129,10 +192,23 @@ describe('phone handover content and acknowledgment', () => {
     expectUnconfirmed(session);
   });
 
-  it.each(['yes', 'okay', 'do not confirm handover', 'can I confirm handover?', 'confirm handover?', 'confirm handover？'])(
-    'does not treat ambiguous, negative, or questioning language as explicit consent: %s', async (text) => {
+  it.each([
+    'yes',
+    'okay',
+    'do not confirm handover',
+    'can I confirm handover?',
+    'confirm handover?',
+    'confirm handover？',
+  ])(
+    'does not treat ambiguous, negative, or questioning language as explicit consent: %s',
+    async (text) => {
       const { service, session } = open();
-      await service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected, 'explanation', session.version);
+      await service.transcript(
+        session.id,
+        DEMO_TRANSCRIPTS['en-IN'].corrected,
+        'explanation',
+        session.version,
+      );
       const result = await service.transcript(session.id, text, 'not-consent', session.version);
       expectUnconfirmed(result);
     },
@@ -140,11 +216,23 @@ describe('phone handover content and acknowledgment', () => {
 
   it('uses the newest complete explanation rather than an earlier correct account', async () => {
     const { service, session } = open();
-    await service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected, 'first-account', session.version);
-    const changed = await service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].mistaken, 'second-account', session.version);
+    await service.transcript(
+      session.id,
+      DEMO_TRANSCRIPTS['en-IN'].corrected,
+      'first-account',
+      session.version,
+    );
+    const changed = await service.transcript(
+      session.id,
+      DEMO_TRANSCRIPTS['en-IN'].mistaken,
+      'second-account',
+      session.version,
+    );
     expect(changed.outcome).toBe('needs-clarification');
     expectUnconfirmed(changed);
-    expectUnconfirmed(await service.transcript(session.id, 'confirm handover', 'ack-wrong-plan', session.version));
+    expectUnconfirmed(
+      await service.transcript(session.id, 'confirm handover', 'ack-wrong-plan', session.version),
+    );
   });
 
   it('handles explicit acknowledgment without asking a model to infer consent', async () => {
@@ -162,23 +250,47 @@ describe('phone handover content and acknowledgment', () => {
 describe('turn identity, publication revisions, and call lifecycle', () => {
   it('replays an identical turn without duplicating evidence or re-running interpretation', async () => {
     let interpretations = 0;
-    const { service, session } = open({ mode: 'live', interpreter: async (input) => {
-      interpretations++;
-      return interpretLocally(input);
-    } });
-    const first = await service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected, 'retryable-turn', session.version);
-    const replay = await service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected, 'retryable-turn', session.version);
+    const { service, session } = open({
+      mode: 'live',
+      interpreter: async (input) => {
+        interpretations++;
+        return interpretLocally(input);
+      },
+    });
+    const first = await service.transcript(
+      session.id,
+      DEMO_TRANSCRIPTS['en-IN'].corrected,
+      'retryable-turn',
+      session.version,
+    );
+    const replay = await service.transcript(
+      session.id,
+      DEMO_TRANSCRIPTS['en-IN'].corrected,
+      'retryable-turn',
+      session.version,
+    );
     expect(replay).toEqual(first);
     expect(interpretations).toBe(1);
-    await expect(service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].mistaken, 'retryable-turn', session.version))
-      .rejects.toMatchObject({ status: 409 });
+    await expect(
+      service.transcript(
+        session.id,
+        DEMO_TRANSCRIPTS['en-IN'].mistaken,
+        'retryable-turn',
+        session.version,
+      ),
+    ).rejects.toMatchObject({ status: 409 });
     expect(service.get(session.id)).toEqual(first);
   });
 
   it('replays confirmation idempotently without another confirmation event', async () => {
     const { service, session } = open();
     const first = await explainAndConfirm(service, session);
-    const replay = await service.transcript(session.id, 'confirm handover', 'acknowledgment', session.version);
+    const replay = await service.transcript(
+      session.id,
+      'confirm handover',
+      'acknowledgment',
+      session.version,
+    );
     expect(replay).toEqual(first);
     expect(replay.state.events.filter((event) => event.type === 'item-confirmed')).toHaveLength(3);
   });
@@ -186,42 +298,72 @@ describe('turn identity, publication revisions, and call lifecycle', () => {
   it('reopens the published phone plan after a change and rejects the old version', async () => {
     const { service, session, plan } = open();
     await explainAndConfirm(service, session);
-    const updated = service.update(session.id, reviseItem(plan, 'NAGPUR', { notBefore: '16:00' }), session.version);
+    const updated = service.update(
+      session.id,
+      reviseItem(plan, 'NAGPUR', { notBefore: '16:00' }),
+      session.version,
+    );
     expect(updated.version).toBe(session.version + 1);
     expect(updated.outcome).toBe('pending');
     expect(updated.state.readbacks).toEqual({});
     expectUnconfirmed(updated);
-    await expect(service.transcript(session.id, 'confirm handover', 'stale-ack', session.version))
-      .rejects.toMatchObject({ status: 409 });
-    const oldContent = await service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected, 'outdated-words', updated.version);
+    await expect(
+      service.transcript(session.id, 'confirm handover', 'stale-ack', session.version),
+    ).rejects.toMatchObject({ status: 409 });
+    const oldContent = await service.transcript(
+      session.id,
+      DEMO_TRANSCRIPTS['en-IN'].corrected,
+      'outdated-words',
+      updated.version,
+    );
     expect(oldContent.outcome).toBe('needs-clarification');
     expectUnconfirmed(oldContent);
-    const corrected = await service.transcript(session.id,
-      DEMO_TRANSCRIPTS['en-IN'].corrected.replace('3 PM', '4 PM'), 'new-words', updated.version);
+    const corrected = await service.transcript(
+      session.id,
+      DEMO_TRANSCRIPTS['en-IN'].corrected.replace('3 PM', '4 PM'),
+      'new-words',
+      updated.version,
+    );
     expect(corrected.outcome).toBe('awaiting-confirmation');
-    const confirmed = await service.transcript(session.id, 'confirm handover', 'new-ack', updated.version);
+    const confirmed = await service.transcript(
+      session.id,
+      'confirm handover',
+      'new-ack',
+      updated.version,
+    );
     expect(confirmed.outcome).toBe('confirmed');
-    expect(confirmed.state.confirmations.NAGPUR?.itemRevision).toBe(updated.state.items[0]?.revision);
+    expect(confirmed.state.confirmations.NAGPUR?.itemRevision).toBe(
+      updated.state.items[0]?.revision,
+    );
   });
 
   it('does not reopen an unchanged publication or import browser acknowledgments as phone evidence', async () => {
     const { service, session, plan } = open();
     const confirmed = await explainAndConfirm(service, session);
     let browserCopy = submitReadback(plan, DEMO_TRANSCRIPTS['en-IN'].corrected);
-    browserCopy = browserCopy.items.reduce((state, item) => confirmItem(state, item.id), browserCopy);
+    browserCopy = browserCopy.items.reduce(
+      (state, item) => confirmItem(state, item.id),
+      browserCopy,
+    );
     expect(service.update(session.id, browserCopy, session.version)).toEqual(confirmed);
   });
 
   it('cannot replace a session with another handover or use a stale publisher version', () => {
     const { service, session, plan } = open();
-    expect(() => service.update(session.id, createDemoHandover(), session.version)).toThrow(/another handover/);
+    expect(() => service.update(session.id, createDemoHandover(), session.version)).toThrow(
+      /another handover/,
+    );
     service.update(session.id, reviseItem(plan, 'NAGPUR', { quantity: 7 }), session.version);
     expect(() => service.update(session.id, plan, session.version)).toThrow(/changed/);
   });
 
   it('rejects a rolled-back item revision even when the publisher knows the current phone version', () => {
     const { service, session, plan } = open();
-    const updated = service.update(session.id, reviseItem(plan, 'NAGPUR', { quantity: 7 }), session.version);
+    const updated = service.update(
+      session.id,
+      reviseItem(plan, 'NAGPUR', { quantity: 7 }),
+      session.version,
+    );
     expect(() => service.update(session.id, plan, updated.version)).toThrow();
     expect(service.get(session.id)).toEqual(updated);
     expect(service.get(session.id).state.items[0]?.quantity).toBe(7);
@@ -240,21 +382,39 @@ describe('turn identity, publication revisions, and call lifecycle', () => {
   it('requires a connected physical call for live-mode transcripts', async () => {
     const service = new PhoneService(makeStore(), interpretLocally);
     const { session } = service.create(createDemoHandover(), 'live');
-    await expect(service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected, 'before-call', session.version))
-      .rejects.toMatchObject({ status: 409 });
+    await expect(
+      service.transcript(
+        session.id,
+        DEMO_TRANSCRIPTS['en-IN'].corrected,
+        'before-call',
+        session.version,
+      ),
+    ).rejects.toMatchObject({ status: 409 });
     const ringing = service.calling(session.id, 'request-first');
-    await expect(service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected, 'while-ringing', session.version))
-      .rejects.toMatchObject({ status: 409 });
+    await expect(
+      service.transcript(
+        session.id,
+        DEMO_TRANSCRIPTS['en-IN'].corrected,
+        'while-ringing',
+        session.version,
+      ),
+    ).rejects.toMatchObject({ status: 409 });
     expectUnconfirmed(service.get(session.id));
     expect(ringing.lastCallRequestId).toBe('request-first');
   });
 
   it('cannot acknowledge after disconnecting before confirmation', async () => {
     const { service, session } = open({ mode: 'live', interpreter: interpretLocally });
-    await service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected, 'explanation', session.version);
+    await service.transcript(
+      session.id,
+      DEMO_TRANSCRIPTS['en-IN'].corrected,
+      'explanation',
+      session.version,
+    );
     service.ended(session.id);
-    await expect(service.transcript(session.id, 'confirm handover', 'too-late', session.version))
-      .rejects.toMatchObject({ status: 409 });
+    await expect(
+      service.transcript(session.id, 'confirm handover', 'too-late', session.version),
+    ).rejects.toMatchObject({ status: 409 });
     const ended = service.get(session.id);
     expect(ended.status).toBe('ended');
     expectUnconfirmed(ended);
@@ -273,8 +433,9 @@ describe('turn identity, publication revisions, and call lifecycle', () => {
     expect(reconnected.version).toBeGreaterThan(session.version);
     expect(reconnected.outcome).toBe('pending');
     expectUnconfirmed(reconnected);
-    await expect(service.transcript(session.id, 'confirm handover', 'old-call-ack', session.version))
-      .rejects.toMatchObject({ status: 409 });
+    await expect(
+      service.transcript(session.id, 'confirm handover', 'old-call-ack', session.version),
+    ).rejects.toMatchObject({ status: 409 });
   });
 
   it('does not reset evidence on a repeated start callback, or allow another simultaneous call', async () => {
@@ -291,10 +452,13 @@ describe('interpretation that completes after the world changes', () => {
   function delayedCall() {
     const pending = deferred<ParsedTranscript>();
     let supplied: Parameters<PhoneInterpreter>[0] | undefined;
-    const context = open({ mode: 'live', interpreter: async (input) => {
-      supplied = input;
-      return pending.promise;
-    } });
+    const context = open({
+      mode: 'live',
+      interpreter: async (input) => {
+        supplied = input;
+        return pending.promise;
+      },
+    });
     const finish = async () => {
       expect(supplied).toBeDefined();
       pending.resolve(await interpretLocally(supplied!));
@@ -304,9 +468,18 @@ describe('interpretation that completes after the world changes', () => {
 
   it('rejects a delayed interpretation after publishing revised instructions', async () => {
     const { service, session, plan, finish } = delayedCall();
-    const checking = service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected, 'slow-turn', session.version);
+    const checking = service.transcript(
+      session.id,
+      DEMO_TRANSCRIPTS['en-IN'].corrected,
+      'slow-turn',
+      session.version,
+    );
     const rejected = expect(checking).rejects.toMatchObject({ status: 409 });
-    const updated = service.update(session.id, reviseItem(plan, 'NAGPUR', { quantity: 7 }), session.version);
+    const updated = service.update(
+      session.id,
+      reviseItem(plan, 'NAGPUR', { quantity: 7 }),
+      session.version,
+    );
     await finish();
     await rejected;
     expect(service.get(session.id)).toEqual(updated);
@@ -315,7 +488,12 @@ describe('interpretation that completes after the world changes', () => {
 
   it('rejects a delayed interpretation after a disconnect', async () => {
     const { service, session, finish } = delayedCall();
-    const checking = service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected, 'slow-turn', session.version);
+    const checking = service.transcript(
+      session.id,
+      DEMO_TRANSCRIPTS['en-IN'].corrected,
+      'slow-turn',
+      session.version,
+    );
     const rejected = expect(checking).rejects.toMatchObject({ status: 409 });
     const ended = service.ended(session.id);
     await finish();
@@ -326,7 +504,12 @@ describe('interpretation that completes after the world changes', () => {
 
   it('rejects the old call result even after a new caller has connected', async () => {
     const { service, session, finish } = delayedCall();
-    const checking = service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected, 'old-call-turn', session.version);
+    const checking = service.transcript(
+      session.id,
+      DEMO_TRANSCRIPTS['en-IN'].corrected,
+      'old-call-turn',
+      session.version,
+    );
     const rejected = expect(checking).rejects.toMatchObject({ status: 409 });
     service.ended(session.id);
     service.startCall(session.id, 'replacement-call');
@@ -339,21 +522,44 @@ describe('interpretation that completes after the world changes', () => {
 
   it('does not concurrently interpret another turn while the first remains unresolved', async () => {
     const { service, session, finish } = delayedCall();
-    const first = service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected, 'slow-turn', session.version);
-    await expect(service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].mistaken, 'overlapping-turn', session.version))
-      .rejects.toMatchObject({ status: 409 });
+    const first = service.transcript(
+      session.id,
+      DEMO_TRANSCRIPTS['en-IN'].corrected,
+      'slow-turn',
+      session.version,
+    );
+    await expect(
+      service.transcript(
+        session.id,
+        DEMO_TRANSCRIPTS['en-IN'].mistaken,
+        'overlapping-turn',
+        session.version,
+      ),
+    ).rejects.toMatchObject({ status: 409 });
     await finish();
     const result = await first;
     expect(result.outcome).toBe('awaiting-confirmation');
-    expect(result.turns.filter((turn) => turn.role === 'worker').map((turn) => turn.id)).toEqual(['slow-turn']);
+    expect(result.turns.filter((turn) => turn.role === 'worker').map((turn) => turn.id)).toEqual([
+      'slow-turn',
+    ]);
   });
 
   it('rejects model output whose original words or speaker identity do not match the call', async () => {
-    const { service, session } = open({ mode: 'live', interpreter: async (input) => ({
-      ...await interpretLocally(input), role: 'outgoing',
-    }) });
-    await expect(service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected, 'misbound', session.version))
-      .rejects.toMatchObject({ status: 502 });
+    const { service, session } = open({
+      mode: 'live',
+      interpreter: async (input) => ({
+        ...(await interpretLocally(input)),
+        role: 'outgoing',
+      }),
+    });
+    await expect(
+      service.transcript(
+        session.id,
+        DEMO_TRANSCRIPTS['en-IN'].corrected,
+        'misbound',
+        session.version,
+      ),
+    ).rejects.toMatchObject({ status: 502 });
     expect(service.get(session.id).state.readbacks).toEqual({});
     expectUnconfirmed(service.get(session.id));
   });
@@ -361,7 +567,7 @@ describe('interpretation that completes after the world changes', () => {
 
 describe('phone session persistence and owner access', () => {
   it('persists the exact acknowledged version and owner key across a database reopen', async () => {
-    const directory = mkdtempSync(join(tmpdir(), 'bolrelay-phone-test-'));
+    const directory = mkdtempSync(join(tmpdir(), 'vakya-phone-test-'));
     temporaryDirectories.add(directory);
     const file = join(directory, 'sessions.sqlite');
     const store = makeStore(file);
@@ -386,7 +592,7 @@ describe('phone session persistence and owner access', () => {
   });
 
   it('retains an outbound request identity after restart, including a failed request', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'bolrelay-phone-request-test-'));
+    const directory = mkdtempSync(join(tmpdir(), 'vakya-phone-request-test-'));
     temporaryDirectories.add(directory);
     const file = join(directory, 'sessions.sqlite');
     const store = makeStore(file);
@@ -410,7 +616,11 @@ describe('final phone scope, cancellation, and restart boundaries', () => {
     const service = new PhoneService(makeStore());
     const seed = createDemoHandover().items[0]!;
     const items = Array.from({ length: 4 }, (_, index) => ({
-      ...seed, id: `ITEM-${index}`, label: `Item ${index}`, aliases: [], evidence: [],
+      ...seed,
+      id: `ITEM-${index}`,
+      label: `Item ${index}`,
+      aliases: [],
+      evidence: [],
     }));
     for (const count of [1, 3]) {
       const result = service.create(createHandover({ items: items.slice(0, count) }), 'live');
@@ -418,27 +628,38 @@ describe('final phone scope, cancellation, and restart boundaries', () => {
       expect(result.session.status).toBe('ready');
     }
     for (const count of [0, 4])
-      expect(() => service.create(createHandover({ items: items.slice(0, count) }), 'live'))
-        .toThrow(/between one and three/);
+      expect(() =>
+        service.create(createHandover({ items: items.slice(0, count) }), 'live'),
+      ).toThrow(/between one and three/);
   });
 
   it('preflights an oversized spoken introduction before creating or replacing a session', async () => {
     const { createHandover } = await import('../../src/domain/index');
     const service = new PhoneService(makeStore());
     const seed = createDemoHandover().items[0]!;
-    const plan = createHandover({ items: Array.from({ length: 3 }, (_, index) => ({
-      ...seed, id: `LONG-${index}`, label: `Item ${index}`, aliases: [], evidence: [],
-    })) });
+    const plan = createHandover({
+      items: Array.from({ length: 3 }, (_, index) => ({
+        ...seed,
+        id: `LONG-${index}`,
+        label: `Item ${index}`,
+        aliases: [],
+        evidence: [],
+      })),
+    });
     const { session } = service.create(plan, 'live');
     const oversized = {
       ...plan,
       items: plan.items.map((item) => ({
-        ...item, label: 'L'.repeat(160), condition: 'c'.repeat(300), owner: 'o'.repeat(300),
+        ...item,
+        label: 'L'.repeat(160),
+        condition: 'c'.repeat(300),
+        owner: 'o'.repeat(300),
       })),
     };
     expect(() => service.create(oversized, 'live')).toThrow(/spoken introduction is too long/);
-    expect(() => service.update(session.id, oversized, session.version))
-      .toThrow(/spoken introduction is too long/);
+    expect(() => service.update(session.id, oversized, session.version)).toThrow(
+      /spoken introduction is too long/,
+    );
     expect(service.get(session.id)).toEqual(session);
   });
 
@@ -446,13 +667,21 @@ describe('final phone scope, cancellation, and restart boundaries', () => {
     const controller = new AbortController();
     const pending = deferred<ParsedTranscript>();
     let supplied: Parameters<PhoneInterpreter>[0] | undefined;
-    const { service, session } = open({ mode: 'live', interpreter: async (input) => {
-      supplied = input;
-      return pending.promise;
-    } });
+    const { service, session } = open({
+      mode: 'live',
+      interpreter: async (input) => {
+        supplied = input;
+        return pending.promise;
+      },
+    });
     const before = service.get(session.id);
-    const checking = service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected,
-      'superseded-turn', session.version, controller.signal);
+    const checking = service.transcript(
+      session.id,
+      DEMO_TRANSCRIPTS['en-IN'].corrected,
+      'superseded-turn',
+      session.version,
+      controller.signal,
+    );
     const rejected = expect(checking).rejects.toMatchObject({ status: 409 });
     expect(supplied?.signal).toBe(controller.signal);
     controller.abort();
@@ -464,8 +693,9 @@ describe('final phone scope, cancellation, and restart boundaries', () => {
   });
 
   it.each(['calling', 'connected'] as const)(
-    'marks an interrupted %s session failed on startup while preserving its evidence', async (status) => {
-      const directory = mkdtempSync(join(tmpdir(), 'bolrelay-phone-restart-test-'));
+    'marks an interrupted %s session failed on startup while preserving its evidence',
+    async (status) => {
+      const directory = mkdtempSync(join(tmpdir(), 'vakya-phone-restart-test-'));
       temporaryDirectories.add(directory);
       const file = join(directory, 'sessions.sqlite');
       const store = makeStore(file);
@@ -475,8 +705,12 @@ describe('final phone scope, cancellation, and restart boundaries', () => {
       if (status === 'connected') {
         service.startCall(session.id, 'interrupted-call');
         const connected = service.get(session.id);
-        await service.transcript(session.id, DEMO_TRANSCRIPTS['en-IN'].corrected,
-          'before-restart', connected.version);
+        await service.transcript(
+          session.id,
+          DEMO_TRANSCRIPTS['en-IN'].corrected,
+          'before-restart',
+          connected.version,
+        );
       }
       const before = service.get(session.id);
       expect(before.status).toBe(status);
@@ -493,8 +727,14 @@ describe('final phone scope, cancellation, and restart boundaries', () => {
       expect(restored.outcome).toBe(before.outcome);
       expect(restored.callRequests).toEqual(before.callRequests);
       expect(reopened.authorized(session.id, accessKey)).toBe(true);
-      await expect(new PhoneService(reopened).transcript(session.id,
-        'confirm handover', 'after-restart', restored.version)).rejects.toMatchObject({ status: 409 });
+      await expect(
+        new PhoneService(reopened).transcript(
+          session.id,
+          'confirm handover',
+          'after-restart',
+          restored.version,
+        ),
+      ).rejects.toMatchObject({ status: 409 });
       reopened.close();
       stores.delete(reopened);
 
@@ -511,9 +751,13 @@ describe('final phone scope, cancellation, and restart boundaries', () => {
     service.calling(session.id, 'request-new', 'second-destination-hash');
     const ended = service.ended(session.id);
     expect(ended.lastCallRequestId).toBe('request-new');
-    expect(ended.callRequests?.map((request) => request.id)).toEqual(['request-old', 'request-new']);
-    expect(() => service.calling(session.id, 'request-old', 'first-destination-hash'))
-      .toThrow(/already reserved/);
+    expect(ended.callRequests?.map((request) => request.id)).toEqual([
+      'request-old',
+      'request-new',
+    ]);
+    expect(() => service.calling(session.id, 'request-old', 'first-destination-hash')).toThrow(
+      /already reserved/,
+    );
     expect(service.get(session.id)).toEqual(ended);
   });
 

@@ -86,7 +86,7 @@ async function start(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page).toHaveTitle(/BolRelay/);
+  await expect(page).toHaveTitle(/Vakya/);
   await expect(page.getByTestId('plan-comparison-visual')).toBeVisible();
   await expect(page.locator('vite-error-overlay')).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);

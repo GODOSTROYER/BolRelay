@@ -7,7 +7,7 @@ const devanagari = /[ऀ-ॿ]/;
 
 const activeHandover = (page: Page) =>
   page.evaluate(() => {
-    const workspace = JSON.parse(localStorage.getItem('bolrelay.workspace.v1')!);
+    const workspace = JSON.parse(localStorage.getItem('vakya.workspace.v1')!);
     return workspace.handovers.find(
       (handover: { id: string }) => handover.id === workspace.activeId,
     ) as {

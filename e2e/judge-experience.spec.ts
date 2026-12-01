@@ -77,7 +77,7 @@ test('the first viewport shows the actual plan comparison and a next action on m
   ]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await expect(page).toHaveTitle(/BolRelay/i);
+    await expect(page).toHaveTitle(/Vakya/i);
     await page.evaluate(() => document.fonts.ready);
     const guide = page.getByTestId('demo-guide');
     const diagram = page.getByTestId('plan-comparison-visual');

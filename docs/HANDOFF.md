@@ -1,20 +1,20 @@
-# BolRelay handoff
+# Vakya handoff
 
 Updated 19 November 2026. Read this first to pick up the work.
 
 ## Where everything is
 
-| What                      | Where                                                                                                                                                                                                                                                               |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Main work branch          | `claude/brave-pasteur-qff3gy`, the commit that adds this file. Everything below except talk mode is on it.                                                                                                                                                          |
-| Pull request              | [GODOSTROYER/BolRelay#2](https://github.com/GODOSTROYER/BolRelay/pull/2), draft, into `main`. CI (`verify`) passed on [run 44349160534](https://github.com/GODOSTROYER/BolRelay/actions/runs/44349160534) at `ef378df`; later commits have not been through CI yet. |
-| Paused talk mode          | Branch `claude/talk-mode-wip` at `54c850d`. Not merged. See [Paused work](#paused-work).                                                                                                                                                                            |
-| `main`                    | `f4070f9`, unchanged by this work.                                                                                                                                                                                                                                  |
-| Checklist detail          | [BUILD_PROGRESS.md](BUILD_PROGRESS.md)                                                                                                                                                                                                                              |
-| Evidence and test results | [VALIDATION.md](VALIDATION.md#checklist-verification-wave-18-november-2026)                                                                                                                                                                                         |
-| Hackathon rules and fit   | [HACKATHON.md](HACKATHON.md)                                                                                                                                                                                                                                        |
-| Demo script               | [DEMO.md](DEMO.md), including the new "Two languages, one plan" section                                                                                                                                                                                             |
-| Held-out evaluation       | `eval/heldout/`, run with `npm run eval`                                                                                                                                                                                                                            |
+| What                      | Where                                                                                                                                                                                                                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main work branch          | `claude/brave-pasteur-qff3gy`, the commit that adds this file. Everything below except talk mode is on it.                                                                                                                                                                               |
+| Pull request              | [GODOSTROYER/vakya-hackathon#2](https://github.com/GODOSTROYER/vakya-hackathon/pull/2), draft, into `main`. CI (`verify`) passed on [run 44349160534](https://github.com/GODOSTROYER/vakya-hackathon/actions/runs/44349160534) at `ef378df`; later commits have not been through CI yet. |
+| Paused talk mode          | Branch `claude/talk-mode-wip` at `54c850d`. Not merged. See [Paused work](#paused-work).                                                                                                                                                                                                 |
+| `main`                    | `f4070f9`, unchanged by this work.                                                                                                                                                                                                                                                       |
+| Checklist detail          | [BUILD_PROGRESS.md](BUILD_PROGRESS.md)                                                                                                                                                                                                                                                   |
+| Evidence and test results | [VALIDATION.md](VALIDATION.md#checklist-verification-wave-18-november-2026)                                                                                                                                                                                                              |
+| Hackathon rules and fit   | [HACKATHON.md](HACKATHON.md)                                                                                                                                                                                                                                                             |
+| Demo script               | [DEMO.md](DEMO.md), including the new "Two languages, one plan" section                                                                                                                                                                                                                  |
+| Held-out evaluation       | `eval/heldout/`, run with `npm run eval`                                                                                                                                                                                                                                                 |
 
 ## Checklist: 9 done, 3 partly done, 4 open, 1 not applicable
 
@@ -95,7 +95,7 @@ None of these produce a wrong agreement, except where marked.
 1. **By 26 November:** complete the three Round 1 activities (Idea, Prompt, Impact). An idea draft is in HACKATHON.md.
 2. **By 27 November, 11:59 pm IST:** make sure registration is done.
 3. **Before Round 2:** finish and review talk mode, try it on a real phone in Hindi and Marathi, and run a few real handovers between two people.
-4. **27–29 November:** read the common problem statement and decide which parts of BolRelay to reuse. Don't assume BolRelay itself is the answer.
+4. **27–29 November:** read the common problem statement and decide which parts of Vakya to reuse. Don't assume Vakya itself is the answer.
 5. **Before submitting:** record the demo video and keep Wispr Flow usage evidence if the round's rules ask for it; mark the pull request ready and merge once reviewed.
 
 ## Running it
@@ -107,4 +107,10 @@ npm run dev
 
 Checks: `npm run typecheck`, `npm test`, `npm run build`, `npm run test:production`, `npm run test:e2e`, and `npm run eval`. Set `E2E_PORT` to run browser tests on another port.
 
-In Claude Code on the web, the personal cloud environment "BolRelay" allows `hackos.scaler.com`, so the official hackathon page can be read.
+In Claude Code on the web, the personal cloud environment allows `hackos.scaler.com`, so the official hackathon page can be read.
+
+## 1 December 2026
+
+The repository is now `GODOSTROYER/vakya-hackathon`. See [Name and logo](../README.md#name-and-logo).
+
+The [known open issues](#known-open-issues) list is otherwise unchanged. This entry reports no new test results.

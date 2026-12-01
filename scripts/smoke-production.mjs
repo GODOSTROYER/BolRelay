@@ -4,26 +4,26 @@ import { once } from 'node:events';
 
 // Exercise the actual production entry point and built assets without making model calls.
 const env = { ...process.env, HOST: '127.0.0.1', PORT: '3099', NODE_ENV: 'production' };
-for (const key of Object.keys(env)) if (key.startsWith('BOLRELAY_')) delete env[key];
+for (const key of Object.keys(env)) if (key.startsWith('VAKYA_')) delete env[key];
 for (const key of [
-  'BOLRELAY_MODEL_URL',
-  'BOLRELAY_MODEL',
-  'BOLRELAY_MODEL_API_KEY',
-  'BOLRELAY_ACCESS_TOKEN',
+  'VAKYA_MODEL_URL',
+  'VAKYA_MODEL',
+  'VAKYA_MODEL_API_KEY',
+  'VAKYA_ACCESS_TOKEN',
   'VOBIZ_AUTH_ID',
   'VOBIZ_AUTH_TOKEN',
   'VOBIZ_CALLER_ID',
   'SARVAM_API_KEY',
   'GNANI_API_KEY',
-  'BOLRELAY_PHONE_SPEECH_PROVIDER',
-  'BOLRELAY_PUBLIC_URL',
-  'BOLRELAY_PHONE_SECRET',
-  'BOLRELAY_PHONE_ACCESS_TOKEN',
-  'BOLRELAY_PHONE_ALLOWED_NUMBERS',
-  'BOLRELAY_PHONE_PARSER',
+  'VAKYA_PHONE_SPEECH_PROVIDER',
+  'VAKYA_PUBLIC_URL',
+  'VAKYA_PHONE_SECRET',
+  'VAKYA_PHONE_ACCESS_TOKEN',
+  'VAKYA_PHONE_ALLOWED_NUMBERS',
+  'VAKYA_PHONE_PARSER',
 ])
   env[key] = ''; // Keep a local .env file from enabling an external provider in this check.
-env.BOLRELAY_PHONE_DB_PATH = ':memory:';
+env.VAKYA_PHONE_DB_PATH = ':memory:';
 const child = spawn(process.execPath, ['--import', 'tsx', 'server/index.ts'], {
   cwd: process.cwd(),
   env,
@@ -45,7 +45,7 @@ try {
       10_000,
     );
     const ready = (chunk) => {
-      if (chunk.toString().includes('BolRelay is listening')) {
+      if (chunk.toString().includes('Vakya is listening')) {
         clearTimeout(timer);
         resolve();
       }
@@ -64,7 +64,7 @@ try {
   const index = await request();
   assert.equal(index.status, 200);
   const html = await index.text();
-  assert.match(html, /<title>BolRelay/);
+  assert.match(html, /<title>Vakya/);
   assert.equal(index.headers.get('x-frame-options'), 'DENY');
   assert.equal(index.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(index.headers.get('referrer-policy'), 'no-referrer');

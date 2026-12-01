@@ -1385,7 +1385,7 @@ function validateAndRevalidate(value: unknown, options: RestoreOptions): Handove
       )
     )
       throw new DomainError('HISTORY_LIMIT', HISTORY_LIMIT_MESSAGE);
-    throw new DomainError('INVALID_BACKUP', 'This file is not a supported BolRelay handover.');
+    throw new DomainError('INVALID_BACKUP', 'This file is not a supported Vakya handover.');
   }
   const state = result.data;
   const ids = new Set(state.items.map((item) => item.id));
@@ -1599,7 +1599,7 @@ function validateAndRevalidate(value: unknown, options: RestoreOptions): Handove
 function canonical(state: HandoverState): HandoverState {
   const result = handoverStateSchema.safeParse(state);
   if (!result.success)
-    throw new DomainError('INVALID_BACKUP', 'This file is not a supported BolRelay handover.');
+    throw new DomainError('INVALID_BACKUP', 'This file is not a supported Vakya handover.');
   return result.data;
 }
 

@@ -1,6 +1,6 @@
 # The first judge interaction
 
-BolRelay should make one concrete misunderstanding visible, expose its original evidence, and make the next valid action easy to find. This redesign uses the existing comparison and confirmation engine. It adds a presentation model, not another interpretation or approval mechanism.
+Vakya should make one concrete misunderstanding visible, expose its original evidence, and make the next valid action easy to find. This redesign uses the existing comparison and confirmation engine. It adds a presentation model, not another interpretation or approval mechanism.
 
 ## Read the product before reading an explanation
 
@@ -62,7 +62,7 @@ Choose **Phone** to open the Vobiz workflow:
 2. Choose typed rehearsal or live calling.
 3. Start/share the plan using the existing explicit action.
 
-The phone workspace identifies Vobiz as the telephone transport and shows the currently configured speech provider separately. `BOLRELAY_PHONE_SPEECH_PROVIDER=sarvam` selects Sarvam; `gnani` selects Gnani. The flag and both key placeholders are together in `.env.example`, with usage comments. Keys are server-only.
+The phone workspace identifies Vobiz as the telephone transport and shows the currently configured speech provider separately. `VAKYA_PHONE_SPEECH_PROVIDER=sarvam` selects Sarvam; `gnani` selects Gnani. The flag and both key placeholders are together in `.env.example`, with usage comments. Keys are server-only.
 
 **Server configured** means configuration is present; it is not a successful connectivity test. **Connected** requires the actual connected session status. Current configuration labels do not retroactively identify earlier transcript turns.
 
@@ -72,11 +72,11 @@ The phone controller remains mounted when switching channel or opening Activity,
 
 ## Reference decisions
 
-### Vakya
+### The Vakya clinic-booking agent (GODOSTROYER/Vakya)
 
-The audit used `GODOSTROYER/Vakya` at `6ced56aa9179d7acecd3c15045ef23f509c7814b` and inspected its rendered home, desk, and Try a call screens.
+The audit used `GODOSTROYER/Vakya`, a separate clinic-booking phone agent by the same owner, at `6ced56aa9179d7acecd3c15045ef23f509c7814b` and inspected its rendered home, desk, and Try a call screens.
 
-| Reference                                            | Useful pattern              | BolRelay application                                       |
+| Reference                                            | Useful pattern              | Use in this app                                            |
 | ---------------------------------------------------- | --------------------------- | ---------------------------------------------------------- |
 | `frontend/src/components/site/Hero.tsx`              | One clear next action       | The actual reply and Check control are easy to find        |
 | `frontend/src/app/(app)/desk/page.tsx`               | Current state before setup  | Comparison opens before phone configuration                |
@@ -84,7 +84,7 @@ The audit used `GODOSTROYER/Vakya` at `6ced56aa9179d7acecd3c15045ef23f509c7814b`
 | `frontend/src/components/verify/BookingTimeline.tsx` | Traceable evidence          | Exact original words, revisions, and explicit confirmation |
 | `frontend/src/components/ReadonlyBanner.tsx`         | Disclose operating mode     | Visible example, rehearsal, and live-call distinctions     |
 
-No Vakya assets, clinic dashboard, booking claims, or signed-proof claims were copied. BolRelay's domain engine, revision safeguards, storage handling, and phone service remain the foundation.
+That redesign copied no assets, clinic dashboard, booking claims, or signed-proof claims from the Vakya clinic-booking agent (GODOSTROYER/Vakya). The later logo reused that project's mark geometry (voice bars forming a V, plus a danda), recoloured to this app's palette. This app's domain engine, revision safeguards, storage handling, and phone service remain the foundation.
 
 ### Requested design references
 
@@ -106,7 +106,7 @@ TypeUI's public overview was accessible; its full gated skill download was not u
 
 Official guidance and publisher screenshots were inspected, including the actual app portions of store artwork. These are transferable principles rather than copied screens or claims about every live app version.
 
-| Primary reference                                                                                                                                                                                                | Learning applied in BolRelay                                                                                             |
+| Primary reference                                                                                                                                                                                                | Learning applied in Vakya                                                                                                |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | [Apple typography](https://developer.apple.com/design/human-interface-guidelines/typography) and [motion](https://developer.apple.com/design/human-interface-guidelines/motion)                                  | A deliberate type hierarchy, readable small text, short purposeful feedback, and reduced-motion support.                 |
 | [CRED brand](https://newsroom.cred.club/brand/), [publisher screenshots](https://play.google.com/store/apps/details?id=com.dreamplug.androidapp), and [NeoPOP](https://github.com/CRED-CLUB/neopop-web)          | Strong quantities, tactile primary actions, and a close relationship between a decision and the button that acts on it.  |

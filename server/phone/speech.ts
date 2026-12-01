@@ -30,7 +30,7 @@ export function createPhoneSpeech(
       if (!config.gnaniApiKey.trim()) throw new Error('GNANI_API_KEY is required.');
       return createGnaniSpeech(config, fetcher);
     default:
-      throw new Error('BOLRELAY_PHONE_SPEECH_PROVIDER must be sarvam or gnani.');
+      throw new Error('VAKYA_PHONE_SPEECH_PROVIDER must be sarvam or gnani.');
   }
 }
 

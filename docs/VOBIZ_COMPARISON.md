@@ -1,14 +1,14 @@
-# BolRelay with Vobiz: comparative assessment
+# Vakya with Vobiz: comparative assessment
 
-**Status: implementation and automated release checks verified; live operation unverified.** Prepared for `codex/vobiz-handover-test-2026-11-30` on 30 November 2026 IST. The implementation revision is [`b1decbc83bafa0b95ea15b3ae6d51b189e544a68`](https://github.com/GODOSTROYER/BolRelay/commit/b1decbc83bafa0b95ea15b3ae6d51b189e544a68). Its [Actions run](https://github.com/GODOSTROYER/BolRelay/actions/runs/46311058036) completed successfully. This assessment update changes documentation only.
+**Status: implementation and automated release checks verified; live operation unverified.** Prepared for `codex/vobiz-handover-test-2026-11-30` on 30 November 2026 IST. The implementation revision is [`b1decbc83bafa0b95ea15b3ae6d51b189e544a68`](https://github.com/GODOSTROYER/vakya-hackathon/commit/b1decbc83bafa0b95ea15b3ae6d51b189e544a68). Its [Actions run](https://github.com/GODOSTROYER/vakya-hackathon/actions/runs/46311058036) completed successfully. This assessment update changes documentation only.
 
-**Later branch update:** Gnani is now available alongside Sarvam through `BOLRELAY_PHONE_SPEECH_PROVIDER`; see [setup and testing](VOBIZ_TESTING.md). The scores and counts below remain an assessment of the pinned implementation above. The additional provider does not establish live speech performance or change the ranking. See [PR #3](https://github.com/GODOSTROYER/BolRelay/pull/3) for current revision checks.
+**Later branch update:** Gnani is now available alongside Sarvam through `VAKYA_PHONE_SPEECH_PROVIDER`; see [setup and testing](VOBIZ_TESTING.md). The scores and counts below remain an assessment of the pinned implementation above. The additional provider does not establish live speech performance or change the ranking. See [PR #3](https://github.com/GODOSTROYER/vakya-hackathon/pull/3) for current revision checks.
 
 This review was performed by a separate reviewer within the implementation team. The reviewer inspected the competing repositories, wrote adversarial service tests, and reported a confirmation defect for the implementer to fix. This is not an external certification or an organizer assessment.
 
 ## Assessment
 
-BolRelay has a credible, specific product proposition: compare a recipient's independently stated next actions with a reviewed handover, expose consequential differences, and bind acknowledgment to the current instruction version. Vobiz adds a telephone channel to that workflow. It does not by itself create a new product category.
+Vakya has a credible, specific product proposition: compare a recipient's independently stated next actions with a reviewed handover, expose consequential differences, and bind acknowledgment to the current instruction version. Vobiz adds a telephone channel to that workflow. It does not by itself create a new product category.
 
 The strongest distinction in this sample is the combination of quantity/time/hold comparison, original transcript evidence, explicit acknowledgment, and rejection of stale answers after instructions change. The browser domain also preserves unaffected confirmations when a particular item changes. **The phone channel currently reopens the entire published plan after a change.** These are different behaviors and must be presented separately.
 
@@ -35,20 +35,20 @@ The intended live test scope is one to three short instructions, with complete e
 
 The implementation lead inspected the completed Actions jobs and browser artifact. The exact implementation commit is recorded above; the PR test-merge commit `c4858c540eeb5f2e1cb64f456df1b56be006dba0` has the same Git tree as that implementation commit. Results are bound to this revision, not inferred from historical main-branch runs.
 
-| Gate                       | Current evidence                                                                                           | What it establishes                                                                                                                                                                                          |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Independent service audit  | Separate reviewer wrote adversarial tests; the final service file has **45 passing tests**, included in CI | Supported paraphrases; wrong quantity/time/holds; explicit acknowledgment; retries; publication changes; revision rollback; reconnect; delayed interpretation; persistence and owner access |
-| Full automated check      | **1,182 tests passed across 38 files**, TypeScript passed, production build passed, locally and in CI       | Existing and new automated behavior at the inspected revision; 95 tests were added by this branch                                                                                                          |
-| HTTP and provider tests    | Included in the passing CI suite; provider responses are fixtures                                           | Access boundaries, outbound request idempotency, callback/media contracts, cancellation, and injected speech-provider behavior                                                                               |
-| Browser checks            | **67/67 Chromium scenarios passed**, including five new phone scenarios; mobile artifact visually inspected | Rehearsal, reload/publishing, guarded result application, mocked live controls, and readable mobile layout; no real phone or speech provider used                                                            |
-| Production HTTP smoke     | Passed with provider credentials disabled                                                                 | Built server starts and serves its keyless routes without external model or telephone calls                                                                                                                |
-| Docker startup            | The Actions Docker job built and started Compose **without `.env`**, then checked the homepage, health and phone capabilities | The keyless entry point is reproducible in the tested CI environment                                                                                                                                       |
-| Existing text evaluation   | Reviewer reran identical domain source, runner, and cases in an isolated temporary directory               | Results below apply to this synthetic text corpus; repository evaluation output was not overwritten                                                                                                          |
-| Exact-revision CI          | [Run 46311058036](https://github.com/GODOSTROYER/BolRelay/actions/runs/46311058036): `verify` and `docker` both **success** | Automated release gates passed for the implementation tree; this does not certify live provider compatibility                                                                                              |
-| Real Vobiz/Sarvam call     | **Not observed**                                                                                           | Still needed to establish telephone operation, original recognized words, audio pacing, interruption handling, and hangup on the presentation device                                                         |
-| Target-worker use          | **Not observed**                                                                                           | Still needed to establish comprehension of the interaction, acceptable effort, and benefit over the team's existing handover                                                                                 |
+| Gate                      | Current evidence                                                                                                                   | What it establishes                                                                                                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Independent service audit | Separate reviewer wrote adversarial tests; the final service file has **45 passing tests**, included in CI                         | Supported paraphrases; wrong quantity/time/holds; explicit acknowledgment; retries; publication changes; revision rollback; reconnect; delayed interpretation; persistence and owner access |
+| Full automated check      | **1,182 tests passed across 38 files**, TypeScript passed, production build passed, locally and in CI                              | Existing and new automated behavior at the inspected revision; 95 tests were added by this branch                                                                                           |
+| HTTP and provider tests   | Included in the passing CI suite; provider responses are fixtures                                                                  | Access boundaries, outbound request idempotency, callback/media contracts, cancellation, and injected speech-provider behavior                                                              |
+| Browser checks            | **67/67 Chromium scenarios passed**, including five new phone scenarios; mobile artifact visually inspected                        | Rehearsal, reload/publishing, guarded result application, mocked live controls, and readable mobile layout; no real phone or speech provider used                                           |
+| Production HTTP smoke     | Passed with provider credentials disabled                                                                                          | Built server starts and serves its keyless routes without external model or telephone calls                                                                                                 |
+| Docker startup            | The Actions Docker job built and started Compose **without `.env`**, then checked the homepage, health and phone capabilities      | The keyless entry point is reproducible in the tested CI environment                                                                                                                        |
+| Existing text evaluation  | Reviewer reran identical domain source, runner, and cases in an isolated temporary directory                                       | Results below apply to this synthetic text corpus; repository evaluation output was not overwritten                                                                                         |
+| Exact-revision CI         | [Run 46311058036](https://github.com/GODOSTROYER/vakya-hackathon/actions/runs/46311058036): `verify` and `docker` both **success** | Automated release gates passed for the implementation tree; this does not certify live provider compatibility                                                                               |
+| Real Vobiz/Sarvam call    | **Not observed**                                                                                                                   | Still needed to establish telephone operation, original recognized words, audio pacing, interruption handling, and hangup on the presentation device                                        |
+| Target-worker use         | **Not observed**                                                                                                                   | Still needed to establish comprehension of the interaction, acceptable effort, and benefit over the team's existing handover                                                                |
 
-The local environment did not provide usable browser/Docker execution. Those gates were subsequently executed successfully in Actions, and the implementation lead inspected the captured [mobile browser artifact](https://github.com/GODOSTROYER/BolRelay/actions/runs/46311058036/artifacts/15330177137). This resolves the packaging/browser evidence gap, while leaving real carrier, speech, and worker outcomes open.
+The local environment did not provide usable browser/Docker execution. Those gates were subsequently executed successfully in Actions, and the implementation lead inspected the captured [mobile browser artifact](https://github.com/GODOSTROYER/vakya-hackathon/actions/runs/46311058036/artifacts/15330177137). This resolves the packaging/browser evidence gap, while leaving real carrier, speech, and worker outcomes open.
 
 ### Existing corpus result, independently rerun
 
@@ -73,9 +73,9 @@ After a correct explanation, `confirm handover?` initially produced acknowledgme
 
 Six public repositories were selected for relevance. Five self-identify as entries for Scaler × Wispr; that affiliation is supported by their own repository material. An organizer-confirmed submission or finalist list was not found. KaamSathi explicitly belongs to a different event and is a domain comparator only. This sample is not the complete field, and the review does not predict a winning probability.
 
-Stars, repository size, and raw test counts are not ranking criteria. Source behavior, reproducibility, meaningful checks, and the limits of each claim matter. Competitor scores use inspected source, public CI where available, and reported evaluation artifacts; those projects were not all built and run locally. BolRelay received additional hands-on testing, which is a difference in evidence depth, not proof that competitors would fail equivalent tests.
+Stars, repository size, and raw test counts are not ranking criteria. Source behavior, reproducibility, meaningful checks, and the limits of each claim matter. Competitor scores use inspected source, public CI where available, and reported evaluation artifacts; those projects were not all built and run locally. Vakya received additional hands-on testing, which is a difference in evidence depth, not proof that competitors would fail equivalent tests.
 
-The weights below were fixed before the new BolRelay branch was rated. They are analytical choices, **not official hackathon weights**.
+The weights below were fixed before the new Vakya branch was rated. They are analytical choices, **not official hackathon weights**.
 
 | Rating            | Components, each scored out of ten                       | Weight |
 | ----------------- | -------------------------------------------------------- | -----: |
@@ -127,32 +127,32 @@ Values below follow the component order in the rubric. The decimal totals are ar
 | Kirana Voice Ledger | 8, 8, 5, 7, 8        | 7, 5.5, 5, 5.5, 8   |
 | KaamSathi           | 8, 8.5, 6, 5.5, 7.5  | 5.5, 4, 6, 2, 7     |
 
-## BolRelay's rating and sampled placement
+## Vakya's rating and sampled placement
 
 **Product potential: 7.9/10.** Component ratings are `8.5, 8.5, 7.5, 6, 8.5`. A narrow costly-mistake scenario is clear; voice suits the recipient's work; consequences and stale acknowledgments can be demonstrated and measured. Teach-back and telephony have direct prior art. Repeated full-plan explanation, false alarms, and unmeasured worker acceptance reduce adoption confidence.
 
 **Delivery evidence: 7.9/10.** Component ratings are `8, 8, 9, 6.5, 8`. Relative to the pre-CI estimate of 7.5, only reproducibility changed, from 7 to 9, based on actual browser, production, and Docker results at the implementation revision. Validation quality remains 6.5 because speech-provider and target-worker evidence are missing. The score did not rise because of the raw number of tests.
 
-**Single review index: 7.9/10** (unrounded arithmetic: 7.91). Under these chosen weights BolRelay is numerically first among the seven inspected projects, narrowly ahead of ASHA-Voice at 7.81. A difference of 0.10 is too small to claim a decisive lead. The practical assessment is a close leading group with ASHA, with MYNAH stronger on voice necessity. This is a ranking of the inspected sample under this rubric, not the whole event, an organizer ranking, or a probability of winning.
+**Single review index: 7.9/10** (unrounded arithmetic: 7.91). Under these chosen weights Vakya is numerically first among the seven inspected projects, narrowly ahead of ASHA-Voice at 7.81. A difference of 0.10 is too small to claim a decisive lead. The practical assessment is a close leading group with ASHA, with MYNAH stronger on voice necessity. This is a ranking of the inspected sample under this rubric, not the whole event, an organizer ranking, or a probability of winning.
 
-| Numerical position in this sample | Project | Product potential /10 | Delivery evidence /10 | Review index /10 |
-| ---: | --- | ---: | ---: | ---: |
-| 1 | BolRelay + Vobiz | 7.9 | 7.9 | 7.9 |
-| 2 | ASHA-Voice | 7.8 | 7.8 | 7.8 |
-| 3 | MYNAH | 8.2 | 7.3 | 7.6 |
-| 4 | Bolo | 7.3 | 7.5 | 7.4 |
-| 5 | GallaVoice | 7.5 | 6.2 | 6.7 |
-| 6 | Kirana Voice Ledger | 7.3 | 6.0 | 6.5 |
-| Reference only | KaamSathi (different event) | 7.3 | 4.7 | 5.7 |
+| Numerical position in this sample | Project                     | Product potential /10 | Delivery evidence /10 | Review index /10 |
+| --------------------------------: | --------------------------- | --------------------: | --------------------: | ---------------: |
+|                                 1 | Vakya + Vobiz               |                   7.9 |                   7.9 |              7.9 |
+|                                 2 | ASHA-Voice                  |                   7.8 |                   7.8 |              7.8 |
+|                                 3 | MYNAH                       |                   8.2 |                   7.3 |              7.6 |
+|                                 4 | Bolo                        |                   7.3 |                   7.5 |              7.4 |
+|                                 5 | GallaVoice                  |                   7.5 |                   6.2 |              6.7 |
+|                                 6 | Kirana Voice Ledger         |                   7.3 |                   6.0 |              6.5 |
+|                    Reference only | KaamSathi (different event) |                   7.3 |                   4.7 |              5.7 |
 
-Indices use unrounded component totals before rounding to one decimal. The same-event comparison contains six self-declared entries including BolRelay; KaamSathi is a seventh, domain-only reference. Competitors can change after the pinned revisions. None were subjected to the same complete local test campaign as BolRelay, so unseen strengths or defects remain possible.
+Indices use unrounded component totals before rounding to one decimal. The same-event comparison contains six self-declared entries including Vakya; KaamSathi is a seventh, domain-only reference. Competitors can change after the pinned revisions. None were subjected to the same complete local test campaign as Vakya, so unseen strengths or defects remain possible.
 
 Within the inspected sample, ASHA provides a strong packaging/CI benchmark, MYNAH the strongest voice necessity, Bolo a serious transport and evaluation benchmark, and KaamSathi the most direct warning against an overly broad novelty claim. A real telephone test can substantiate channel delivery, but one successful self-call still cannot demonstrate worker benefit or a population success rate. CI has not raised the novelty, adoption, or voice-reliability assessment.
 
 ## Highest-impact remaining work
 
 1. **Exercise one authentic phone workflow.** With an authorized test participant, use the real service number and actual speech providers. Demonstrate one wrong quantity/time/hold, a corrected explanation, explicit acknowledgment, and a changed publication that cannot inherit the old answer. Retain original recognized words and measured elapsed times. Describe failures as failures.
-2. **Measure clarification burden.** Ask a target worker to complete a short exception handover without coaching. Compare the ordinary handover with BolRelay on the same task, including time and false alarms. The current synthetic false-alarm result is a reason to measure this, not a reason to hide it or loosen acceptance checks just before submission.
+2. **Measure clarification burden.** Ask a target worker to complete a short exception handover without coaching. Compare the ordinary handover with Vakya on the same task, including time and false alarms. The current synthetic false-alarm result is a reason to measure this, not a reason to hide it or loosen acceptance checks just before submission.
 3. **Keep the claim narrow.** Present a versioned handover checker reachable by phone. Avoid claiming general multilingual understanding, proof of human comprehension, automatic dispatch, tamper-proof operational evidence, or a complete synchronized team platform.
 
 The next useful product improvement is the one demonstrated by those observations. More providers, a generic receptionist flow, or additional dashboards would not resolve the current uncertainty about whether the recipient can complete the handover accurately and comfortably.

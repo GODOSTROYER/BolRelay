@@ -6,13 +6,13 @@ import type { Server } from 'node:http';
 
 export default defineConfig(({ mode }) => {
   // Server-only values. Only VITE_* variables are exposed to browser bundles by Vite.
-  const env = loadEnv(mode, process.cwd(), ['BOLRELAY_', 'VOBIZ_', 'SARVAM_', 'GNANI_']);
+  const env = loadEnv(mode, process.cwd(), ['VAKYA_', 'VOBIZ_', 'SARVAM_', 'GNANI_']);
   for (const [key, value] of Object.entries(env)) if (!process.env[key]) process.env[key] = value;
   return {
     plugins: [
       react(),
       {
-        name: 'bolrelay-api',
+        name: 'vakya-api',
         configureServer(server) {
           if (server.httpServer) attachPhoneServer(server.httpServer as Server);
           server.middlewares.use((req, res, next) => {
