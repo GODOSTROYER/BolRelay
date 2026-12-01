@@ -4,14 +4,27 @@ import { once } from 'node:events';
 
 // Exercise the actual production entry point and built assets without making model calls.
 const env = { ...process.env, HOST: '127.0.0.1', PORT: '3099', NODE_ENV: 'production' };
-for (const key of Object.keys(env)) if (key.startsWith('BOLRELAY_')) delete env[key];
+for (const key of Object.keys(env)) if (key.startsWith('VAKYA_')) delete env[key];
 for (const key of [
-  'BOLRELAY_MODEL_URL',
-  'BOLRELAY_MODEL',
-  'BOLRELAY_MODEL_API_KEY',
-  'BOLRELAY_ACCESS_TOKEN',
-]) env[key] = ''; // Keep a local .env file from enabling an external provider in this check.
-const child = spawn(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'server/index.ts'], {
+  'VAKYA_MODEL_URL',
+  'VAKYA_MODEL',
+  'VAKYA_MODEL_API_KEY',
+  'VAKYA_ACCESS_TOKEN',
+  'VOBIZ_AUTH_ID',
+  'VOBIZ_AUTH_TOKEN',
+  'VOBIZ_CALLER_ID',
+  'SARVAM_API_KEY',
+  'GNANI_API_KEY',
+  'VAKYA_PHONE_SPEECH_PROVIDER',
+  'VAKYA_PUBLIC_URL',
+  'VAKYA_PHONE_SECRET',
+  'VAKYA_PHONE_ACCESS_TOKEN',
+  'VAKYA_PHONE_ALLOWED_NUMBERS',
+  'VAKYA_PHONE_PARSER',
+])
+  env[key] = ''; // Keep a local .env file from enabling an external provider in this check.
+env.VAKYA_PHONE_DB_PATH = ':memory:';
+const child = spawn(process.execPath, ['--import', 'tsx', 'server/index.ts'], {
   cwd: process.cwd(),
   env,
   stdio: ['ignore', 'pipe', 'pipe'],
@@ -32,7 +45,7 @@ try {
       10_000,
     );
     const ready = (chunk) => {
-      if (chunk.toString().includes('BolRelay is listening')) {
+      if (chunk.toString().includes('Vakya is listening')) {
         clearTimeout(timer);
         resolve();
       }
@@ -51,7 +64,7 @@ try {
   const index = await request();
   assert.equal(index.status, 200);
   const html = await index.text();
-  assert.match(html, /<title>BolRelay/);
+  assert.match(html, /<title>Vakya/);
   assert.equal(index.headers.get('x-frame-options'), 'DENY');
   assert.equal(index.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(index.headers.get('referrer-policy'), 'no-referrer');
@@ -69,6 +82,13 @@ try {
   assert.equal(data.localRulesAvailable, true);
   assert.equal(status.headers.get('cache-control'), 'no-store');
   assert.equal((await request('/api/health')).status, 200);
+  const phoneStatus = await request('/api/phone/status');
+  assert.equal(phoneStatus.status, 200);
+  const phone = await phoneStatus.json();
+  assert.equal(phone.liveConfigured, false);
+  assert.equal(phone.rehearsalAvailable, true);
+  assert.equal(phone.provider, 'vobiz');
+  assert.equal(phone.speechProvider, 'sarvam');
 
   const disabled = await request('/api/analyze', {
     method: 'POST',
@@ -85,7 +105,7 @@ try {
   console.log(
     'Production smoke passed: HTML, assets, headers, status, health, disabled model, methods, and 404s.',
   );
-  console.log('External model calls: 0.');
+  console.log('External model and phone calls: 0. Keyless phone rehearsal is available.');
 } finally {
   if (child.exitCode === null && child.signalCode === null) {
     const exited = once(child, 'exit');

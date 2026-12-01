@@ -1,35 +1,45 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
-  AudioLines,
   Check,
   ChevronRight,
   Download,
   FileText,
   History,
   Info,
+  Languages,
   Laptop,
+  LayoutDashboard,
+  LockKeyhole,
   Menu,
   Mic,
+  Phone,
   Plus,
   Printer,
   RotateCcw,
   Settings2,
   Trash2,
+  UnlockKeyhole,
   Upload,
   X,
 } from 'lucide-react';
 import {
+  acknowledgeSourceReview,
+  clarificationField,
   compareHandover,
+  completeShortAnswer,
   confirmItem,
   createDemoHandover,
   createHandover,
+  CROSS_LANGUAGE_DEMO,
   DEMO_TRANSCRIPTS,
+  pendingSourceReviewItemIds,
   recordReadback,
   releaseItem,
   reviseItem,
   restoreHandover,
   setParticipantLanguage,
+  stampInterpretation,
   submitReadback,
   type CreateHandoverInput,
   type HandoverItem,
@@ -41,27 +51,36 @@ import {
 } from './domain';
 import { analyzeTranscript, getCapabilities, type Capabilities } from './lib/api';
 import {
-  clearSavedWorkspace,
   downloadStoredWorkspace,
+  hasNewerSavedWorkspace,
   importWorkspaceBackup,
   readWorkspace,
+  resetSavedWorkspace,
   removeAudio,
   restoreWorkspaceBackup,
   saveAudio,
+  STALE_WORKSPACE_MESSAGE,
+  STORAGE_KEY,
   writeWorkspace,
 } from './lib/persistence';
 import { exportHandover, importHandover, printHandover } from './lib/export';
 import { ActionBoard, describeItem } from './components/ActionBoard';
 import { ActivityFeed } from './components/ActivityFeed';
 import { ComparisonPanel } from './components/ComparisonPanel';
+import { DemoGuide } from './components/DemoGuide';
 import { ItemEditor, NewHandover } from './components/ItemEditor';
-import { Modal } from './components/Modal';
+import { Modal, publishDialogNotice } from './components/Modal';
 import { VoiceComposer } from './components/VoiceComposer';
-import { SpokenHandover } from './components/SpokenHandover';
+import { VakyaMark } from './components/VakyaMark';
+import { SpokenHandover, type SpokenHandoverDraft } from './components/SpokenHandover';
 import { RecipientGuide } from './components/RecipientGuide';
-import { ui } from './lib/language';
+import { PhoneHandoverPanel } from './components/PhoneHandoverPanel';
+import { instructionKey } from './phone/types';
+import { crossLanguageExampleLabel, currentQuestion, ui, unitLabel } from './lib/language';
 import type { CapturedAudio } from './hooks/useVoiceCapture';
+import { stopSpeechOutput } from './hooks/useSpeechOutput';
 import './styles.css';
+import './workspace.css';
 
 type Dialog =
   | { kind: 'new' }
@@ -76,10 +95,14 @@ type Dialog =
   | null;
 const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : 'Something went wrong. Your handover is unchanged.';
+/** Shown inside an open dialog, whose backdrop covers the page's own notice. */
+const STALE_DIALOG_MESSAGE =
+  'Another tab saved newer work, so nothing in this dialog is saved yet. Choose “Reload latest”: what you entered here stays in this dialog, then try again.';
 
-function exampleHandover() {
-  const example = createDemoHandover();
-  return submitReadback(example, DEMO_TRANSCRIPTS['en-IN'].mistaken);
+/** A synthetic example, opened with the incoming worker's mistaken read-back already checked. */
+function exampleHandover(outgoing: Language = 'en-IN', incoming: Language = outgoing) {
+  const example = createDemoHandover(outgoing, incoming);
+  return submitReadback(example, DEMO_TRANSCRIPTS[incoming].mistaken);
 }
 
 function initialWorkspace() {
@@ -95,6 +118,14 @@ export default function App() {
   const [activeId, setActiveId] = useState(initial.activeId ?? initial.handovers[0]!.id);
   const [storageWarning, setStorageWarning] = useState(initial.warning);
   const [savingBlocked, setSavingBlocked] = useState(!!initial.warning);
+  // Another tab saved newer work: edits and saves stay blocked until an explicit reload.
+  const [staleWorkspace, setStaleWorkspace] = useState(false);
+  const staleRef = useRef(false);
+  staleRef.current = staleWorkspace;
+  // True until this tab first saves after loading. Newer saved data found by
+  // then is adopted quietly: nothing was done here yet, and two tabs opened
+  // together that both recheck the same saved work must not pause each other.
+  const pristineRef = useRef(!initial.warning);
   const [role, setRole] = useState<ParticipantRole>('incoming');
   const [language, setLanguage] = useState<Language>('en-IN');
   const [incomingText, setIncomingText] = useState('');
@@ -104,7 +135,30 @@ export default function App() {
   const [pendingAudio, setPendingAudio] = useState<CapturedAudio | null>(null);
   const [captureRevision, setCaptureRevision] = useState(0);
   const [view, setView] = useState<'handover' | 'activity'>('handover');
+  const previousView = useRef(view);
+  useEffect(() => {
+    if (previousView.current === view) return;
+    previousView.current = view;
+    // A new view has a new reading position. Run after the navigation drawer's
+    // focus restoration, so keyboard users land on the view they requested.
+    const frame = requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document
+        .getElementById(view === 'activity' ? 'activity-heading' : 'handover-heading')
+        ?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [view]);
+  const [channel, setChannel] = useState<'board' | 'phone'>('board');
   const [dialog, setDialog] = useState<Dialog>(null);
+  // Why the last action in the open dialog failed (the page banner is covered).
+  const [dialogError, setDialogError] = useState('');
+  const [dialogAttempt, setDialogAttempt] = useState(0);
+  // The spoken new-handover dialog's typed text, kept while it is closed.
+  const spokenDraftRef = useRef<SpokenHandoverDraft | undefined>(undefined);
+  const keepSpokenDraft = useCallback((draft: SpokenHandoverDraft) => {
+    spokenDraftRef.current = draft;
+  }, []);
   const [mobileNav, setMobileNav] = useState(false);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState('');
@@ -123,42 +177,140 @@ export default function App() {
   workspaceRef.current = handovers;
   const activeIdRef = useRef(activeId);
   activeIdRef.current = activeId;
+  // Set by "Reload latest" when it has to switch handovers: typed text survives.
+  const keepDraftsRef = useRef(false);
   const active = handovers.find((handover) => handover.id === activeId) ?? handovers[0]!;
   const comparisons = useMemo(() => compareHandover(active), [active]);
   const isDemo = active.id.startsWith('demo-');
   const complete = comparisons.length > 0 && comparisons.every((result) => result.confirmed);
+  const latestCheckedReply = [...active.utterances]
+    .reverse()
+    .find((utterance) => utterance.role === 'incoming');
+  const draftUnchecked =
+    role === 'incoming' &&
+    incomingText.trim().length > 0 &&
+    incomingText.trim() !== (latestCheckedReply?.text.trim() ?? '');
+  // Keep the exact clarification beside the reply in both workspace views.
+  const scopedItem =
+    role === 'incoming' && scope ? active.items.find((item) => item.id === scope) : undefined;
+  const scopedComparison = comparisons.find((result) => result.itemId === scopedItem?.id);
+  const scopeQuestion =
+    scopedItem && scopedComparison
+      ? currentQuestion(active, scopedItem, scopedComparison, language)
+      : undefined;
   const matches =
     comparisons.length > 0 &&
     comparisons.every((result) => result.status === 'agreement' && !result.stale);
   const closeDialog = useCallback(() => setDialog(null), []);
+  const [replaceNewer, setReplaceNewer] = useState(false);
+  const restoreOverNewer =
+    dialog?.kind === 'restore-workspace' && (staleWorkspace || hasNewerSavedWorkspace());
+  /** Reports a failed action on the page and in the open dialog. */
+  const fail = (message: string) => {
+    setError(message);
+    setDialogError(message);
+    setDialogAttempt((value) => value + 1);
+  };
 
   useEffect(() => {
     void getCapabilities().then(setCapabilities);
   }, []);
   useEffect(() => {
-    if (savingBlocked) return;
+    if (savingBlocked || staleWorkspace) return;
     const result = writeWorkspace(handovers, activeId);
+    if (result.conflict) {
+      if (pristineRef.current) {
+        reloadLatestRef.current(true);
+        return;
+      }
+      staleRef.current = true;
+      setStaleWorkspace(true);
+      return;
+    }
+    if (result.ok) pristineRef.current = false;
+    // Saved data became unreadable while open: offer the explicit reset.
+    if (result.unreadable) setSavingBlocked(true);
     setStorageWarning(result.ok ? null : (result.error ?? 'This handover could not be saved.'));
-  }, [handovers, activeId, savingBlocked]);
+  }, [handovers, activeId, savingBlocked, staleWorkspace]);
+  useEffect(() => {
+    setDialogError('');
+  }, [dialog]);
+  useLayoutEffect(() => {
+    // Open dialogs show these themselves; the page's own notices are behind the backdrop.
+    publishDialogNotice({
+      ...(staleWorkspace
+        ? { stale: { message: STALE_DIALOG_MESSAGE, onReload: () => reloadLatestRef.current() } }
+        : {}),
+      ...(dialogError ? { error: dialogError } : {}),
+      attempt: dialogAttempt,
+    });
+  }, [staleWorkspace, dialogError, dialogAttempt]);
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== STORAGE_KEY) return;
+      if (hasNewerSavedWorkspace()) {
+        if (pristineRef.current) {
+          reloadLatestRef.current(true);
+          return;
+        }
+        staleRef.current = true;
+        setStaleWorkspace(true);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
   useEffect(() => {
     const current = workspaceRef.current.find((handover) => handover.id === activeId);
     if (!current) return;
-    setIncomingText(
-      [...current.utterances].reverse().find((utterance) => utterance.role === 'incoming')?.text ??
-        '',
-    );
-    setOutgoingText(
-      [...current.utterances].reverse().find((utterance) => utterance.role === 'outgoing')?.text ??
-        (current.id.startsWith('demo-') ? DEMO_TRANSCRIPTS[current.language].outgoing : ''),
-    );
+    const keepDrafts = keepDraftsRef.current;
+    keepDraftsRef.current = false;
+    if (!keepDrafts) {
+      setIncomingText(
+        [...current.utterances].reverse().find((utterance) => utterance.role === 'incoming')
+          ?.text ?? '',
+      );
+      setOutgoingText(
+        [...current.utterances].reverse().find((utterance) => utterance.role === 'outgoing')
+          ?.text ??
+          (current.id.startsWith('demo-') ? DEMO_TRANSCRIPTS[current.language].outgoing : ''),
+      );
+    }
     setLanguage(current.participantLanguages.incoming);
     setGuided(!current.id.startsWith('demo-'));
+    setChannel('board');
     setScope(null);
     setPendingAudio(null);
     setError('');
     setRole('incoming');
-    setDialog(null);
+    // A reload that had to switch handovers keeps a dialog that is not tied to one.
+    setDialog((open) =>
+      keepDrafts &&
+      (open?.kind === 'new' || open?.kind === 'new-manual' || open?.kind === 'restore-workspace')
+        ? open
+        : null,
+    );
   }, [activeId]);
+  useEffect(() => {
+    // Expose the on-screen keyboard height so sticky actions can stay above it.
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const update = () => {
+      document.documentElement.style.setProperty(
+        '--keyboard-inset',
+        `${Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))}px`,
+      );
+      // Too little room above a keyboard for the field and pinned actions together.
+      document.documentElement.toggleAttribute('data-short-viewport', viewport.height < 260);
+    };
+    update();
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    return () => {
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+    };
+  }, []);
   useEffect(() => {
     if (!toast) return;
     const timeout = setTimeout(() => setToast(''), 5000);
@@ -218,14 +370,71 @@ export default function App() {
     };
   }, [mobileNav]);
 
+  /**
+   * Checked synchronously before every state transition, so an action taken in a
+   * stale view (for example a confirmation of an older revision) is refused even
+   * before the storage event arrives.
+   */
+  const blockIfStale = (): boolean => {
+    if (!staleRef.current && !hasNewerSavedWorkspace()) return false;
+    staleRef.current = true;
+    setStaleWorkspace(true);
+    setDialogAttempt((value) => value + 1);
+    return true;
+  };
+
+  /**
+   * Adopts the latest saved workspace while keeping typed, unsaved transcript
+   * text and the open dialog with what was entered in it. `quiet` adopts newer
+   * data found before this tab saved anything, without a notification.
+   */
+  const reloadLatestWorkspace = (quiet = false) => {
+    const latest = readWorkspace();
+    if (latest.warning) {
+      setStorageWarning(latest.warning);
+      setSavingBlocked(true);
+    } else {
+      // The saved data is readable and now adopted, so saving can resume.
+      setStorageWarning(null);
+      setSavingBlocked(false);
+    }
+    const next = latest.handovers.length ? latest.handovers : workspaceRef.current;
+    const kept = next.find((state) => state.id === activeIdRef.current);
+    const nextActive = kept ?? next.find((state) => state.id === latest.activeId) ?? next[0]!;
+    workspaceRef.current = next;
+    setHandovers(next);
+    // Switching handovers normally loads that handover's last transcript; keep
+    // the text typed here instead so nothing is lost.
+    if (nextActive.id !== activeIdRef.current) keepDraftsRef.current = true;
+    setActiveId(nextActive.id);
+    if (scope && !nextActive.items.some((item) => item.id === scope)) setScope(null);
+    setError('');
+    setDialogError('');
+    setReplaceNewer(false);
+    staleRef.current = false;
+    setStaleWorkspace(false);
+    if (quiet) return;
+    setToast(
+      kept
+        ? 'Loaded the latest saved handovers. Text you typed here was kept.'
+        : 'The handover you were viewing is no longer saved (another tab deleted or replaced it). Loaded the latest saved handovers; the text you typed is still in the box below — review it before checking it against this handover.',
+    );
+  };
+
+  const reloadLatestRef = useRef(reloadLatestWorkspace);
+  reloadLatestRef.current = reloadLatestWorkspace;
+
   const commit = (id: string, transform: (state: HandoverState) => HandoverState): boolean => {
+    if (blockIfStale()) return false;
     const current = workspaceRef.current.find((handover) => handover.id === id);
     if (!current) {
-      setError('This handover no longer exists.');
+      fail('This handover no longer exists.');
       return false;
     }
     try {
-      const next = restoreHandover(transform(current));
+      // Only what this change touched is rechecked; `current` was already
+      // validated and revalidated when it entered memory.
+      const next = restoreHandover(transform(current), { previous: current });
       const updated = workspaceRef.current.map((handover) =>
         handover.id === id ? next : handover,
       );
@@ -234,17 +443,42 @@ export default function App() {
       setError('');
       return true;
     } catch (cause) {
-      setError(messageOf(cause));
+      fail(messageOf(cause));
       return false;
     }
   };
 
-  const addHandover = (state: HandoverState) => {
+  const applyPhoneResult = (snapshot: HandoverState, sourceInstructionKey: string): boolean => {
+    if (snapshot.id !== activeIdRef.current) {
+      fail('This phone result belongs to another handover. Open that handover to review it.');
+      return false;
+    }
+    return commit(snapshot.id, (current) => {
+      if (
+        instructionKey(current) !== sourceInstructionKey ||
+        instructionKey(snapshot) !== sourceInstructionKey
+      )
+        throw new Error(
+          'Instructions changed. Publish the current plan and get a fresh explanation before applying this phone result.',
+        );
+      // A synchronous local transition may occur before React has rendered the
+      // new board. Never replace it using a button from the older rendered view.
+      if (current.updatedAt !== active.updatedAt)
+        throw new Error(
+          'The board changed while this result was being applied. Review the latest work first.',
+        );
+      return snapshot;
+    });
+  };
+
+  /** False when the handover was not added (stale tab or full workspace). */
+  const addHandover = (state: HandoverState): boolean => {
+    if (blockIfStale()) return false;
     if (handovers.length >= 40) {
-      setError(
+      fail(
         'This workspace has 40 handovers. Export and delete an older handover before adding another.',
       );
-      return;
+      return false;
     }
     const next = [state, ...workspaceRef.current];
     workspaceRef.current = next;
@@ -253,6 +487,7 @@ export default function App() {
     setView('handover');
     setDialog(null);
     setMobileNav(false);
+    return true;
   };
 
   const checkTranscript = async () => {
@@ -263,6 +498,12 @@ export default function App() {
     setError('');
     const audio = pendingAudio;
     const readbackScope = role === 'incoming' && scope ? [scope] : undefined;
+    // The local rules can accept a short answer to the one detail currently asked.
+    const scopedResult = comparisons.find((result) => result.itemId === scope);
+    const answerField =
+      readbackScope && scopedResult && mode === 'local'
+        ? clarificationField(scopedResult)
+        : undefined;
     try {
       const parsed = await analyzeTranscript(
         {
@@ -272,6 +513,7 @@ export default function App() {
           items: active.items,
           utteranceId: crypto.randomUUID(),
           ...(readbackScope ? { scopeItemIds: readbackScope } : {}),
+          ...(answerField ? { answerField } : {}),
         },
         { mode, accessToken },
       );
@@ -288,7 +530,7 @@ export default function App() {
       } else {
         if (
           commit(targetId, (state) =>
-            recordReadback(state, parsed, {
+            recordReadback(state, completeShortAnswer(state, parsed), {
               mode: readbackScope ? 'targeted' : 'full',
               ...(readbackScope ? { scopeItemIds: readbackScope } : {}),
             }),
@@ -304,7 +546,9 @@ export default function App() {
           setPendingAudio(null);
           setScope(null);
           setCaptureRevision((value) => value + 1);
-          setToast('Read-back checked against the current instructions.');
+          // The guided view moves focus to its updated heading instead.
+          setToast(guided ? '' : 'Read-back checked against the current instructions.');
+          if (!guided) focusBoardResult('comparison-title');
         }
       }
     } catch (cause) {
@@ -387,7 +631,10 @@ export default function App() {
       }
       return {
         ...next,
-        utterances: [...next.utterances, { ...parsed, createdAt: new Date().toISOString() }],
+        utterances: [
+          ...next.utterances,
+          { ...stampInterpretation(parsed), createdAt: new Date().toISOString() },
+        ],
       };
     });
     if (success) {
@@ -424,8 +671,13 @@ export default function App() {
           state.items.find((item) => item.id === id)!.revision,
         ),
       )
-    )
-      setToast('Item confirmed for its current instruction.');
+    ) {
+      setToast('');
+      if (!guided)
+        window.requestAnimationFrame(() =>
+          document.getElementById(`item-confirmation-${id}`)?.focus({ preventScroll: true }),
+        );
+    }
   };
   const confirmAll = () => {
     if (
@@ -438,8 +690,12 @@ export default function App() {
           state,
         ),
       )
-    )
-      setToast('All current items have a matching, confirmed read-back.');
+    ) {
+      setToast('');
+      window.requestAnimationFrame(() =>
+        document.getElementById('handover-completion')?.focus({ preventScroll: true }),
+      );
+    }
   };
   const selectHandover = (id: string) => {
     setActiveId(id);
@@ -447,10 +703,16 @@ export default function App() {
     setMobileNav(false);
   };
   const switchRole = (next: ParticipantRole) => {
+    if (next === role) return;
     setRole(next);
     setLanguage(active.participantLanguages[next]);
     setScope(null);
     setPendingAudio(null);
+    // Capture is deliberately remounted when the participant changes. Restore
+    // the active tab so keyboard users remain in the participant switcher.
+    window.requestAnimationFrame(() =>
+      document.getElementById(`composer-role-${next}`)?.focus({ preventScroll: true }),
+    );
   };
   const changeLanguage = (next: Language) => {
     if (commit(active.id, (state) => setParticipantLanguage(state, role, next))) {
@@ -464,7 +726,44 @@ export default function App() {
     setIncomingText('');
     setScope(id);
     setPendingAudio(null);
+    // A finished notification must not cover the question being answered.
+    if (guided) setToast('');
     window.setTimeout(() => document.getElementById('incoming-transcript')?.focus(), 0);
+  };
+  const changeChannel = (next: 'board' | 'phone') => {
+    if (next === channel) return;
+    // A hidden browser composer must not keep recording or speaking. Its text
+    // lives here, so cancelling capture preserves the typed draft.
+    stopSpeechOutput();
+    document
+      .querySelectorAll<HTMLAudioElement>('#board-workspace audio')
+      .forEach((audio) => audio.pause());
+    setPendingAudio(null);
+    setCaptureRevision((value) => value + 1);
+    setChannel(next);
+  };
+  const loadDemoReply = (kind: 'missed' | 'correct', moveFocus = false) => {
+    const incomingLanguage = active.participantLanguages.incoming;
+    setRole('incoming');
+    setLanguage(incomingLanguage);
+    setIncomingText(
+      DEMO_TRANSCRIPTS[incomingLanguage][kind === 'missed' ? 'mistaken' : 'corrected'],
+    );
+    setScope(null);
+    setPendingAudio(null);
+    setCaptureRevision((value) => value + 1);
+    if (moveFocus) {
+      setToast('Example reply loaded. Choose Check read-back; nothing is confirmed yet.');
+      window.setTimeout(() => document.getElementById('incoming-transcript')?.focus(), 0);
+    }
+  };
+  const focusBoardResult = (id: string) => {
+    setGuided(false);
+    window.setTimeout(() => {
+      const target = document.getElementById(id);
+      target?.scrollIntoView({ block: 'center' });
+      target?.focus({ preventScroll: true });
+    }, 0);
   };
   const importFile = async (file: File | undefined) => {
     if (!file) return;
@@ -475,8 +774,8 @@ export default function App() {
         throw new Error(
           'This handover is already in the workspace. Import does not overwrite existing work.',
         );
-      addHandover(imported);
-      setToast('Handover imported. Review its instructions before using it.');
+      if (addHandover(imported))
+        setToast('Handover imported. Review its instructions before using it.');
     } catch (cause) {
       setError(messageOf(cause));
     }
@@ -510,8 +809,8 @@ export default function App() {
             setMobileNav(false);
           }}
         >
-          <AudioLines size={34} strokeWidth={2.2} />
-          <span>BolRelay</span>
+          <VakyaMark />
+          <span>Vakya</span>
         </a>
         <p className="brand-note">
           Clear handovers.
@@ -583,12 +882,29 @@ export default function App() {
           className="load-demo"
           data-testid="load-demo"
           onClick={() => {
-            addHandover(exampleHandover());
-            setToast('A fresh synthetic example is ready.');
+            if (addHandover(exampleHandover())) setToast('A fresh synthetic example is ready.');
           }}
         >
           <RotateCcw size={15} />
           Load example
+        </button>
+        <button
+          type="button"
+          className="load-demo"
+          data-testid="load-cross-language-demo"
+          style={{ marginTop: 0 }}
+          onClick={() => {
+            const { outgoing, incoming } = CROSS_LANGUAGE_DEMO;
+            if (addHandover(exampleHandover(outgoing, incoming)))
+              setToast('A fresh synthetic two-language example is ready.');
+          }}
+        >
+          <Languages size={15} />
+          {crossLanguageExampleLabel(
+            CROSS_LANGUAGE_DEMO.outgoing,
+            CROSS_LANGUAGE_DEMO.incoming,
+            language,
+          )}
         </button>
         <div className="sidebar-footer">
           <button
@@ -601,14 +917,22 @@ export default function App() {
             <Settings2 size={17} />
             Settings & privacy
           </button>
-          <span className={storageWarning ? 'storage-unsaved' : ''}>
+          <span className={storageWarning || staleWorkspace ? 'storage-unsaved' : ''}>
             <Laptop size={16} />
-            {storageWarning ? 'Changes need saving' : 'Saved on this device'}
+            {staleWorkspace
+              ? 'Newer changes in another tab'
+              : storageWarning
+                ? 'Changes need saving'
+                : 'Saved on this device'}
           </span>
         </div>
       </aside>
 
-      <main className="main-content" id="main-content" inert={mobileNav}>
+      <main
+        className={`main-content ${guided && role === 'incoming' && view === 'handover' && channel === 'board' ? 'is-guided' : ''}`}
+        id="main-content"
+        inert={mobileNav}
+      >
         <header className="page-header">
           <div className="heading-group">
             <button
@@ -622,9 +946,19 @@ export default function App() {
               <Menu size={23} />
             </button>
             <div>
-              <h1>{active.title}</h1>
-              <p>
-                {isDemo ? 'Pune packing desk' : `${active.outgoingName} → ${active.incomingName}`}
+              <h1 id="handover-heading" tabIndex={-1}>
+                {active.title}
+              </h1>
+              <p className="handover-people">
+                <span className="person-mark is-sender" aria-hidden="true">
+                  {active.outgoingName.slice(0, 1)}
+                </span>
+                <span>{active.outgoingName}</span>
+                <ArrowRight size={14} aria-hidden="true" />
+                <span className="person-mark is-receiver" aria-hidden="true">
+                  {active.incomingName.slice(0, 1)}
+                </span>
+                <span>{active.incomingName}</span>
               </p>
             </div>
           </div>
@@ -633,6 +967,7 @@ export default function App() {
               type="button"
               className="button"
               data-testid="export-handover"
+              aria-label="Export handover"
               onClick={() => {
                 try {
                   exportHandover(active);
@@ -647,8 +982,9 @@ export default function App() {
             </button>
             <button
               type="button"
-              className="button button-primary"
+              className="button header-create"
               data-testid="new-handover"
+              aria-label="New handover"
               onClick={() => setDialog({ kind: 'new' })}
             >
               <Plus size={18} />
@@ -656,6 +992,16 @@ export default function App() {
             </button>
           </div>
         </header>
+
+        {toast && (
+          <div className="toast workspace-feedback" role="status">
+            <Check size={17} aria-hidden="true" />
+            <span>{toast}</span>
+            <button type="button" aria-label="Dismiss notification" onClick={() => setToast('')}>
+              <X size={15} />
+            </button>
+          </div>
+        )}
 
         {storageWarning && (
           <div className="storage-warning" role="alert" data-testid="storage-warning">
@@ -689,6 +1035,23 @@ export default function App() {
             </div>
           </div>
         )}
+        {staleWorkspace && (
+          <div className="storage-warning" role="alert" data-testid="stale-workspace-notice">
+            <Info size={19} />
+            <div>
+              <strong>Newer changes in another tab</strong>
+              <p>{STALE_WORKSPACE_MESSAGE}</p>
+              <button
+                type="button"
+                className="text-button"
+                data-testid="reload-workspace"
+                onClick={() => reloadLatestWorkspace()}
+              >
+                Reload latest
+              </button>
+            </div>
+          </div>
+        )}
         {active.recheckNotice && (
           <div className="storage-warning" role="status" data-testid="legacy-recheck-notice">
             <Info size={19} />
@@ -700,6 +1063,32 @@ export default function App() {
                   .map((id) => active.items.find((item) => item.id === id)?.label ?? id)
                   .join(' · ')}
               </p>
+            </div>
+          </div>
+        )}
+        {pendingSourceReviewItemIds(active).length > 0 && (
+          <div className="storage-warning" role="status" data-testid="source-review-notice">
+            <Info size={19} />
+            <div>
+              <strong>Review instruction wording</strong>
+              <p>
+                After an interpretation update, the saved instruction words for these items read
+                differently from the plan. The plan was not changed. The outgoing worker should
+                check it and edit any item that is wrong.
+              </p>
+              <p>
+                {pendingSourceReviewItemIds(active)
+                  .map((id) => active.items.find((item) => item.id === id)?.label ?? id)
+                  .join(' · ')}
+              </p>
+              <button
+                type="button"
+                className="text-button"
+                data-testid="acknowledge-source-review"
+                onClick={() => commit(active.id, (state) => acknowledgeSourceReview(state))}
+              >
+                Plan reviewed
+              </button>
             </div>
           </div>
         )}
@@ -720,138 +1109,204 @@ export default function App() {
 
         {view === 'handover' ? (
           <>
-            <ol className="steps" aria-label="Handover progress">
-              <li className="done">
-                <span className="step-number">
-                  <Check size={16} />
-                </span>
-                <strong>Instructions</strong>
-              </li>
-              <li
-                className={matches ? 'done' : 'current'}
-                aria-current={!matches ? 'step' : undefined}
-              >
-                <span className="step-number">{matches ? <Check size={16} /> : '2'}</span>
-                <strong>Read-back</strong>
-              </li>
-              <li
-                className={complete ? 'done' : matches ? 'current' : ''}
-                aria-current={matches ? 'step' : undefined}
-              >
-                <span className="step-number">{complete ? <Check size={16} /> : '3'}</span>
-                <strong>Confirm</strong>
-              </li>
-            </ol>
-            <div className="workspace-view-toggle" role="group" aria-label="Handover view">
-              <button
-                className={`button button-small ${guided ? 'language-selected' : ''}`}
-                type="button"
-                aria-pressed={guided}
-                onClick={() => setGuided(true)}
-                data-testid="guided-view"
-              >
-                {ui(language, 'workerView')}
-              </button>
-              <button
-                className={`button button-small ${!guided ? 'language-selected' : ''}`}
-                type="button"
-                aria-pressed={!guided}
-                onClick={() => setGuided(false)}
-                data-testid="full-view"
-              >
-                {ui(language, 'fullView')}
-              </button>
-            </div>
-            <div className={`workspace-grid ${guided ? 'guided-workspace' : ''}`}>
-              <div className="conversation-column">
-                {guided && role === 'incoming' && (
-                  <RecipientGuide
-                    state={active}
-                    comparisons={comparisons}
-                    language={language}
-                    scope={scope}
-                    onClarify={clarifyItem}
-                    onConfirm={confirmOne}
-                    busy={busy}
-                  />
-                )}
-                <VoiceComposer
-                  key={`${active.id}-${role}-${scope ?? 'full'}-${captureRevision}`}
-                  role={role}
-                  setRole={switchRole}
-                  text={role === 'incoming' ? incomingText : outgoingText}
-                  setText={role === 'incoming' ? setIncomingText : setOutgoingText}
-                  language={language}
-                  setLanguage={changeLanguage}
-                  contextKey={`${active.id}:${active.items.map((item) => `${item.id}:${item.revision}`).join(',')}`}
-                  name={role === 'incoming' ? active.incomingName : active.outgoingName}
-                  busy={busy}
-                  onSubmit={() => void checkTranscript()}
-                  onAudio={setPendingAudio}
-                  scope={scope ? active.items.find((item) => item.id === scope)?.label : undefined}
-                  clearScope={() => {
-                    setScope(null);
-                    setPendingAudio(null);
-                    setIncomingText('');
-                  }}
-                  onExample={
-                    isDemo && !guided
-                      ? (kind) => {
-                          setIncomingText(
-                            DEMO_TRANSCRIPTS[language][
-                              kind === 'missed' ? 'mistaken' : 'corrected'
-                            ],
-                          );
-                          setScope(null);
-                          setPendingAudio(null);
-                          setCaptureRevision((value) => value + 1);
-                        }
-                      : undefined
-                  }
-                />
-                {!guided && (
-                  <ComparisonPanel
-                    state={active}
-                    comparisons={comparisons}
-                    language={language}
-                    busy={busy}
-                    onClarify={clarifyItem}
-                  />
-                )}
-                <div className="workspace-note">
-                  <Info size={15} />
-                  <p>
-                    {isDemo ? 'Synthetic example · No real parcels or customers. ' : ''}Checks
-                    compare the stated plan and read-back; they do not verify that the work
-                    happened.{' '}
-                    <button type="button" onClick={() => setDialog({ kind: 'settings' })}>
-                      {mode === 'local'
-                        ? 'Local checks · view limits'
-                        : 'Model extraction · view details'}
-                      <ChevronRight size={12} />
-                    </button>
-                  </p>
-                </div>
+            <div className="workspace-toolbar">
+              <div className="channel-switch" role="group" aria-label="Handover channel">
+                <button
+                  type="button"
+                  data-testid="board-channel"
+                  aria-pressed={channel === 'board'}
+                  aria-controls="board-workspace"
+                  disabled={busy}
+                  onClick={() => changeChannel('board')}
+                >
+                  <LayoutDashboard size={18} />
+                  Board
+                </button>
+                <button
+                  type="button"
+                  data-testid="phone-channel"
+                  aria-pressed={channel === 'phone'}
+                  aria-controls="phone-workspace"
+                  disabled={busy}
+                  onClick={() => changeChannel('phone')}
+                >
+                  <Phone size={18} />
+                  Phone
+                </button>
               </div>
-              {!guided && (
-                <ActionBoard
-                  state={active}
-                  comparisons={comparisons}
-                  language={language}
-                  busy={busy}
-                  onConfirm={confirmOne}
-                  onConfirmAll={confirmAll}
-                  onEdit={(item) => setDialog({ kind: 'edit', item })}
-                  onRelease={(item) => setDialog({ kind: 'release', item })}
-                />
+              <div
+                className="workspace-view-toggle"
+                role="group"
+                aria-label="Handover view"
+                hidden={channel !== 'board'}
+              >
+                <button
+                  className={`button button-small ${guided ? 'language-selected' : ''}`}
+                  type="button"
+                  aria-pressed={guided}
+                  onClick={() => setGuided(true)}
+                  data-testid="guided-view"
+                >
+                  {ui(language, 'workerView')}
+                </button>
+                <button
+                  className={`button button-small ${!guided ? 'language-selected' : ''}`}
+                  type="button"
+                  aria-pressed={!guided}
+                  onClick={() => setGuided(false)}
+                  data-testid="full-view"
+                >
+                  {ui(language, 'fullView')}
+                </button>
+              </div>
+            </div>
+            <div id="board-workspace" hidden={channel !== 'board'}>
+              {guided && (
+                <div className="board-tools">
+                  <ol className="steps" aria-label="Handover progress">
+                    <li className="done">
+                      <span className="step-number">
+                        <Check size={16} />
+                      </span>
+                      <strong>Instructions</strong>
+                    </li>
+                    <li
+                      className={matches ? 'done' : 'current'}
+                      aria-current={!matches ? 'step' : undefined}
+                    >
+                      <span className="step-number">{matches ? <Check size={16} /> : '2'}</span>
+                      <strong>Check read-back</strong>
+                    </li>
+                    <li
+                      className={complete ? 'done' : matches ? 'current' : ''}
+                      aria-current={matches && !complete ? 'step' : undefined}
+                    >
+                      <span className="step-number">{complete ? <Check size={16} /> : '3'}</span>
+                      <strong>Confirm</strong>
+                    </li>
+                  </ol>
+                </div>
               )}
+              <div className={`workspace-grid ${guided ? 'guided-workspace' : ''}`}>
+                <div className="conversation-column">
+                  {!guided && role === 'incoming' && (
+                    <ComparisonPanel
+                      state={active}
+                      comparisons={comparisons}
+                      language={language}
+                      busy={busy}
+                      onClarify={clarifyItem}
+                      onReviewConfirmation={() => focusBoardResult('confirm-handover')}
+                    />
+                  )}
+                  {guided && role === 'incoming' && (
+                    <RecipientGuide
+                      state={active}
+                      comparisons={comparisons}
+                      language={language}
+                      scope={scope}
+                      onClarify={clarifyItem}
+                      onConfirm={confirmOne}
+                      onReview={() => setGuided(false)}
+                      busy={busy}
+                    />
+                  )}
+                  <VoiceComposer
+                    key={`${active.id}-${role}-${scope ?? 'full'}-${captureRevision}`}
+                    role={role}
+                    setRole={switchRole}
+                    text={role === 'incoming' ? incomingText : outgoingText}
+                    setText={role === 'incoming' ? setIncomingText : setOutgoingText}
+                    language={language}
+                    setLanguage={changeLanguage}
+                    contextKey={`${active.id}:${active.items.map((item) => `${item.id}:${item.revision}`).join(',')}`}
+                    name={role === 'incoming' ? active.incomingName : active.outgoingName}
+                    busy={busy}
+                    compact={!guided}
+                    draftUnchecked={draftUnchecked}
+                    exampleTools={
+                      isDemo && !guided
+                        ? (captureBusy) => (
+                            <DemoGuide
+                              state={active}
+                              comparisons={comparisons}
+                              language={language}
+                              busy={captureBusy || busy || savingBlocked || staleWorkspace}
+                              onCorrectedReply={() => loadDemoReply('correct', true)}
+                              onReviewDifference={() => focusBoardResult('comparison-title')}
+                              onReviewConfirmation={() => focusBoardResult('confirm-handover')}
+                              onTryChange={(item) => setDialog({ kind: 'release', item })}
+                            />
+                          )
+                        : undefined
+                    }
+                    onSubmit={() => void checkTranscript()}
+                    onAudio={setPendingAudio}
+                    scope={
+                      scope ? active.items.find((item) => item.id === scope)?.label : undefined
+                    }
+                    scopeQuestion={scopeQuestion}
+                    clearScope={() => {
+                      setScope(null);
+                      setPendingAudio(null);
+                      setIncomingText('');
+                    }}
+                  />
+                  {!guided && role === 'outgoing' && (
+                    <ComparisonPanel
+                      state={active}
+                      comparisons={comparisons}
+                      language={language}
+                      busy={busy}
+                      onClarify={clarifyItem}
+                      onReviewConfirmation={() => focusBoardResult('confirm-handover')}
+                    />
+                  )}
+                  <div className="workspace-note">
+                    <Info size={15} />
+                    <p>
+                      {isDemo ? 'Synthetic example · No real parcels or customers. ' : ''}Checks
+                      compare the stated plan and read-back; they do not verify that the work
+                      happened.{' '}
+                      <button type="button" onClick={() => setDialog({ kind: 'settings' })}>
+                        {mode === 'local'
+                          ? 'Local checks · view limits'
+                          : 'Model extraction · view details'}
+                        <ChevronRight size={12} />
+                      </button>
+                    </p>
+                  </div>
+                </div>
+                {!guided && (
+                  <ActionBoard
+                    state={active}
+                    comparisons={comparisons}
+                    language={language}
+                    busy={busy}
+                    onConfirm={confirmOne}
+                    onConfirmAll={confirmAll}
+                    onEdit={(item) => setDialog({ kind: 'edit', item })}
+                    onRelease={(item) => setDialog({ kind: 'release', item })}
+                  />
+                )}
+              </div>
             </div>
           </>
         ) : (
           <ActivityFeed state={active} onBack={() => setView('handover')} />
         )}
+        {/* Keep the phone controller mounted when switching channel or viewing
+            history: an ongoing session and its polling must survive navigation. */}
+        <div id="phone-workspace" hidden={view !== 'handover' || channel !== 'phone'}>
+          <PhoneHandoverPanel
+            key={active.id}
+            state={active}
+            onApply={applyPhoneResult}
+            disabled={savingBlocked || staleWorkspace}
+          />
+        </div>
         <footer className="page-footer">
-          <span>BolRelay</span>
+          <span>Vakya</span>
           <span>One clear plan. A better handover.</span>
           <button
             type="button"
@@ -869,15 +1324,6 @@ export default function App() {
         </footer>
       </main>
 
-      {toast && (
-        <div className="toast" role="status">
-          <Check size={17} />
-          <span>{toast}</span>
-          <button type="button" aria-label="Dismiss notification" onClick={() => setToast('')}>
-            <X size={15} />
-          </button>
-        </div>
-      )}
       <input
         type="file"
         ref={importInput}
@@ -901,6 +1347,7 @@ export default function App() {
               throw new Error(
                 'This backup has no handovers. The current workspace has not changed.',
               );
+            setReplaceNewer(false);
             setDialog({
               kind: 'restore-workspace',
               raw: await file.text(),
@@ -915,15 +1362,31 @@ export default function App() {
       {dialog?.kind === 'new' && (
         <SpokenHandover
           initialLanguage={active.participantLanguages.outgoing}
-          onClose={closeDialog}
+          initialDraft={spokenDraftRef.current}
+          onDraftChange={keepSpokenDraft}
+          onClose={() => {
+            // Kept only while another tab's newer work blocks creating it.
+            if (!staleRef.current) spokenDraftRef.current = undefined;
+            closeDialog();
+          }}
           onManual={() => setDialog({ kind: 'new-manual' })}
           onCreate={async (state, audio) => {
+            const notCreated =
+              'Not created yet: another tab saved newer work. Choose “Reload latest” above; your instructions stay in this dialog.';
+            // Refuse before storing audio, so a refused create leaves no orphan recording.
+            if (blockIfStale()) throw new Error(notCreated);
             if (workspaceRef.current.length >= 40)
               throw new Error('Export and remove an older handover before adding another.');
-            if (audio && state.utterances[0])
-              await saveAudio(state.utterances[0].utteranceId, audio.blob);
-            addHandover(state);
-            setToast('Reviewed handover created. The incoming person can now state their plan.');
+            const recordingId = audio ? state.utterances[0]?.utteranceId : undefined;
+            if (audio && recordingId) await saveAudio(recordingId, audio.blob);
+            if (addHandover(state)) {
+              spokenDraftRef.current = undefined;
+              setToast('Reviewed handover created. The incoming person can now state their plan.');
+              return;
+            }
+            // Refused after the audio was stored (another tab saved meanwhile).
+            if (recordingId) void removeAudio([recordingId]).catch(() => undefined);
+            throw new Error(staleRef.current ? notCreated : 'The handover was not created.');
           }}
         />
       )}
@@ -932,10 +1395,10 @@ export default function App() {
           onClose={closeDialog}
           onCreate={(input: CreateHandoverInput) => {
             try {
-              addHandover(createHandover(input));
-              setToast('Handover created. Ask the incoming person to explain the plan.');
+              if (addHandover(createHandover(input)))
+                setToast('Handover created. Ask the incoming person to explain the plan.');
             } catch (cause) {
-              setError(messageOf(cause));
+              fail(messageOf(cause));
             }
           }}
         />
@@ -966,11 +1429,34 @@ export default function App() {
           onClose={closeDialog}
         >
           <div className="release-summary">
-            <strong>{dialog.item.label}</strong>
-            <p>Current instruction: {describeItem(dialog.item)}</p>
-            <p>
-              This changes the action to dispatch and removes the hold condition. The incoming
-              person must explain this item again.
+            <div className="release-identity">
+              <strong>{dialog.item.label}</strong>
+              <span>
+                {dialog.item.quantity} {unitLabel(dialog.item.unit, 'en-IN', dialog.item.quantity)}
+              </span>
+            </div>
+            <div className="release-transition" aria-label="Instruction change">
+              <div className="release-before">
+                <span className="release-version">Current · r{dialog.item.revision}</span>
+                <strong>
+                  <LockKeyhole size={18} aria-hidden="true" /> Hold
+                </strong>
+                <p>{describeItem(dialog.item)}</p>
+              </div>
+              <ArrowRight className="release-arrow" size={20} aria-hidden="true" />
+              <div className="release-after">
+                <span className="release-version">After change · r{dialog.item.revision + 1}</span>
+                <strong>
+                  <UnlockKeyhole size={18} aria-hidden="true" /> Dispatch
+                </strong>
+                {dialog.item.notBefore && (
+                  <p>{describeItem({ ...dialog.item, action: 'dispatch', condition: null })}</p>
+                )}
+                <p>Hold condition removed</p>
+              </div>
+            </div>
+            <p className="release-consequence">
+              <RotateCcw size={16} aria-hidden="true" /> Fresh explanation required for this item.
             </p>
           </div>
           <div className="modal-actions">
@@ -1112,7 +1598,7 @@ export default function App() {
               />
               <span>
                 <strong>
-                  Model-assisted extraction {capabilities.modelConfigured ? '' : '· unavailable'}
+                  Model-assisted extraction {capabilities.modelConfigured ? '' : '· key not set'}
                 </strong>
                 <small>
                   {capabilities.modelConfigured
@@ -1239,11 +1725,24 @@ export default function App() {
               className="button button-primary"
               onClick={() => {
                 try {
-                  clearSavedWorkspace();
-                  const result = writeWorkspace(handovers, activeId);
+                  const result = resetSavedWorkspace(handovers, activeId);
+                  if (result.newer) {
+                    // Another tab already saved readable or different data:
+                    // never wipe it. Switch to the reload path instead, so this
+                    // tab's unsaved work can still be exported before reloading.
+                    staleRef.current = true;
+                    setStaleWorkspace(true);
+                    closeDialog();
+                    setError(
+                      'Nothing was reset: another tab has already saved newer work. Export anything you need from this tab, then reload the latest.',
+                    );
+                    return;
+                  }
                   if (!result.ok) throw new Error(result.error);
                   setSavingBlocked(false);
                   setStorageWarning(null);
+                  staleRef.current = false;
+                  setStaleWorkspace(false);
                   closeDialog();
                   setToast('The current workspace is saved.');
                 } catch (cause) {
@@ -1267,6 +1766,23 @@ export default function App() {
             saved workspace first. Audio is not in the backup; existing recordings on this device
             stay available when their identifiers match.
           </p>
+          {restoreOverNewer && (
+            <div className="inline-error" role="alert" data-testid="restore-replaces-newer">
+              <p>
+                Another tab saved newer work after this tab last loaded. Restoring also replaces
+                that newer work, not only what this tab shows. Reload the latest first to see it.
+              </p>
+              <label className="review-attestation">
+                <input
+                  type="checkbox"
+                  data-testid="confirm-replace-newer"
+                  checked={replaceNewer}
+                  onChange={(event) => setReplaceNewer(event.target.checked)}
+                />
+                Replace the newer work from the other tab as well
+              </label>
+            </div>
+          )}
           <div className="modal-actions">
             <button type="button" className="button" onClick={closeDialog}>
               Cancel
@@ -1288,7 +1804,14 @@ export default function App() {
               type="button"
               className="button button-primary"
               data-testid="confirm-workspace-restore"
+              disabled={restoreOverNewer && !replaceNewer}
               onClick={() => {
+                // Newer work may have arrived since this dialog was drawn.
+                if (!replaceNewer && (staleRef.current || hasNewerSavedWorkspace())) {
+                  staleRef.current = true;
+                  setStaleWorkspace(true);
+                  return;
+                }
                 try {
                   const restored = restoreWorkspaceBackup(dialog.raw);
                   const current =
@@ -1299,6 +1822,8 @@ export default function App() {
                   setActiveId(current.id);
                   setSavingBlocked(false);
                   setStorageWarning(null);
+                  staleRef.current = false;
+                  setStaleWorkspace(false);
                   setRole('incoming');
                   setLanguage(current.participantLanguages.incoming);
                   setScope(null);
@@ -1320,7 +1845,7 @@ export default function App() {
                   setError('');
                   setToast('Workspace restored from the validated backup.');
                 } catch (cause) {
-                  setError(messageOf(cause));
+                  fail(messageOf(cause));
                 }
               }}
             >
@@ -1343,6 +1868,10 @@ export default function App() {
               type="button"
               className="button danger-button"
               onClick={() => {
+                if (blockIfStale()) {
+                  closeDialog();
+                  return;
+                }
                 const deleted = active;
                 const remaining = workspaceRef.current.filter(
                   (handover) => handover.id !== active.id,

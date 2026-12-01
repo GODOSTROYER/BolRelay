@@ -1,6 +1,6 @@
 # Validation and evidence
 
-BolRelay is an experimental handover aid. It compares stated actions with recorded instructions. A match does not establish that an instruction is factually correct, that a person understands every implication, or that the work was completed.
+Vakya is an experimental handover aid. It compares stated actions with recorded instructions. A match does not establish that an instruction is factually correct, that a person understands every implication, or that the work was completed.
 
 ## Evidence boundaries
 
@@ -62,8 +62,8 @@ Capture and speech-output tests use controlled browser-API doubles to exercise f
 
 Verified on 17 November 2026 with Node.js 24 and Playwright Chromium:
 
-- Code: [`6e95b8770086a8c3a8ffdfb3d88bf961d161ebf0`](https://github.com/GODOSTROYER/BolRelay/commit/6e95b8770086a8c3a8ffdfb3d88bf961d161ebf0), published on `main` through [PR #1](https://github.com/GODOSTROYER/BolRelay/pull/1).
-- Final passing run: [44083662840](https://github.com/GODOSTROYER/BolRelay/actions/runs/44083662840), job `134040396010`.
+- Code: [`6e95b8770086a8c3a8ffdfb3d88bf961d161ebf0`](https://github.com/GODOSTROYER/vakya-hackathon/commit/6e95b8770086a8c3a8ffdfb3d88bf961d161ebf0), published on `main` through [PR #1](https://github.com/GODOSTROYER/vakya-hackathon/pull/1).
+- Final passing run: [44083662840](https://github.com/GODOSTROYER/vakya-hackathon/actions/runs/44083662840), job `134040396010`.
 - Browser artifact: `14327478454`, named `browser-verification-evidence`, with the workflow's seven-day retention. The artifact ZIP digest is `sha256:381a8f6dba39b8b683c5d2db381e2ccc4264eaf790812e184512ed1bee29643c`.
 
 | Check                 | Observed result                           | Scope                                                                                                                                                                                                |
@@ -74,18 +74,46 @@ Verified on 17 November 2026 with Node.js 24 and Playwright Chromium:
 | Production HTTP smoke | Passed; **zero external model calls**     | Actual Node entry point, HTML/assets, headers, health/status, disabled model path, methods, and unknown API routes                                                                                   |
 | Chromium              | **28 passed**, no failed or skipped cases | Complete UI flows, selective rechecks, fresh-board creation, language persistence, synthetic recording finalization/storage/replay, workspace backup/restore, keyboard behavior, and visual evidence |
 
-The first repair-wave run [44082633358](https://github.com/GODOSTROYER/BolRelay/actions/runs/44082633358), at code `aa725b4d399b4ca63b204f01cb0c98b2b7ca15b5`, also passed 202 tests and 28 browser cases. Visual inspection of its twelve distinct screenshots found one usability gap: users without a matching speech voice had to leave the guide to read the current plan. The final code adds a localized expandable text fallback, corrects singular English units, and extends existing browser cases to exercise and capture that fallback.
+The first repair-wave run [44082633358](https://github.com/GODOSTROYER/vakya-hackathon/actions/runs/44082633358), at code `aa725b4d399b4ca63b204f01cb0c98b2b7ca15b5`, also passed 202 tests and 28 browser cases. Visual inspection of its twelve distinct screenshots found one usability gap: users without a matching speech voice had to leave the guide to read the current plan. The final code adds a localized expandable text fallback, corrects singular English units, and extends existing browser cases to exercise and capture that fallback.
 
 The final artifact contains **thirteen distinct PNG views**: six full-board states at desktop/390px/320px; desktop and 390px draft review; desktop and 390px guided repair; Hindi and Marathi recipient views at 390px; and the expanded instruction fallback at 390px. All twelve predecessor images were inspected. The seven changed/new final images were inspected directly; SHA-256 comparison confirmed that the remaining six are byte-for-byte identical to the inspected predecessors. Review found readable native-script text, usable wrapping, the correct selective-revision states, and an accessible text alternative within the guide. Narrow-screen assertions also passed without horizontal overflow. These are browser viewport checks, not physical-device tests or a complete accessibility audit.
 
 The local connected browser was unavailable in this environment, so rendered verification and the production HTTP smoke test ran in GitHub Actions. Real microphone quality, speech-provider recognition, actual synthesized audio, live model quality, and worker benefit remain unverified. The mock audio case uses synthetic audio to check application wiring; no recorded worker session or provider benchmark is implied. The earlier results below remain a historical record of the earlier code.
 
+## Checklist verification wave (18 November 2026)
+
+This wave addressed the remaining verification checklist in [BUILD_PROGRESS.md](BUILD_PROGRESS.md). Every code item was first reproduced as a failing test. Changes were reviewed adversarially in four rounds by independent reviewers who ran their own probes; each round's confirmed findings were fixed and re-verified. Representative defects found and fixed:
+
+- "thirty eight parcels", "एकशे आठ" (108) and a second clock phrase ("…तीन बजे के बाद शाम आठ बजे…") were read as a quantity of 8.
+- "Send all parcels except J1" was read as an instruction for J1; a second prerequisite ("…and payment is received") was dropped.
+- Hindi/Marathi negations (न भेजें, थांबवू नका, नहीँ, नाय) and English "no longer hold" were read as the positive action.
+- A model claim could borrow a time or quantity from another item's clause; the planned owner decided which owner could be heard.
+- Approvals made under earlier parser rules survived reload; a stale tab silently overwrote a newer revision and handover.
+- Short clarification answers looped; later, "8 PM" answered "How many?" and "address doesn't need to be confirmed" became "address confirmed".
+
+Structural safeguards added: a closed-world check (any word the rules cannot account for makes the clause uncertain), a count accepted only next to its item or unit, a model guard that treats every local issue as blocking and compares every field, revalidation at every trust boundary (rules version 6), compare-and-set browser saves, and a full-restatement rule for short answers after unexplained wording.
+
+Verified locally on 18 November 2026 (Node.js 22, Playwright Chromium) at the merged branch head:
+
+| Check                 | Result                                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| TypeScript            | Passed                                                                                                       |
+| Vitest                | **1,071 passed** across 31 files                                                                             |
+| Production bundle     | Passed                                                                                                       |
+| Production HTTP smoke | Passed; zero external model calls                                                                            |
+| Chromium              | **59 passed**                                                                                                |
+| Held-out evaluation   | 0/94 safety failures; 32/97 cases strict, 50/97 lenient; 62/123 false alarms (`npx tsx eval/heldout/run.ts`) |
+
+The same checks passed in GitHub Actions on [pull request #2](https://github.com/GODOSTROYER/vakya-hackathon/pull/2) ([run 44349160534](https://github.com/GODOSTROYER/vakya-hackathon/actions/runs/44349160534)). The held-out set was written by an AI model from the specification without reading the parser; one case (a Hindi completed-work statement) informed a fix and is no longer unseen. It is not native-speaker labelling. Baseline on the original code was 4/94 safety failures and 63/123 false alarms.
+
+Remaining limits: the rule grammar is not closed (each review round found new phrasing classes; unrecognised wording now falls to uncertainty, but combinations of individually supported words can still change meaning); about half of correct held-out read-backs are flagged; Devanagari and Latin spellings of the same owner name do not match; mobile behaviour was verified only in viewport emulation; microphone capture, speech recognition, live model quality and worker benefit remain unmeasured.
+
 ## Earlier execution record
 
 Verified on 17 November 2026 in the private repository's GitHub Actions runner, using Node.js 24 and Playwright Chromium:
 
-- Code commit: [`54f5f4f15584b629fdff043b0a47ff96f68932ad`](https://github.com/GODOSTROYER/BolRelay/commit/54f5f4f15584b629fdff043b0a47ff96f68932ad).
-- Complete passing run: [44003041257](https://github.com/GODOSTROYER/BolRelay/actions/runs/44003041257).
+- Code commit: [`54f5f4f15584b629fdff043b0a47ff96f68932ad`](https://github.com/GODOSTROYER/vakya-hackathon/commit/54f5f4f15584b629fdff043b0a47ff96f68932ad).
+- Complete passing run: [44003041257](https://github.com/GODOSTROYER/vakya-hackathon/actions/runs/44003041257).
 - Job: `133771558186`; browser evidence artifact: `14292229969` (`browser-verification-evidence`). Artifacts follow the workflow's seven-day retention policy.
 
 | Check                     | Observed result                    | Scope                                                                                                                                                               |
@@ -104,7 +132,7 @@ The browser cases exercise the complete discrepancy → correction → confirmat
 
 The visual cases generated six PNGs: initial and selectively revised desktop states at 1536 × 1024, plus initial and confirmed full-page states at 390 × 844 and 320 × 740. Their assertions check title, meaningful page content, framework error overlays, page console health, state transitions, and narrow-screen horizontal overflow. These are browser viewport checks, not tests on physical mobile hardware.
 
-All six images from [run 44002650762](https://github.com/GODOSTROYER/BolRelay/actions/runs/44002650762), artifact `14292967347`, were visually inspected, with the desktop compared against the design concept. Review confirmed readable typography, complete desktop/narrow layouts, the selective J1 state, corrected clipping of the inactive skip link, and the mobile toast's usable width. The final passing run uses identical application/runtime files; only a test selector changed between those runs. Its artifact was downloaded and verified, and SHA-256 comparison confirmed that all six final PNGs are byte-for-byte identical to the inspected images. The visual review therefore applies to the final passing build.
+All six images from [run 44002650762](https://github.com/GODOSTROYER/vakya-hackathon/actions/runs/44002650762), artifact `14292967347`, were visually inspected, with the desktop compared against the design concept. Review confirmed readable typography, complete desktop/narrow layouts, the selective J1 state, corrected clipping of the inactive skip link, and the mobile toast's usable width. The final passing run uses identical application/runtime files; only a test selector changed between those runs. Its artifact was downloaded and verified, and SHA-256 comparison confirmed that all six final PNGs are byte-for-byte identical to the inspected images. The visual review therefore applies to the final passing build.
 
 ### Environment and remaining limits
 

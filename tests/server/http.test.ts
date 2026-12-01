@@ -31,19 +31,14 @@ afterAll(async () => {
 });
 beforeEach(() => {
   vi.unstubAllEnvs();
-  for (const key of [
-    'BOLRELAY_MODEL_URL',
-    'BOLRELAY_MODEL',
-    'BOLRELAY_MODEL_API_KEY',
-    'BOLRELAY_ACCESS_TOKEN',
-  ])
+  for (const key of ['VAKYA_MODEL_URL', 'VAKYA_MODEL', 'VAKYA_MODEL_API_KEY', 'VAKYA_ACCESS_TOKEN'])
     vi.stubEnv(key, '');
 });
 
 function configure() {
-  vi.stubEnv('BOLRELAY_MODEL_URL', 'https://example.com/v1/chat/completions');
-  vi.stubEnv('BOLRELAY_MODEL', 'test-model');
-  vi.stubEnv('BOLRELAY_ACCESS_TOKEN', 'test-only-token-with-24-characters');
+  vi.stubEnv('VAKYA_MODEL_URL', 'https://example.com/v1/chat/completions');
+  vi.stubEnv('VAKYA_MODEL', 'test-model');
+  vi.stubEnv('VAKYA_ACCESS_TOKEN', 'test-only-token-with-24-characters');
 }
 
 describe('API policy and input guards', () => {

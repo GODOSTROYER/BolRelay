@@ -1,29 +1,35 @@
 :root {
   font-family:
-    Inter,
+    'Manrope Variable',
+    'Noto Sans Devanagari Variable',
     -apple-system,
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  color: #24272d;
-  background: #f5f6f8;
+  color: #222622;
+  background: #f8f7f3;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  font-weight: 400;
+  font-weight: 450;
   font-size: 16px;
   line-height: 1.55;
-  --accent: #e96225;
-  --accent-hover: #d65219;
-  --accent-soft: #fff0e8;
-  --ink: #202328;
-  --muted: #70757f;
-  --border: #dfe2e7;
-  --green: #0a8a69;
+  --accent: #b4411d;
+  --accent-hover: #9d3814;
+  --accent-soft: #fff0e6;
+  --ink: #222622;
+  --muted: #59645b;
+  --border: #dedfd8;
+  --green: #22654e;
   --green-soft: #e6f5ef;
   --amber: #925411;
   --amber-soft: #fff6e5;
-  --radius: 13px;
+  --radius: 20px;
+  --focus: #8d381b;
+  --focus-on-dark: #f2ca8e;
+  --surface: #fffefd;
+  --surface-quiet: #f1f1eb;
+  --surface-dark: #222923;
 }
 * {
   box-sizing: border-box;
@@ -63,7 +69,7 @@ input:focus-visible,
 textarea:focus-visible,
 summary:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid #ef9b75;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 input,
@@ -171,7 +177,12 @@ strong {
   line-height: 1.2;
 }
 .brand svg {
-  color: #fb7b3d;
+  flex: none;
+  width: 40px;
+  height: auto;
+}
+.vakya-mark-danda {
+  fill: #fb7b3d;
 }
 .brand-note {
   font-size: 14px;
@@ -446,9 +457,14 @@ strong {
   color: #77808d;
   flex-shrink: 0;
 }
-.icon-button:hover {
+.icon-button:hover:not(:disabled) {
   background: #edf0f3;
   color: #333;
+}
+.icon-button:disabled {
+  color: #949b91;
+  background: #eeeee8;
+  box-shadow: none;
 }
 .text-button {
   background: transparent;
@@ -591,12 +607,12 @@ strong {
   font-size: 13px;
   line-height: 1.5;
   font-weight: 600;
-  color: #7b818b;
+  color: #59635b;
   border-radius: 7px 7px 0 0;
 }
 .role-tabs button[aria-selected='true'] {
   background: #fff2eb;
-  color: #d65b25;
+  color: #a53c19;
   border-bottom-color: #e86b35;
 }
 .role-tabs button:hover {
@@ -695,12 +711,12 @@ strong {
   transition: border-color 0.15s;
 }
 .composer textarea::placeholder {
-  color: #7b8793;
+  color: #626d65;
 }
 .composer textarea:focus {
-  border-color: #e78d62;
-  outline: 3px solid #fae7dd;
-  outline-offset: 0;
+  border-color: var(--focus);
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 .composer-actions {
   display: flex;
@@ -716,7 +732,7 @@ strong {
 .capture-note {
   font-size: 12px;
   line-height: 1.7;
-  color: #717b88;
+  color: #596651;
   margin-top: 12px;
 }
 .examples {
@@ -754,6 +770,11 @@ strong {
   border: 1px solid #ead6b4;
   border-radius: 6px;
   margin-bottom: 10px;
+}
+.scope-note [data-testid='scope-question'] {
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 600;
 }
 .scope-note button {
   display: grid;
@@ -1144,7 +1165,7 @@ strong {
   display: flex;
   gap: 8px;
   padding: 1px 2px;
-  color: #707c8a;
+  color: #59645b;
   font-size: 12px;
 }
 .workspace-note > svg {
@@ -1160,7 +1181,7 @@ strong {
   background: transparent;
   padding: 0;
   margin-left: 4px;
-  color: #8a7767;
+  color: #6d5c48;
   font-size: 12px;
   display: inline-flex;
   align-items: center;
@@ -1172,7 +1193,7 @@ strong {
   display: flex;
   align-items: center;
   gap: 14px;
-  color: #7c8896;
+  color: #5e695c;
   font-size: 12px;
   padding: 24px 0 20px;
   margin-top: 9px;
@@ -1186,7 +1207,7 @@ strong {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #8993a0;
+  color: #626d65;
   font-size: 12px;
   margin-left: auto;
   background: transparent;
@@ -1330,12 +1351,12 @@ strong {
   font-size: 14px;
 }
 .field input::placeholder {
-  color: #b1b6bd;
+  color: #68726a;
 }
 .field input:focus {
-  outline: 2px solid #fae6dc;
-  outline-offset: 0;
-  border-color: #df9b78;
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-color: var(--focus);
 }
 .field-help {
   display: block;
@@ -1392,7 +1413,7 @@ strong {
 }
 .new-items-heading span {
   font-size: 12px;
-  color: #7b8793;
+  color: #626d65;
 }
 .new-items {
   display: grid;
@@ -1485,7 +1506,7 @@ strong {
 }
 .settings-section > p {
   font-size: 13px;
-  color: #838d99;
+  color: var(--muted);
   margin-bottom: 9px;
   line-height: 1.9;
 }
@@ -1514,7 +1535,7 @@ strong {
 }
 .mode-option small {
   font-size: 12px;
-  color: #74808b;
+  color: var(--muted);
   line-height: 1.75;
   display: block;
   margin-top: 4px;
@@ -1736,7 +1757,7 @@ strong {
     gap: 8px;
   }
   .brand svg {
-    width: 30px;
+    width: 35px;
   }
   .main-content {
     padding: 27px 25px 0;
@@ -1884,7 +1905,7 @@ strong {
     font-size: 32px;
   }
   .brand svg {
-    width: 34px;
+    width: 40px;
   }
   .page-header {
     margin-bottom: 20px;
@@ -2843,5 +2864,89 @@ strong {
   }
   .modal-actions .button {
     white-space: normal;
+  }
+}
+
+/* Mobile recipient flow: keep the current question and its next action on screen. */
+.recipient-guide {
+  scroll-margin-top: 12px;
+}
+.guide-heading h2:focus {
+  outline: none;
+}
+.guide-heading h2:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+/* Without a matching voice, say so once instead of under every listen button. */
+.recipient-guide:has(> .spoken-control > .field-help) .guide-actions .spoken-control > .field-help {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .main-content.is-guided .steps {
+    display: none;
+  }
+  .main-content.is-guided .page-header {
+    margin-bottom: 14px;
+  }
+  .main-content.is-guided .workspace-view-toggle {
+    margin: 0 0 12px;
+  }
+  .main-content.is-guided ~ .toast {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+  }
+  .guided-workspace .composer {
+    padding-top: 12px;
+  }
+  .guided-workspace .role-tabs {
+    margin-top: 0;
+  }
+  /* Reserve the sticky bar and any on-screen keyboard when the field scrolls into view. */
+  .guided-workspace .composer textarea {
+    scroll-margin-bottom: calc(84px + var(--keyboard-inset, 0px));
+  }
+  .guided-workspace .composer {
+    margin-bottom: var(--keyboard-inset, 0px);
+  }
+  .guided-workspace .participant-row {
+    margin: 12px 0 10px;
+  }
+  .guided-workspace .composer textarea {
+    min-height: 112px;
+  }
+  .guided-workspace .recipient-guide {
+    padding-block: 15px;
+  }
+  .guided-workspace .guide-heading {
+    margin-bottom: 10px;
+  }
+  .guided-workspace .guide-current {
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+  .guided-workspace .recipient-guide > .field-help {
+    margin-top: 10px;
+  }
+  /* Record and check stay reachable above the safe area and on-screen keyboard. */
+  .guided-workspace .composer-actions {
+    position: sticky;
+    bottom: var(--keyboard-inset, 0px);
+    z-index: 5;
+    margin-inline: -8px;
+    padding: 10px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+    box-shadow: 0 -1px 0 var(--border);
+  }
+  /* With little room above an on-screen keyboard, pinned actions would cover the
+     field being typed in; they follow the field instead, Check right below it. */
+  :root[data-short-viewport] .guided-workspace .composer:focus-within .composer-actions {
+    position: static;
+    box-shadow: none;
+  }
+  :root[data-short-viewport] .guided-workspace .composer textarea {
+    scroll-margin-bottom: calc(8px + var(--keyboard-inset, 0px));
   }
 }

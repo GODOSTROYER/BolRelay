@@ -1,0 +1,421 @@
+/* This dialog reserves space for its actions; only its content scrolls.
+   The shared Modal and its focus/notice handling stay unchanged. */
+.modal-backdrop:has(.spoken-handover) {
+  top: var(--spoken-viewport-top, 0px);
+  bottom: auto;
+  height: var(--spoken-viewport-height, 100dvh);
+  padding: 24px;
+  overflow: hidden;
+}
+.modal:has(> .spoken-handover) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--spoken-viewport-height, 100dvh) - 48px);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fdfcf9;
+}
+.modal:has(> .spoken-handover) > .modal-heading {
+  flex: 0 0 auto;
+  gap: 18px;
+  margin: 0;
+  padding: 22px 22px 14px;
+}
+.modal:has(> .spoken-handover) > .modal-heading h2 {
+  font-size: 23px;
+  line-height: 1.25;
+  letter-spacing: -0.6px;
+}
+.modal:has(> .spoken-handover) > .modal-heading p {
+  max-width: 54ch;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.modal:has(> .spoken-handover) > .modal-heading .icon-button {
+  flex-shrink: 0;
+}
+.modal:has(> .spoken-handover) > div:nth-child(2) {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 180px;
+  padding-inline: 22px;
+  overflow-y: auto;
+}
+.modal:has(> .spoken-handover) > div:nth-child(2):empty {
+  display: none;
+}
+.spoken-handover {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.spoken-handover-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 22px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 16px;
+}
+.spoken-handover-body input,
+.spoken-handover-body textarea,
+.spoken-handover-body summary,
+.spoken-handover-body .inline-error {
+  scroll-margin-block: 16px;
+}
+.spoken-handover .draft-languages {
+  gap: 7px;
+  margin: 0 0 16px;
+}
+.spoken-handover .draft-languages .button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.spoken-handover .draft-languages .language-selected {
+  background: #fff0df;
+  border-color: #c68d6f;
+  color: #913d22;
+}
+.spoken-review-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 11px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.spoken-review-topline > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fff0d3;
+  color: #78501d;
+  font-size: 11px;
+  font-weight: 650;
+}
+.spoken-review-topline > strong[data-reviewed='true'] {
+  background: #e6eedf;
+  color: #3f6033;
+}
+.spoken-handover .spoken-draft-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.spoken-review-item {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #f7f5ed;
+}
+.spoken-review-item-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px 10px;
+}
+.spoken-review-item-heading h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.spoken-review-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #e8eedf;
+  color: #425736;
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 650;
+}
+.spoken-review-item[data-action='hold'] .spoken-review-action {
+  background: #ffedc7;
+  color: #80501b;
+}
+.spoken-review-action svg {
+  flex-shrink: 0;
+}
+.spoken-handover .spoken-review-quantity {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 10px 0 0;
+  color: var(--ink);
+}
+.spoken-review-quantity > svg {
+  align-self: center;
+  flex-shrink: 0;
+  color: #67735d;
+  stroke-width: 1.6;
+}
+.spoken-handover .spoken-review-quantity > strong {
+  color: var(--ink);
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.spoken-review-quantity > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.spoken-review-facts {
+  display: grid;
+  gap: 5px;
+  margin-top: 9px;
+}
+.spoken-handover .spoken-review-facts p {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  color: #475343;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.spoken-review-facts svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.spoken-review-audio {
+  margin-bottom: 12px;
+}
+.spoken-review-audio .spoken-control .button {
+  min-height: 38px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.spoken-review-audio .spoken-control .field-help {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.spoken-review-source {
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #faf9f5;
+}
+.spoken-review-source > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding-block: 10px;
+  color: #46523f;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+.spoken-review-source > summary::-webkit-details-marker {
+  display: none;
+}
+.spoken-review-source > summary > span {
+  flex: 1;
+}
+.spoken-review-source > summary > svg {
+  flex-shrink: 0;
+}
+.spoken-review-source > summary > svg:last-child {
+  transition: transform 160ms ease;
+}
+.spoken-review-source[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.spoken-review-source > blockquote {
+  margin: 2px 0 12px;
+  padding: 0 0 0 11px;
+  border-left: 2px solid #c2cbb8;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.spoken-review-source > .field-help {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.spoken-handover .review-attestation {
+  gap: 10px;
+  margin-top: 13px;
+  padding: 12px;
+  border: 1px solid #ead9c4;
+  border-radius: 12px;
+  background: #fff2e2;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.spoken-handover .review-attestation input {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.spoken-handover .draft-metadata {
+  margin-top: 10px;
+}
+.spoken-handover .draft-metadata > summary {
+  min-height: 38px;
+  padding-block: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.spoken-handover .draft-metadata[open] > summary {
+  margin-bottom: 10px;
+}
+.spoken-handover .draft-metadata .field {
+  margin-bottom: 13px;
+}
+.spoken-handover .draft-metadata .field input {
+  min-height: 44px;
+}
+.spoken-handover .field textarea {
+  min-height: 150px;
+  background: #fffefa;
+  border-color: #bfc7b8;
+  border-radius: 12px;
+}
+.spoken-handover .capture-note {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.spoken-capture-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 4px;
+}
+.spoken-capture-secondary .text-button {
+  min-height: 44px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+.spoken-handover .spoken-handover-footer {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  background: #fdfcf9;
+}
+.spoken-handover-footer .button {
+  min-height: 44px;
+  min-width: 0;
+  gap: 7px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: normal;
+}
+.spoken-handover-footer .button > svg {
+  flex-shrink: 0;
+}
+.spoken-handover summary:focus-visible,
+.spoken-handover .review-attestation input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .modal-backdrop:has(.spoken-handover) {
+    padding: 12px;
+  }
+  .modal:has(> .spoken-handover) {
+    max-height: calc(var(--spoken-viewport-height, 100dvh) - 24px);
+  }
+  .modal:has(> .spoken-handover) > .modal-heading {
+    gap: 12px;
+    padding: 18px 17px 13px;
+  }
+  .modal:has(> .spoken-handover) > .modal-heading h2 {
+    font-size: 21px;
+    line-height: 1.25;
+  }
+  .modal:has(> .spoken-handover) > .modal-heading p {
+    margin-top: 7px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .modal:has(> .spoken-handover) > div:nth-child(2) {
+    padding-inline: 17px;
+  }
+  .spoken-handover-body {
+    padding: 0 17px 13px;
+  }
+  .spoken-handover .draft-languages {
+    margin-bottom: 13px;
+  }
+  .spoken-handover .spoken-draft-items {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .spoken-review-item {
+    padding: 12px;
+  }
+  .spoken-review-item-heading h3 {
+    font-size: 14px;
+  }
+  .spoken-handover .spoken-review-quantity {
+    margin-top: 6px;
+  }
+  .spoken-handover .spoken-review-quantity > strong {
+    font-size: 23px;
+  }
+  .spoken-review-facts {
+    margin-top: 6px;
+  }
+  .spoken-handover .spoken-handover-footer {
+    gap: 8px;
+    padding: 12px 17px max(12px, env(safe-area-inset-bottom));
+  }
+  .spoken-handover > .spoken-handover-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+  }
+  .spoken-handover-footer .button {
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spoken-review-source > summary > svg:last-child {
+    transition: none;
+  }
+}

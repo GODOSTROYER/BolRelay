@@ -43,8 +43,8 @@ describe('model configuration boundary', () => {
     expect(modelConfiguration({ OPENAI_API_KEY: 'unrelated' })).toBeNull();
     expect(
       modelConfiguration({
-        BOLRELAY_MODEL_URL: 'https://example.com/v1/chat/completions',
-        BOLRELAY_MODEL: 'model',
+        VAKYA_MODEL_URL: 'https://example.com/v1/chat/completions',
+        VAKYA_MODEL: 'model',
       }),
     ).toBeNull();
   });
@@ -56,9 +56,9 @@ describe('model configuration boundary', () => {
     ]) {
       expect(
         modelConfiguration({
-          BOLRELAY_MODEL_URL: endpoint,
-          BOLRELAY_MODEL: 'chosen',
-          BOLRELAY_ACCESS_TOKEN: 'test-token-with-at-least-24-characters',
+          VAKYA_MODEL_URL: endpoint,
+          VAKYA_MODEL: 'chosen',
+          VAKYA_ACCESS_TOKEN: 'test-token-with-at-least-24-characters',
         }),
       ).toBeNull();
     }
@@ -66,9 +66,9 @@ describe('model configuration boundary', () => {
   it('allows an explicit loopback model without a paid-provider key', () => {
     expect(
       modelConfiguration({
-        BOLRELAY_MODEL_URL: 'http://127.0.0.1:11434/v1/chat/completions',
-        BOLRELAY_MODEL: 'local-model',
-        BOLRELAY_ACCESS_TOKEN: 'test-token-with-at-least-24-characters',
+        VAKYA_MODEL_URL: 'http://127.0.0.1:11434/v1/chat/completions',
+        VAKYA_MODEL: 'local-model',
+        VAKYA_ACCESS_TOKEN: 'test-token-with-at-least-24-characters',
       })?.model,
     ).toBe('local-model');
   });
@@ -247,7 +247,7 @@ describe('model extraction boundary', () => {
       const body = output();
       body.claims[0].evidenceQuote = source;
       expect(() => validateModelOutput(body, { ...input(), text: source })).toThrow(
-        /ambiguity|conflicting/,
+        /ambiguity|conflicting|quantity is not supported/,
       );
     },
   );

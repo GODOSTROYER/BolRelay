@@ -1,0 +1,18 @@
+services:
+  vakya:
+    build: .
+    ports:
+      - '${APP_PORT:-3000}:3000'
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      VAKYA_PHONE_DB_PATH: /app/.vakya/phone.sqlite
+    volumes:
+      - phone-data:/app/.vakya
+    init: true
+
+volumes:
+  phone-data:

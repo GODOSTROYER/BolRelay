@@ -22,7 +22,7 @@ async function confirmCurrentItems(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle(/BolRelay/i);
+  await expect(page).toHaveTitle(/Vakya/i);
   await expect(page.getByTestId('incoming-transcript')).toBeVisible();
 });
 
@@ -55,7 +55,7 @@ test('reports an omitted group without turning it into an explicit contradiction
     name: 'fresh-handover.json',
     mimeType: 'application/json',
     buffer: Buffer.from(
-      JSON.stringify({ format: 'bolrelay-handover', version: 1, handover: createDemoHandover() }),
+      JSON.stringify({ format: 'vakya-handover', version: 1, handover: createDemoHandover() }),
     ),
   });
   await expect(page.getByTestId('item-J1')).toHaveAttribute('data-status', 'omission');
@@ -111,7 +111,7 @@ test('reapplying unchanged outgoing text preserves current confirmations and kee
   await confirmCurrentItems(page);
   const countOutgoing = () =>
     page.evaluate(() => {
-      const workspace = JSON.parse(localStorage.getItem('bolrelay.workspace.v1')!);
+      const workspace = JSON.parse(localStorage.getItem('vakya.workspace.v1')!);
       return workspace.handovers
         .find((handover: { id: string }) => handover.id === workspace.activeId)
         .utterances.filter((utterance: { role: string }) => utterance.role === 'outgoing')
@@ -198,12 +198,12 @@ test('creates and checks a custom handover rather than only the seeded example',
 
 test('preserves malformed saved data and exposes deliberate recovery', async ({ page }) => {
   const original = '{malformed workspace: original';
-  await page.evaluate((value) => localStorage.setItem('bolrelay.workspace.v1', value), original);
+  await page.evaluate((value) => localStorage.setItem('vakya.workspace.v1', value), original);
   await page.reload();
   await expect(page.getByTestId('storage-warning')).toBeVisible();
   await expect(page.getByTestId('reset-storage')).toBeVisible();
   await expect(page.getByTestId('incoming-transcript')).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('bolrelay.workspace.v1'))).toBe(original);
+  expect(await page.evaluate(() => localStorage.getItem('vakya.workspace.v1'))).toBe(original);
 });
 
 test('keeps mobile navigation and language selection usable by keyboard', async ({ page }) => {
@@ -227,7 +227,7 @@ test('keeps mobile navigation and language selection usable by keyboard', async 
   await expect(toggle).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  const firstLink = navigation.getByRole('link', { name: 'BolRelay', exact: true });
+  const firstLink = navigation.getByRole('link', { name: 'Vakya', exact: true });
   const settings = navigation.getByRole('button', { name: 'Settings & privacy', exact: true });
   await expect(firstLink).toBeFocused();
   await page.keyboard.press('Shift+Tab');
@@ -302,7 +302,8 @@ test('keeps the typed workflow available when microphone permission is denied (m
 
 test('does not apply a delayed outgoing interpretation to a different handover (mocked model)', async ({
   page,
-}) => {
+}, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/api/status', (route) =>
     route.fulfill({
       contentType: 'application/json',
@@ -320,6 +321,7 @@ test('does not apply a delayed outgoing interpretation to a different handover (
   await page
     .getByLabel('Application access token', { exact: true })
     .fill('synthetic-test-token-not-a-real-secret');
+  await page.screenshot({ path: testInfo.outputPath('settings-privacy-synthetic-model.png') });
   await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
 
   let release!: () => void;
@@ -340,17 +342,38 @@ test('does not apply a delayed outgoing interpretation to a different handover (
 
   try {
     const previousId = await page.evaluate(
-      () => JSON.parse(localStorage.getItem('bolrelay.workspace.v1')!).activeId as string,
+      () => JSON.parse(localStorage.getItem('vakya.workspace.v1')!).activeId as string,
     );
     await page.getByRole('tab', { name: 'Outgoing instructions', exact: true }).click();
     await page.getByTestId('outgoing-transcript').fill('Send nine Nagpur parcels after 3 pm.');
     await page.getByTestId('review-instructions').click();
     await requestStarted;
+    await expect(page.getByTestId('review-instructions')).toContainText('Reviewing instructions');
+    await expect(page.getByTestId('review-instructions')).toBeDisabled();
+    await expect(page.getByTestId('check-progress')).toContainText('Reviewing instructions');
+    const record = page.getByTestId('record-voice');
+    const edit = page.getByTestId('edit-NAGPUR');
+    await expect(record).toBeDisabled();
+    await expect(edit).toBeDisabled();
+    // Disabled input affordances should look inactive and not gain hover feedback.
+    const appearance = (control: typeof record) =>
+      control.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return [style.color, style.backgroundColor, style.boxShadow];
+      });
+    const beforeHover = { record: await appearance(record), edit: await appearance(edit) };
+    expect(beforeHover.record[1]).not.toBe('rgb(255, 255, 255)');
+    expect(beforeHover.edit[1]).not.toBe('rgba(0, 0, 0, 0)');
+    await record.hover({ force: true });
+    expect(await appearance(record)).toEqual(beforeHover.record);
+    await edit.hover({ force: true });
+    expect(await appearance(edit)).toEqual(beforeHover.edit);
+    await page.screenshot({ path: testInfo.outputPath('reviewing-instructions-desktop.png') });
     await page.getByTestId('load-demo').click();
     await expect
       .poll(() =>
         page.evaluate(
-          () => JSON.parse(localStorage.getItem('bolrelay.workspace.v1')!).activeId as string,
+          () => JSON.parse(localStorage.getItem('vakya.workspace.v1')!).activeId as string,
         ),
       )
       .not.toBe(previousId);

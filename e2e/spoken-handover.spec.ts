@@ -25,7 +25,7 @@ async function readback(page: Page, text: string) {
 }
 async function activeState(page: Page): Promise<HandoverState> {
   return page.evaluate(() => {
-    const workspace = JSON.parse(localStorage.getItem('bolrelay.workspace.v1')!);
+    const workspace = JSON.parse(localStorage.getItem('vakya.workspace.v1')!);
     return workspace.handovers.find((state: { id: string }) => state.id === workspace.activeId);
   });
 }
@@ -166,7 +166,11 @@ for (const language of [
         .getByRole('button', { name: language.label, exact: true })
         .click();
       await page.getByTestId('new-spoken-instructions').fill(language.transcript);
-      await page.getByTestId('review-new-instructions').click();
+      await page.getByTestId('review-new-instructions').focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('dialog').locator('#dialog-title')).toBeFocused();
+      await expect(page.getByTestId('create-spoken-handover')).toBeInViewport({ ratio: 1 });
+      await screenshot(page, testInfo, 'draft-review-' + language.code + '-390x844.png', false);
       await createFromReviewedDraft(page);
       await expect(page.getByTestId('recipient-guide')).toContainText(language.question);
       expect((await activeState(page)).participantLanguages).toEqual({
@@ -210,10 +214,21 @@ for (const viewport of [
       await page.setViewportSize(viewport);
       const errors = watchErrors(page);
       await page.goto('/');
-      await expect(page).toHaveTitle(/BolRelay/);
+      await expect(page).toHaveTitle(/Vakya/);
       await openDraft(page);
       await expect(page.getByTestId('spoken-draft-preview')).toBeVisible();
       await expect(page.getByTestId('create-spoken-handover')).toBeDisabled();
+      await expect(page.getByTestId('create-spoken-handover')).toBeInViewport({ ratio: 1 });
+      await expect(
+        page.getByRole('button', { name: 'Edit the words', exact: true }),
+      ).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId('spoken-draft-preview')).toContainText('From 4 PM');
+      await expect(page.getByTestId('spoken-draft-preview')).toContainText(
+        'Until address confirmed',
+      );
+      await expect(page.getByRole('dialog').locator('#dialog-description')).not.toContainText(
+        'One named item group per sentence',
+      );
       await expect(page.locator('vite-error-overlay')).toHaveCount(0);
       await screenshot(
         page,
@@ -250,3 +265,118 @@ for (const viewport of [
     },
   );
 }
+
+test('spoken review keeps original words and unobscured actions in a reduced viewport', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.getByTestId('new-handover').click();
+  const record = page.getByRole('button', { name: 'Record new instructions', exact: true });
+  const review = page.getByTestId('review-new-instructions');
+  await expect(record).toHaveClass(/button-primary/);
+  await expect(review).toBeDisabled();
+  await page.getByTestId('new-spoken-instructions').fill(instruction);
+  await expect(record).not.toHaveClass(/button-primary/);
+  await expect(review).toHaveClass(/button-primary/);
+  await review.focus();
+  await page.keyboard.press('Enter');
+  const reviewHeading = page.getByRole('heading', {
+    name: 'Review the proposed handover',
+    exact: true,
+  });
+  await expect(reviewHeading).toBeFocused();
+  await expect(reviewHeading).toHaveAttribute('tabindex', '-1');
+  await expect(reviewHeading).toBeInViewport({ ratio: 1 });
+  await screenshot(page, testInfo, 'draft-review-keyboard-390x844.png', false);
+  const source = page.getByTestId('spoken-review-source');
+  await source.locator('summary').click();
+  await expect(source.locator('blockquote')).toHaveText(instruction);
+  await expect(page.getByTestId('create-spoken-handover')).toBeDisabled();
+  await source.locator('summary').click();
+  await page.getByTestId('attest-new-instructions').check();
+  await expect(page.getByTestId('spoken-review-status')).toHaveText('Reviewed');
+
+  await page.locator('.draft-metadata > summary').click();
+  // A smaller visible viewport exercises the same layout constraint as an open
+  // mobile keyboard; it does not claim to emulate a device's keyboard itself.
+  await page.setViewportSize({ width: 390, height: 480 });
+  const name = page.getByRole('dialog').getByLabel('Handover name', { exact: true });
+  await name.fill('Evening dispatch');
+  await expect(name).toBeFocused();
+  await expect(name).toBeInViewport({ ratio: 1 });
+  const create = page.getByTestId('create-spoken-handover');
+  await expect(create).toBeEnabled();
+  await expect(create).toBeInViewport({ ratio: 1 });
+  expect(
+    await create.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      return hit === element || (hit !== null && element.contains(hit));
+    }),
+  ).toBe(true);
+  const content = await page.getByTestId('spoken-handover-body').boundingBox();
+  const footer = await page.getByTestId('spoken-handover-footer').boundingBox();
+  expect(content).not.toBeNull();
+  expect(footer).not.toBeNull();
+  expect(content!.y + content!.height).toBeLessThanOrEqual(footer!.y + 1);
+  await screenshot(page, testInfo, 'draft-review-reduced-390x480.png', false);
+
+  await page.getByRole('button', { name: 'Edit the words', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  const originalWords = page.getByTestId('new-spoken-instructions');
+  await expect(originalWords).toBeFocused();
+  await expect(originalWords).toHaveValue(instruction);
+  await expect(originalWords).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('spoken-draft-preview')).toHaveCount(0);
+  const captureBody = await page.getByTestId('spoken-handover-body').boundingBox();
+  const field = await originalWords.boundingBox();
+  expect(captureBody).not.toBeNull();
+  expect(field).not.toBeNull();
+  expect(field!.y).toBeGreaterThanOrEqual(captureBody!.y);
+  expect(field!.y + field!.height).toBeLessThanOrEqual(captureBody!.y + captureBody!.height);
+
+  for (const width of [390, 320]) {
+    if (width === 320) await page.setViewportSize({ width, height: 480 });
+    await expect(review).toBeEnabled();
+    await expect(record).toBeInViewport({ ratio: 1 });
+    await expect(review).toBeInViewport({ ratio: 1 });
+    const captureFooter = await page.getByTestId('spoken-handover-footer').boundingBox();
+    const captureContent = await page.getByTestId('spoken-handover-body').boundingBox();
+    const reviewTarget = await review.boundingBox();
+    expect(captureFooter).not.toBeNull();
+    expect(captureContent).not.toBeNull();
+    expect(reviewTarget).not.toBeNull();
+    expect(captureContent!.y + captureContent!.height).toBeLessThanOrEqual(captureFooter!.y + 1);
+    expect(reviewTarget!.y).toBeGreaterThanOrEqual(captureFooter!.y);
+    expect(reviewTarget!.y + reviewTarget!.height).toBeLessThanOrEqual(
+      captureFooter!.y + captureFooter!.height,
+    );
+    expect(reviewTarget!.height).toBeGreaterThanOrEqual(44);
+    expect(reviewTarget!.width).toBeGreaterThanOrEqual(44);
+    expect(
+      await review.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        // Check the center and each inset corner so partial clipping cannot pass.
+        return [
+          [0.1, 0.1],
+          [0.9, 0.1],
+          [0.5, 0.5],
+          [0.1, 0.9],
+          [0.9, 0.9],
+        ].every(([x, y]) => {
+          const hit = document.elementFromPoint(rect.x + rect.width * x, rect.y + rect.height * y);
+          return hit === element || (hit !== null && element.contains(hit));
+        });
+      }),
+    ).toBe(true);
+    await screenshot(page, testInfo, `draft-edit-keyboard-${width}x480.png`, false);
+  }
+  await review.focus();
+  await page.keyboard.press('Enter');
+  await expect(reviewHeading).toBeFocused();
+  await expect(page.getByTestId('spoken-draft-preview')).toContainText('Pune');
+  await expect(page.getByTestId('create-spoken-handover')).toBeDisabled();
+  expect(errors).toEqual([]);
+});

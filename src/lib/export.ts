@@ -7,7 +7,7 @@ export const MAX_HANDOVER_FILE_BYTES = 32_000_000;
 
 export function handoverExport(state: HandoverState) {
   return {
-    format: 'bolrelay-handover',
+    format: 'vakya-handover',
     version: 1,
     exportedAt: new Date().toISOString(),
     notice:
@@ -22,13 +22,14 @@ export function exportHandover(state: HandoverState): void {
   const url = URL.createObjectURL(new Blob([serialized], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `bolrelay-${state.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60)}.json`;
+  a.download = `vakya-${state.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function serializeHandoverExport(state: HandoverState): string {
-  const serialized = JSON.stringify(handoverExport(restoreHandover(state)));
+  // In-memory state was already revalidated when it entered memory; only check it.
+  const serialized = JSON.stringify(handoverExport(restoreHandover(state, { revalidate: false })));
   if (new TextEncoder().encode(serialized).byteLength > MAX_HANDOVER_FILE_BYTES)
     throw new Error(
       'This handover exceeds the 32 MB backup limit. Export smaller handovers before adding more history.',
@@ -38,7 +39,7 @@ export function serializeHandoverExport(state: HandoverState): string {
 
 export async function importHandover(file: File): Promise<HandoverState> {
   if (file.size > MAX_HANDOVER_FILE_BYTES)
-    throw new Error('Choose a BolRelay JSON export no larger than 32 MB.');
+    throw new Error('Choose a Vakya JSON export no larger than 32 MB.');
   let data: unknown;
   try {
     data = JSON.parse(await file.text());
@@ -49,12 +50,12 @@ export async function importHandover(file: File): Promise<HandoverState> {
     !data ||
     typeof data !== 'object' ||
     !('format' in data) ||
-    data.format !== 'bolrelay-handover' ||
+    data.format !== 'vakya-handover' ||
     !('version' in data) ||
     data.version !== 1 ||
     !('handover' in data)
   ) {
-    throw new Error('Choose a version 1 BolRelay handover export.');
+    throw new Error('Choose a version 1 Vakya handover export.');
   }
   const result = handoverStateSchema.safeParse(data.handover);
   if (!result.success)
@@ -62,7 +63,8 @@ export async function importHandover(file: File): Promise<HandoverState> {
       'This export has invalid or inconsistent handover data. The current workspace has not changed.',
     );
   try {
-    return restoreHandover(result.data);
+    // A file from outside this browser: its model stamps are not trusted.
+    return restoreHandover(result.data, { origin: 'import' });
   } catch {
     throw new Error(
       'This export contains inconsistent history or confirmations. The current workspace has not changed.',
@@ -83,7 +85,7 @@ export function printHandover(state: HandoverState): void {
   win.opener = null;
   const comparisons = compareHandover(state);
   win.document
-    .write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BolRelay handover</title><style>
+    .write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Vakya handover</title><style>
     body{font:15px/1.6 system-ui,sans-serif;color:#1f2926;max-width:1000px;margin:40px auto;padding:0 24px}h1{font-size:30px}table{border-collapse:collapse;width:100%;margin:24px 0}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #ddd;vertical-align:top}th{font-size:12px}small{color:#555}.note{padding:12px;background:#f2f5f3}@media print{button{display:none}body{margin:0;max-width:none}}
     </style></head><body><h1>${html(state.title)}</h1><p>${html(state.outgoingName)} → ${html(state.incomingName)}</p>
     <small>Exported ${html(new Date().toLocaleString())}. Local times as entered; no timezone inferred.</small>

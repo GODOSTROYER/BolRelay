@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { extractionRequestSchema, extractWithModel, modelConfiguration } from './model.ts';
+import { phoneRuntime } from './phone/runtime.ts';
 
 const MAX_BODY = 64 * 1024;
 const budget = { resetAt: 0, count: 0, running: 0 };
@@ -39,6 +40,7 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
 export async function handleApi(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
   const path = (req.url ?? '/').split('?')[0];
   if (!path.startsWith('/api/')) return false;
+  if (path.startsWith('/api/phone/')) return phoneRuntime().handle(req, res);
   if (path === '/api/status' || path === '/api/health') {
     if (req.method !== 'GET') {
       res.setHeader('Allow', 'GET');
@@ -66,7 +68,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse): Prom
   }
   const config = modelConfiguration();
   if (!config) {
-    json(res, 503, { error: 'Model extraction is not configured. Local rules remain available.' });
+    json(res, 503, { error: 'Model extraction: key not set. Local rules remain available.' });
     return true;
   }
   if (!authorized(req.headers.authorization, config.accessToken)) {

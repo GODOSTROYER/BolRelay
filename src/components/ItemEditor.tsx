@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Plus, Trash2 } from 'lucide-react';
+import { Box, Check, Hand, LockKeyhole, Plus, Trash2, Truck } from 'lucide-react';
 import type {
   CreateHandoverInput,
   HandoverItem,
@@ -15,6 +15,7 @@ const ACTIONS: { value: WorkAction; label: string }[] = [
   { value: 'pack', label: 'Pack' },
   { value: 'collect', label: 'Collect' },
 ];
+const actionIcons = { dispatch: Truck, hold: LockKeyhole, pack: Box, collect: Hand };
 
 function ActionChoice({
   value,
@@ -25,16 +26,20 @@ function ActionChoice({
 }) {
   return (
     <div className="action-choice" role="group" aria-label="Required action">
-      {ACTIONS.map((action) => (
-        <button
-          type="button"
-          key={action.value}
-          aria-pressed={value === action.value}
-          onClick={() => onChange(action.value)}
-        >
-          {action.label}
-        </button>
-      ))}
+      {ACTIONS.map((action) => {
+        const Icon = actionIcons[action.value];
+        return (
+          <button
+            type="button"
+            key={action.value}
+            aria-pressed={value === action.value}
+            onClick={() => onChange(action.value)}
+          >
+            <Icon size={16} aria-hidden="true" />
+            {action.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

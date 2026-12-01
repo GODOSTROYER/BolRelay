@@ -1,12 +1,34 @@
-# BolRelay
+# Vakya
 
 **Clear handovers. Shared understanding.**
 
-BolRelay checks whether a worker’s independently stated next actions match a work handover. It catches differences in items, quantities, units, actions, times, prerequisites, and ownership, asks for a targeted read-back, and reopens affected confirmations when instructions change.
+Vakya checks whether a worker’s independently stated next actions match a work handover. It catches differences in items, quantities, units, actions, times, prerequisites, and ownership, asks for a targeted read-back, and reopens affected confirmations when instructions change.
 
 The first version focuses on a small dispatch desk. It is a working, single-browser prototype with an optional server-side model extraction adapter. The default local-rule workflow requires no API key.
 
-## Run locally
+## Start with the example
+
+The **Board** opens with a checked synthetic mistake: two parcels should stay on hold, but the receiver says they will send all ten. Two visual lanes compare **8 dispatch + 2 hold** with the checked **10 dispatch**. Exact source and receiver words are available under **Original words**. **Fill corrected example** fills the real editor; **Check reply** runs the check, and confirmation remains a separate action. After confirmation, **Try an instruction change** opens the existing J1 change review.
+
+**Phone** opens a separate workspace for Vobiz calls and typed rehearsal. Switching channels keeps the typed draft and current phone session; leaving the board stops browser recording and playback. See [the judge walkthrough and UI rationale](docs/UI_JUDGE_FLOW.md).
+
+## Experimental Vobiz phone channel
+
+This test branch adds a persistent phone-session service and a **Phone handover** panel: requested Vobiz calls, a per-session inbound route, selectable Sarvam or Gnani speech, explicit acknowledgment, and guarded application of results to the browser board. The phone service checks a reviewed snapshot of one to three instructions; the existing browser workspace remains local.
+
+Start with `docker compose up --build` and open `http://localhost:3000`. With no credentials, use the explicitly labelled typed rehearsal. Live calling requires server configuration and an explicit call action. Set `VAKYA_PHONE_SPEECH_PROVIDER` to `sarvam` (default) or `gnani` to select both live-phone recognition and synthesis; only the selected provider's key is required. **Actual PSTN, Sarvam, or Gnani operation has not yet been verified for this branch.**
+
+See [Vobiz setup and testing](docs/VOBIZ_TESTING.md) for the full workflow, supported scope and live-test steps, and [the comparative assessment](docs/VOBIZ_COMPARISON.md) for evidence and limitations.
+
+## Start with one command (Docker)
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:3000`. No `.env` file and no API key are needed: the complete handover workflow runs on local rules. Optional features show **key not set** until their variables (listed in `.env.example`) are set.
+
+## Run locally without Docker
 
 Use Node.js 24 (see `.nvmrc`).
 
@@ -44,6 +66,9 @@ The production server defaults to `http://127.0.0.1:3000`. It reads `.env.local`
 - Browser persistence, activity history, structured JSON export/import, and print output.
 - Whole-workspace backup and validated preview before replacement, including restoration of multiple handovers and participant languages. Audio stays on the original device.
 - Deliberate recovery when saved browser data is corrupt or storage is unavailable.
+- Protection against stale browser tabs: saves are compare-and-set, an outdated tab is paused with a reload action, and restoring a backup over newer work needs a second confirmation.
+- Revalidation of saved approvals when the interpretation rules change: only items whose reading changed reopen. Imported model read-backs are always rechecked.
+- Short clarification answers ("8", "after 3 PM") complete only the detail that was asked, from the worker's own earlier statement; a bare "yes" never confirms.
 - Optional authenticated model extraction through a compatible chat/completions API. The model cannot approve or directly change the plan.
 
 ## Try the central demonstration
@@ -56,10 +81,10 @@ The example starts with the incoming person saying:
 
 > I will send all ten parcels after 3 PM.
 
-1. Inspect the two held Joshi items and their source evidence.
-2. Use **A correct read-back**, or enter: “I will send eight Nagpur parcels after 3 PM. I will hold two Joshi parcels until the address is confirmed.”
-3. Check the read-back and confirm the current items.
-4. Release **J1** after explicitly confirming its prerequisite.
+1. Inspect the visual plan comparison and the two held Joshi items. Open **Original words** to inspect the exact source evidence.
+2. Use **Fill corrected example**, or enter: “I will send eight Nagpur parcels after 3 PM. I will hold two Joshi parcels until the address is confirmed.” The shortcut fills the editor; it does not check or confirm anything.
+3. Choose **Check reply**, then **Review & confirm** and explicitly confirm the current items.
+4. Choose **Try an instruction change**, or use **Change to dispatch** on J1, and explicitly confirm its prerequisite.
 5. Observe that J1 needs a fresh read-back while J2 remains held and its valid confirmation is preserved.
 6. Enter “I will send one parcel J1.” for the targeted clarification, then confirm J1.
 
@@ -73,7 +98,7 @@ Capture waits for recording and recognition finalization before enabling submiss
 
 Playback uses browser text-to-speech and selects a voice in the chosen language. If no matching voice exists, the app explains the limitation and keeps the text available. It does not substitute English for Hindi or Marathi. Custom item names and free-text prerequisites are retained rather than represented as automatically translated. Navigation and settings are still predominantly English.
 
-The local parser is deliberately bounded. It is not a general language model, certified comprehension check, or measured speech-recognition benchmark. A “Matches” result means the extracted stated actions match the current structured plan; it does not prove that the person understood everything or performed the work.
+The local parser is deliberately bounded. Any word it cannot account for makes that statement uncertain rather than silently ignored, so it flags many correct read-backs for clarification. It is not a general language model, certified comprehension check, or measured speech-recognition benchmark. A “Matches” result means the extracted stated actions match the current structured plan; it does not prove that the person understood everything or performed the work.
 
 ### Optional model extraction
 
@@ -81,12 +106,12 @@ The server supports an explicitly selected OpenAI-compatible `/chat/completions`
 
 Configuration names are listed in `.env.example`:
 
-| Variable                 | Purpose                                                                                 |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| `BOLRELAY_MODEL_URL`     | Full HTTPS chat/completions URL; HTTP is allowed only for loopback local model servers  |
-| `BOLRELAY_MODEL`         | Model identifier supported by that selected server                                      |
-| `BOLRELAY_MODEL_API_KEY` | Provider credential, server-side only; optional for a local server that needs none      |
-| `BOLRELAY_ACCESS_TOKEN`  | Application access token of at least 24 characters; required to enable model extraction |
+| Variable              | Purpose                                                                                 |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `VAKYA_MODEL_URL`     | Full HTTPS chat/completions URL; HTTP is allowed only for loopback local model servers  |
+| `VAKYA_MODEL`         | Model identifier supported by that selected server                                      |
+| `VAKYA_MODEL_API_KEY` | Provider credential, server-side only; optional for a local server that needs none      |
+| `VAKYA_ACCESS_TOKEN`  | Application access token of at least 24 characters; required to enable model extraction |
 
 Configure credentials only through your local/deployment secret settings. Never commit them or put them in `VITE_*` variables. The operator enters the **application** token in Settings; the browser keeps it in memory only. Never enter the provider API key in the UI.
 
@@ -114,11 +139,19 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
+The held-out adversarial evaluation (`eval/heldout/`) is reported separately and never fails the build:
+
+```bash
+npm run eval
+```
+
+Set `E2E_PORT` to run browser tests on another port, for example when several checkouts test in parallel.
+
 An existing Chromium can be selected with `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. CI installs its own browser and runs the complete checks. Browser tests include real UI state transitions; microphone denial and delayed model responses are explicitly mocked. They do not establish real device transcription accuracy or live provider performance.
 
 See [validation status and scenarios](docs/VALIDATION.md) for exact executed results and limitations. The workflow saves browser evidence as an Actions artifact, without committing temporary screenshots or traces into source.
 
-See [the build checklist](docs/BUILD_PROGRESS.md) for completed repairs, open validation gates, and effort estimates.
+See [the handoff](docs/HANDOFF.md) for the current state, branches and next steps, and [the build checklist](docs/BUILD_PROGRESS.md) for completed repairs, open validation gates, and effort estimates.
 
 ## Project structure
 
@@ -133,9 +166,29 @@ See [the build checklist](docs/BUILD_PROGRESS.md) for completed repairs, open va
 
 See [architecture](docs/ARCHITECTURE.md) for state invariants and design decisions.
 
-## Competition preparation
+## Name and logo
 
-This is a preparatory prototype for the Scaler × Wispr event. The published schedule says a common Round 2 problem is released on 27 November 2026. Reconcile the final scope and eligibility of advance work with the released rules. This repository makes no claim of completed competition submission, real-user validation, or recorded Wispr Flow development usage.
+Vakya (वाक्य) means "sentence" or "utterance".
+
+The mark is a set of voice bars forming a V, followed by a danda (।). A danda ends a sentence, as a confirmation closes a handover. The mark's geometry is reused from the Vakya clinic-booking agent (GODOSTROYER/Vakya) and recoloured to this app's palette.
+
+This project is distinct from that agent, a separate clinic-booking phone agent by the same owner. They share a name and the mark's shape; see [references and attribution](docs/VOBIZ_TESTING.md#references-and-attribution) for what its Vobiz integration informed here.
+
+## Scaler × Wispr "India Runs on Voice"
+
+**The brief:** make a task people in India do today by typing, tapping or filling forms work by voice. In Vakya, the outgoing worker _speaks_ the handover and the incoming worker _speaks_ it back. Vakya checks that the two match and asks only about what differs. This replaces the written handover checklist and the "did you get that?" phone call.
+
+**Timeline:** the core engine, voice capture and tests were written on 17 November 2026, and interpretation safety work followed on 18 and 19 November. The phone channel and the current interface were built on 29 and 30 November. On 1 December the project was renamed to Vakya, the missing-key wording was changed and these notes were added. The commit history is unedited and shows these dates. See [the requirements and fit notes](docs/HACKATHON.md), written on 18 November.
+
+### How we built Vakya with Wispr Flow
+
+- **Prompting AI coding tools:** we dictated prompts to the coding assistant with Wispr Flow instead of typing them.
+- **Website and product content:** we dictated on-screen text and documentation.
+- **Planning notes:** we dictated bullet-point notes for features, edge cases and fixes.
+- **Coordinating the team:** we scheduled our working calls by dictation.
+- **Meetings:** we used Wispr Flow to take notes during our online meetings (Ayush and Arnav).
+
+This repository does not claim real-user validation; see the next section.
 
 ## Next validation priorities
 

@@ -10,3 +10,5 @@ playwright-report/
 *.log
 .DS_Store
 *.tsbuildinfo
+/.vakya/
+# Data directory used before the rename; may still hold private phone records.

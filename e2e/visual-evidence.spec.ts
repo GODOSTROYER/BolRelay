@@ -11,7 +11,7 @@ function watchConsole(page: Page) {
 }
 
 async function expectHealthyInitialPage(page: Page) {
-  await expect(page).toHaveTitle(/BolRelay/);
+  await expect(page).toHaveTitle(/Vakya/);
   await expect(page.getByRole('heading', { name: 'Dispatch handover', exact: true })).toBeVisible();
   await expect(page.getByTestId('incoming-transcript')).toBeVisible();
   await expect(page.getByTestId('item-NAGPUR')).toBeVisible();
