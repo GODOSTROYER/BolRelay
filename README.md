@@ -1,6 +1,6 @@
 # Vakya
 
-**Clear handovers. Shared understanding.**
+**Said. Said back. Checked.**
 
 Vakya checks whether a worker’s independently stated next actions match a work handover. It catches differences in items, quantities, units, actions, times, prerequisites, and ownership, asks for a targeted read-back, and reopens affected confirmations when instructions change.
 
@@ -14,9 +14,9 @@ The **Board** opens with a checked synthetic mistake: two parcels should stay on
 
 ## Experimental Vobiz phone channel
 
-This test branch adds a persistent phone-session service and a **Phone handover** panel: requested Vobiz calls, a per-session inbound route, selectable Sarvam or Gnani speech, explicit acknowledgment, and guarded application of results to the browser board. The phone service checks a reviewed snapshot of one to three instructions; the existing browser workspace remains local.
+Vakya also has a persistent phone-session service and a **Phone handover** panel: requested Vobiz calls, a per-session inbound route, selectable Sarvam or Gnani speech, explicit acknowledgment, and guarded application of results to the browser board. The phone service checks a reviewed snapshot of one to three instructions; the existing browser workspace remains local.
 
-Start with `docker compose up --build` and open `http://localhost:3000`. With no credentials, use the explicitly labelled typed rehearsal. Live calling requires server configuration and an explicit call action. Set `VAKYA_PHONE_SPEECH_PROVIDER` to `sarvam` (default) or `gnani` to select both live-phone recognition and synthesis; only the selected provider's key is required. **Actual PSTN, Sarvam, or Gnani operation has not yet been verified for this branch.**
+Start with `docker compose up --build` and open `http://localhost:3000`. With no credentials, use the explicitly labelled typed rehearsal. Live calling requires server configuration and an explicit call action. Set `VAKYA_PHONE_SPEECH_PROVIDER` to `sarvam` (default) or `gnani` to select both live-phone recognition and synthesis; only the selected provider's key is required. **Actual PSTN, Sarvam, or Gnani operation has not yet been verified.**
 
 See [Vobiz setup and testing](docs/VOBIZ_TESTING.md) for the full workflow, supported scope and live-test steps, and [the comparative assessment](docs/VOBIZ_COMPARISON.md) for evidence and limitations.
 
@@ -139,7 +139,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The held-out adversarial evaluation (`eval/heldout/`) is reported separately and never fails the build:
+Our own AI-written adversarial test set (`eval/heldout/`, 100 text cases written without reading the parser; one later informed a fix) is reported separately and never fails the build. Latest result: none of the 94 items that should not match was called a match; 62 of 123 correct items were also flagged. The set was not written or reviewed by native-speaking dispatchers, and it is not user validation.
 
 ```bash
 npm run eval
@@ -178,7 +178,7 @@ This project is distinct from that agent, a separate clinic-booking phone agent 
 
 **The brief:** make a task people in India do today by typing, tapping or filling forms work by voice. In Vakya, the outgoing worker _speaks_ the handover and the incoming worker _speaks_ it back. Vakya checks that the two match and asks only about what differs. This replaces the written handover checklist and the "did you get that?" phone call.
 
-**Timeline:** the core engine, voice capture and tests were written on 17 November 2026, and interpretation safety work followed on 18 and 19 November. The phone channel and the current interface were built on 29 and 30 November. On 1 December the project was renamed to Vakya, the missing-key wording was changed and these notes were added. The commit history is unedited and shows these dates. See [the requirements and fit notes](docs/HACKATHON.md), written on 18 November.
+**Timeline:** the core engine, voice capture and tests were written on 17 November 2026, and interpretation safety work followed on 18 and 19 November. The phone channel and the current interface were built on 30 November. On 1 December the project was renamed to Vakya, the missing-key wording was changed and these notes were added. The commit history is unedited and shows these dates. See [the requirements and fit notes](docs/HACKATHON.md), written on 18 November.
 
 ### How we built Vakya with Wispr Flow
 
