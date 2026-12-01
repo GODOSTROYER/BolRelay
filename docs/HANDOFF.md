@@ -2,6 +2,8 @@
 
 Updated 19 November 2026. Read this first to pick up the work.
 
+> **Status on 1 December 2026:** everything below except talk mode is now in `main` through [pull request #5](https://github.com/GODOSTROYER/vakya-hackathon/pull/5), together with the phone channel and the current interface (30 November, IST) and the rename to Vakya. The rest of this page is the 19 November snapshot, kept unchanged.
+
 ## Where everything is
 
 | What                      | Where                                                                                                                                                                                                                                                                                    |
