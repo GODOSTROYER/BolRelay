@@ -20,7 +20,15 @@ Start with `docker compose up --build` and open `http://localhost:3000`. With no
 
 See [Vobiz setup and testing](docs/VOBIZ_TESTING.md) for the full workflow, supported scope and live-test steps, and [the comparative assessment](docs/VOBIZ_COMPARISON.md) for evidence and limitations.
 
-## Run locally
+## Start with one command (Docker)
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:3000`. No `.env` file and no API key are needed: the complete handover workflow runs on local rules. Optional features show **key not set** until their variables (listed in `.env.example`) are set.
+
+## Run locally without Docker
 
 Use Node.js 24 (see `.nvmrc`).
 
@@ -166,9 +174,21 @@ The mark is a set of voice bars forming a V, followed by a danda (।). A danda 
 
 This project is distinct from that agent, a separate clinic-booking phone agent by the same owner. They share a name and the mark's shape; see [references and attribution](docs/VOBIZ_TESTING.md#references-and-attribution) for what its Vobiz integration informed here.
 
-## Competition preparation
+## Scaler × Wispr "India Runs on Voice"
 
-This is a preparatory prototype for **India Runs on Voice**, the Scaler × Wispr Flow hackathon. Round 2 gives every team the same problem statement on 27 November 2026, so this repository is Round 1 material and a kit of reusable parts, not a finished Round 2 entry. See [the requirements and fit notes](docs/HACKATHON.md). This repository makes no claim of completed competition submission, real-user validation, or recorded Wispr Flow development usage.
+**The brief:** make a task people in India do today by typing, tapping or filling forms work by voice. In Vakya, the outgoing worker _speaks_ the handover and the incoming worker _speaks_ it back. Vakya checks that the two match and asks only about what differs. This replaces the written handover checklist and the "did you get that?" phone call.
+
+**Timeline:** the core engine, voice capture and tests were written on 17 November 2026, and interpretation safety work followed on 18 and 19 November. The phone channel and the current interface were built on 29 and 30 November. On 1 December the project was renamed to Vakya, the missing-key wording was changed and these notes were added. The commit history is unedited and shows these dates. See [the requirements and fit notes](docs/HACKATHON.md), written on 18 November.
+
+### How we built Vakya with Wispr Flow
+
+- **Prompting AI coding tools:** we dictated prompts to the coding assistant with Wispr Flow instead of typing them.
+- **Website and product content:** we dictated on-screen text and documentation.
+- **Planning notes:** we dictated bullet-point notes for features, edge cases and fixes.
+- **Coordinating the team:** we scheduled our working calls by dictation.
+- **Meetings:** we used Wispr Flow to take notes during our online meetings (Ayush and Arnav).
+
+This repository does not claim real-user validation; see the next section.
 
 ## Next validation priorities
 
