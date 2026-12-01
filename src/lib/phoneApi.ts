@@ -1,7 +1,6 @@
-import { handoverStateSchema } from '../domain/schema.ts';
-import { compareHandover } from '../domain/engine.ts';
 import type { HandoverState } from '../domain/types.ts';
-import type { PhoneCapabilities, PhoneSession } from '../phone/types.ts';
+import { jsonObject as object, readSession, type JsonObject } from '../phone/session.ts';
+import type { PhoneCapabilities } from '../phone/types.ts';
 
 export interface AvailablePhoneCapabilities extends PhoneCapabilities {
   available: boolean;
@@ -20,50 +19,6 @@ export class PhoneApiError extends Error {
     super(message);
     this.name = 'PhoneApiError';
   }
-}
-
-type JsonObject = Record<string, unknown>;
-function object(value: unknown): JsonObject {
-  if (!value || typeof value !== 'object' || Array.isArray(value))
-    throw new Error('The phone service returned an invalid response.');
-  return value as JsonObject;
-}
-
-/** Validate transport data before it can be displayed or offered to the board. */
-function readSession(value: unknown): PhoneSession {
-  const entry = object(value);
-  const state = handoverStateSchema.parse(entry.state);
-  if (
-    typeof entry.id !== 'string' ||
-    !entry.id ||
-    !['rehearsal', 'live'].includes(String(entry.mode)) ||
-    !Number.isSafeInteger(entry.version) ||
-    Number(entry.version) < 1 ||
-    typeof entry.sourceInstructionKey !== 'string' ||
-    typeof entry.currentPrompt !== 'string' ||
-    !['ready', 'calling', 'connected', 'ended', 'failed'].includes(String(entry.status)) ||
-    !['pending', 'needs-clarification', 'awaiting-confirmation', 'confirmed'].includes(
-      String(entry.outcome),
-    ) ||
-    typeof entry.createdAt !== 'string' ||
-    typeof entry.updatedAt !== 'string' ||
-    !['en-IN', 'hi-IN', 'mr-IN'].includes(String(entry.language)) ||
-    !Array.isArray(entry.turns)
-  )
-    throw new Error('The phone service returned an invalid session.');
-  for (const value of entry.turns) {
-    const turn = object(value);
-    if (
-      typeof turn.id !== 'string' ||
-      typeof turn.text !== 'string' ||
-      !['agent', 'worker'].includes(String(turn.role)) ||
-      !['system', 'rehearsal', 'phone-asr'].includes(String(turn.source)) ||
-      typeof turn.at !== 'string' ||
-      !Number.isSafeInteger(turn.version)
-    )
-      throw new Error('The phone service returned an invalid transcript.');
-  }
-  return { ...entry, state, comparisons: compareHandover(state) } as unknown as PhoneSession;
 }
 
 async function request(
@@ -120,7 +75,7 @@ export async function getPhoneCapabilities(
         body.speechProvider === 'sarvam' || body.speechProvider === 'gnani'
           ? body.speechProvider
           : null,
-      rehearsalAvailable: body.rehearsalAvailable === true,
+      rehearsalAvailable: true,
       liveConfigured: body.liveConfigured === true,
       requiresToken: body.requiresToken === true,
       inboundNumber: typeof body.inboundNumber === 'string' ? body.inboundNumber : null,
@@ -137,7 +92,7 @@ export async function getPhoneCapabilities(
     if (signal?.aborted) throw cause;
     return {
       available: false,
-      rehearsalAvailable: false,
+      rehearsalAvailable: true,
       liveConfigured: false,
       requiresToken: true,
       inboundNumber: null,
@@ -146,25 +101,22 @@ export async function getPhoneCapabilities(
       missing: [],
       invalid: [],
       parser: 'local-rules',
-      reason: 'Phone service unavailable. You can still use the handover board below.',
+      reason: 'Live calling is unavailable right now. Typed rehearsal still works in this browser.',
     };
   }
 }
 
-export async function createPhoneSession(
-  state: HandoverState,
-  mode: 'rehearsal' | 'live',
-  token = '',
-) {
+/** Live calls only. Typed rehearsal runs in the browser; see src/phone/rehearsal.ts. */
+export async function createPhoneSession(state: HandoverState, token = '') {
   const body = await request('/sessions', {
     method: 'POST',
     token,
-    body: { state, mode, approved: true },
+    body: { state, mode: 'live', approved: true },
   });
   const session = readSession(body.session);
   if (typeof body.accessKey !== 'string' || !body.accessKey)
     throw new Error('The phone service did not return access to this session.');
-  return { session, access: { id: session.id, accessKey: body.accessKey } };
+  return { session, accessKey: body.accessKey };
 }
 
 export async function getPhoneSession(access: PhoneSessionAccess, signal?: AbortSignal) {
@@ -183,20 +135,6 @@ export async function publishPhoneInstructions(
     access,
     token,
     body: { state, expectedVersion, approved: true },
-  });
-  return readSession(body.session);
-}
-
-export async function submitPhoneRehearsal(
-  access: PhoneSessionAccess,
-  text: string,
-  expectedVersion: number,
-  utteranceId: string,
-) {
-  const body = await request(`/sessions/${encodeURIComponent(access.id)}/turn`, {
-    method: 'POST',
-    access,
-    body: { text, utteranceId, expectedVersion },
   });
   return readSession(body.session);
 }

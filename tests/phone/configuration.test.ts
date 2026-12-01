@@ -106,8 +106,17 @@ describe('environment-selected phone speech', () => {
     },
   );
 
-  it('does not claim Sarvam was selected when the status endpoint is unavailable', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
-    expect(await getPhoneCapabilities()).toMatchObject({ available: false, speechProvider: null });
+  it.each([
+    ['the network fails', () => Promise.reject(new Error('offline'))],
+    ['a static host returns a page', () => Promise.resolve(new Response('<!doctype html>'))],
+    ['the server fails', () => Promise.resolve(new Response('{}', { status: 500 }))],
+  ])('keeps typed rehearsal, and claims no live provider, when %s', async (_, respond) => {
+    vi.stubGlobal('fetch', vi.fn(respond));
+    expect(await getPhoneCapabilities()).toMatchObject({
+      available: false,
+      liveConfigured: false,
+      rehearsalAvailable: true,
+      speechProvider: null,
+    });
   });
 });

@@ -9,6 +9,7 @@ import type {
   WorkAction,
 } from './types.ts';
 import { allItemsMarker } from './markers.ts';
+import { NAME_SPELLINGS } from './nameSpellings.ts';
 
 /** Bounded local grammar. It never pretends to understand arbitrary conversation. */
 export const LOCAL_PARSER_LIMITATIONS = [
@@ -125,6 +126,51 @@ function normalizeUncached(text: string): string {
     .trim();
   for (const [pattern, form] of negationSpellings) value = value.replace(pattern, form);
   return value;
+}
+
+const spellingRows = NAME_SPELLINGS.map((row) => ({
+  row,
+  normalized: new Set(row.map(normalizeText)),
+}));
+/** The listed spellings of one whole name, or undefined when the name is not listed. */
+export function spellingsOf(name: string) {
+  const normal = normalizeText(name);
+  return spellingRows.find(({ normalized }) => normalized.has(normal));
+}
+
+/**
+ * The items without the spellings that `draft.ts` adds for a listed name. Returns the same
+ * array when no item has one.
+ */
+function withoutAddedSpellings(items: HandoverItem[]): HandoverItem[] {
+  let changed = false;
+  const plain = items.map((item) => {
+    const listed = spellingsOf(item.label);
+    if (!listed) return item;
+    const label = normalizeText(item.label);
+    const aliases = item.aliases.filter((alias) => {
+      const normal = normalizeText(alias);
+      return normal === label || !listed.normalized.has(normal);
+    });
+    if (aliases.length === item.aliases.length) return item;
+    changed = true;
+    return { ...item, aliases };
+  });
+  return changed ? plain : items;
+}
+
+/**
+ * Whether a clause says exactly one listed name of these items, in any spelling, and says it
+ * as the object: directly before its unit ("आठ नागपूर पार्सल", "नागपुर के पार्सल"). Elsewhere
+ * it may be the person sending ("जोशी दो पार्सल भेजेंगे") or a destination.
+ */
+function saysOneListedObject(normal: string, items: HandoverItem[]): boolean {
+  const listed = items.flatMap((item) => spellingsOf(item.label) ?? []);
+  const said = [...normal.matchAll(/[\p{L}\p{M}\p{N}]+/gu)].filter(([word]) =>
+    listed.some(({ normalized }) => normalized.has(word)),
+  );
+  const name = said[0];
+  return said.length === 1 && beforeUnit.test(normal.slice(name!.index + name![0].length));
 }
 
 const numericShort = new Map<string, string>();
@@ -380,6 +426,11 @@ const explicitNoCondition =
 const groupWord =
   /\b(?:all|both|rest|remaining|remainder|other|others|everything)\b|(?<![\p{L}\p{M}])(?:बाकी|बाकीचे|बाकीची|बाकीचा|सब|सभी|सारे|सर्व|सगळे|सगळी|उरलेले|उरलेली|उरलेला|इतर|दूसरा|दूसरे|दूसरी|दुसरा|दुसरे|दुसरी)(?![\p{L}\p{M}])/iu;
 const unitWords = String.raw`parcels?|packages?|boxes|box|cartons?|pieces?|pcs|पार्सल|पार्सल्स|पैकेट|पॅकेट|बॉक्स|कार्टन|नग|टुकडे|तुकडे`;
+
+const beforeUnit = new RegExp(
+  `^\\s+(?:(?:के|की|का|चे|ची|चा)\\s+)?(?:${unitWords})(?![\\p{L}\\p{M}\\p{N}])`,
+  'iu',
+);
 
 /**
  * An explicit ID next to a group word, or next to a shared name that is not attached to an
@@ -1264,6 +1315,7 @@ const MAX_CLAUSES = 200;
 export function parseTranscript(input: ParseTranscriptInput): ParsedTranscript {
   const text = input.text.trim();
   const utteranceId = input.utteranceId ?? `utterance-${crypto.randomUUID()}`;
+  const plainItems = withoutAddedSpellings(input.items);
   const scope = input.scopeItemIds
     ? input.items.filter((item) => input.scopeItemIds!.includes(item.id))
     : input.items;
@@ -1337,16 +1389,26 @@ export function parseTranscript(input: ParseTranscriptInput): ParsedTranscript {
     }
     const ownerReply =
       answerField === 'owner' && !actionFromText(normal)
-        ? ownerAnswer(span.text, input.items)
+        ? ownerAnswer(span.text, plainItems)
         : undefined;
     const fragment =
       !!answerField &&
       !actionFromText(normal) &&
       (!!ownerReply || isValueFragment(numeric, answerItem!, answerField));
-    const explicitIds = input.items
-      .filter((item) => hasToken(normal, item.id))
-      .map((item) => item.id);
-    if (impliedExclusion(normal, explicitIds, input.items)) {
+    // An added spelling only replaces the item's own name. Where the clause already names work
+    // another way (an item as written on the board, an ID, "all") or says another such name, it
+    // may be a person or a place ("Joshi parcels ... जोशी ला") and is not read as the item.
+    const items =
+      plainItems === input.items ||
+      !saysOneListedObject(normal, input.items) ||
+      allMarker.test(normal) ||
+      plainItems.some((item) =>
+        [item.id, item.label, ...item.aliases].some((name) => hasToken(normal, name)),
+      )
+        ? plainItems
+        : input.items;
+    const explicitIds = items.filter((item) => hasToken(normal, item.id)).map((item) => item.id);
+    if (impliedExclusion(normal, explicitIds, items)) {
       issue(
         'UNSUPPORTED_EXCLUSION',
         'This statement names an item together with a group it may be excluded from. Name each item and its action separately.',
@@ -1358,10 +1420,10 @@ export function parseTranscript(input: ParseTranscriptInput): ParsedTranscript {
     }
     // An explicit ID narrows a name it shares ("Joshi J1" is not J2), but must not hide a
     // different item named in the same clause; otherwise that item's facts attach to the ID.
-    const explicitNames = input.items
+    const explicitNames = items
       .filter((item) => explicitIds.includes(item.id))
       .flatMap((item) => [item.label, ...item.aliases].map(normalizeText));
-    let targets = input.items.filter(
+    let targets = items.filter(
       (item) =>
         explicitIds.includes(item.id) ||
         [item.label, ...item.aliases].some(
@@ -1371,8 +1433,8 @@ export function parseTranscript(input: ParseTranscriptInput): ParsedTranscript {
     );
     // "All 8" answering a one-item question counts that item; it never reaches others.
     const globalReference = targets.length === 0 && !fragment && allMarker.test(normal);
-    if (globalReference) targets = input.items;
-    if (unknownIdentifier(normal, input.items)) {
+    if (globalReference) targets = items;
+    if (unknownIdentifier(normal, items)) {
       issue(
         'UNKNOWN_OBJECT_IDENTIFIER',
         'An explicit item identifier is not on this board. Name the intended item; the selected scope cannot replace a different ID.',
@@ -1494,7 +1556,7 @@ export function parseTranscript(input: ParseTranscriptInput): ParsedTranscript {
       !valueReply &&
       !speaker &&
       otherPersonSpeech(numeric) &&
-      !statedOwner(span.text, input.items).owner
+      !statedOwner(span.text, plainItems).owner
     )
       uncertain(
         'owner',
@@ -1637,7 +1699,7 @@ export function parseTranscript(input: ParseTranscriptInput): ParsedTranscript {
     let quantityText = clock.cleaned;
     for (const span of [...otherTimes].sort((a, b) => b.start - a.start))
       quantityText = `${quantityText.slice(0, span.start)} ${quantityText.slice(span.end)}`;
-    const names = input.items.flatMap((item) => [
+    const names = items.flatMap((item) => [
       item.id,
       ...[item.label, ...item.aliases].filter((name) => /\d/.test(normalizeNumbers(name))),
     ]);
@@ -1650,7 +1712,7 @@ export function parseTranscript(input: ParseTranscriptInput): ParsedTranscript {
     // A count is read only next to its item or unit ("eight Nagpur parcels", "J1 one
     // parcel"), or as the value of a short answer ("8", "send 8"). "Nagpur parcels to 8
     // shops", "from bay 8" or "item 8 Nagpur parcels" leave the count open.
-    if (quantity !== undefined && !valueReply && !anchoredQuantity(quantityText, input.items)) {
+    if (quantity !== undefined && !valueReply && !anchoredQuantity(quantityText, items)) {
       quantity = undefined;
       uncertain(
         'quantity',
@@ -1800,7 +1862,8 @@ export function parseTranscript(input: ParseTranscriptInput): ParsedTranscript {
       );
     }
 
-    const heardOwner = statedOwner(span.text, input.items);
+    // Added spellings never hide a person: "जोशी will send ..." still names an owner.
+    const heardOwner = statedOwner(span.text, plainItems);
     if (heardOwner.ambiguous)
       uncertain(
         'owner',
@@ -1835,7 +1898,7 @@ export function parseTranscript(input: ParseTranscriptInput): ParsedTranscript {
     if (!fragment && !addressExtra) {
       const leftover = unexplainedWords({
         text: timeFree,
-        items: input.items,
+        items,
         owner,
         conditionTail,
         addressCondition: condition === 'address confirmed',
@@ -1853,7 +1916,7 @@ export function parseTranscript(input: ParseTranscriptInput): ParsedTranscript {
         const at = timeFree.indexOf(leftover[0]!);
         // A person named on the board but not in supported owner phrasing ("Tell Ravi …").
         const ownerWords = new Set(
-          input.items.flatMap((item) => (item.owner ? normalizeText(item.owner).split(' ') : [])),
+          items.flatMap((item) => (item.owner ? normalizeText(item.owner).split(' ') : [])),
         );
         const words = leftover.slice(0, 4).map((word) => word.slice(0, 24));
         uncertain(

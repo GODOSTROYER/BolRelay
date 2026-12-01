@@ -1,5 +1,11 @@
 import { createHandover, restoreHandover } from './engine.ts';
-import { canonicalUnit, normalizeNumbers, parseTranscript } from './parser.ts';
+import {
+  canonicalUnit,
+  normalizeNumbers,
+  normalizeText,
+  parseTranscript,
+  spellingsOf,
+} from './parser.ts';
 import { stampInterpretation } from './rulesVersion.ts';
 import type {
   CreateHandoverInput,
@@ -25,6 +31,20 @@ const boundaries =
   /^(?:after|before|until|unless|once|when|at|and|or|but|now|immediately|send|dispatch|hold|keep|pack|collect|ship|release|बजे|वाजता|वाजल्यानंतर|नंतर|बाद|भेजना|भेजो|भेजें|भेज|पाठवा|पाठवेन|रोक|रखना|रखो|ठेवा|थांबवा|पता|पत्ता|पत्त्याची|दोपहर|दुपार|दुपारी|शाम|सकाळी|सकाळ|सुबह|रात)$/iu;
 const connectors = /^(?:to|for|the|of|के|की|को|का|चे|ची|ला)$/iu;
 
+/**
+ * The label and, for a listed name, its other spellings. Spellings are added only when the
+ * whole label is that name and the instruction says the name exactly once, in any spelling.
+ * A name said twice could be two items ("Nashik" and "नासिक"), part of a longer label
+ * ("Nagpur East") or a person ("Joshi will send ..."); those keep the exact label only.
+ */
+function aliasesFor(label: string, instructionWords: readonly string[]): string[] {
+  const name = normalizeText(label);
+  const match = spellingsOf(name);
+  if (!match || instructionWords.filter((word) => match.normalized.has(word)).length !== 1)
+    return [label];
+  return [label, ...match.row.filter((spelling) => normalizeText(spelling) !== name)];
+}
+
 /** Bounded identity discovery, followed by the same conservative statement parser.
  * No catalog answers exist at creation time. Never promote a partial draft.
  */
@@ -46,6 +66,7 @@ export function draftInstructions(text: string, language: Language): Instruction
     return { ...draft, problems: [{ code: 'too_many' }] };
   const candidates: HandoverItem[] = [];
   const known = new Set<string>();
+  const instructionWords = normalizeText(original).match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
   sentences.forEach((sentence, index) => {
     // A new catalog has no established grouping or allocation. Do not turn an
     // object list, exception, or multiple parcel IDs into one guessed object.
@@ -111,7 +132,7 @@ export function draftInstructions(text: string, language: Language): Instruction
     candidates.push({
       id,
       label,
-      aliases: [label],
+      aliases: aliasesFor(label, instructionWords),
       quantity: 1,
       unit: canonicalUnit(tokens[unitIndex]!),
       action: 'pack',

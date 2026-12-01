@@ -32,15 +32,18 @@ import {
   preparePhoneInbound,
   publishPhoneInstructions,
   startPhoneCall,
-  submitPhoneRehearsal,
   type AvailablePhoneCapabilities,
   type PhoneSessionAccess,
 } from '../lib/phoneApi';
+import { Rehearsal } from '../phone/rehearsal';
 import { instructionKey, type PhoneMode, type PhoneSession, type PhoneTurn } from '../phone/types';
 import '../phone/phone.css';
 
 const STORAGE_PREFIX = 'vakya.phone-session.v1:';
-interface SavedSession extends PhoneSessionAccess {
+interface SessionAccess extends PhoneSessionAccess {
+  mode: PhoneMode;
+}
+interface SavedSession extends SessionAccess {
   handoverId: string;
   boardUpdatedAt: string;
 }
@@ -53,7 +56,7 @@ function savedSession(handoverId: string): SavedSession | null {
       typeof value.id === 'string' &&
       typeof value.accessKey === 'string' &&
       typeof value.boardUpdatedAt === 'string'
-      ? value
+      ? { ...value, mode: value.mode === 'rehearsal' ? 'rehearsal' : 'live' }
       : null;
   } catch {
     return null;
@@ -79,6 +82,9 @@ const sourceNames: Record<PhoneTurn['source'], string> = {
   rehearsal: 'Typed rehearsal · no audio',
   'phone-asr': 'Original recognized words',
 };
+const NOT_KEPT = 'The session works now, but this browser cannot keep it after a reload.';
+const SESSION_LOST = 'This phone session is no longer available. Start a new session to continue.';
+const REHEARSAL_LOST = 'This rehearsal could not be restored. Start a new session to continue.';
 const errorMessage = (cause: unknown) =>
   cause instanceof Error ? cause.message : 'The phone request did not finish.';
 
@@ -174,8 +180,12 @@ export function PhoneHandoverPanel({
   disabled?: boolean;
 }) {
   const [saved] = useState(() => savedSession(state.id));
-  const [access, setAccess] = useState<PhoneSessionAccess | null>(saved);
-  const [session, setSession] = useState<PhoneSession | null>(null);
+  const [rehearsal] = useState(() => new Rehearsal(state.id));
+  const [restored] = useState(() =>
+    saved?.mode === 'rehearsal' ? (rehearsal.store.get(saved.id) ?? null) : null,
+  );
+  const [access, setAccess] = useState<SessionAccess | null>(saved);
+  const [session, setSession] = useState<PhoneSession | null>(restored);
   const [boardUpdatedAt, setBoardUpdatedAt] = useState(saved?.boardUpdatedAt ?? '');
   const [capabilities, setCapabilities] = useState<AvailablePhoneCapabilities | null>(null);
   const [mode, setMode] = useState<PhoneMode>('rehearsal');
@@ -185,9 +195,11 @@ export function PhoneHandoverPanel({
   const [consent, setConsent] = useState(false);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(!!saved);
+  const [loading, setLoading] = useState(saved?.mode === 'live');
   const [error, setError] = useState('');
   const [pollError, setPollError] = useState('');
+  // A lost session cannot accept replies or calls. Its last result stays readable.
+  const [lost, setLost] = useState(saved?.mode === 'rehearsal' && !restored ? REHEARSAL_LOST : '');
   const [notice, setNotice] = useState('');
   const [appliedResult, setAppliedResult] = useState<string | null>(null);
   const [inbound, setInbound] = useState<{ answerUrl: string; method: 'POST' } | null>(null);
@@ -268,6 +280,7 @@ export function PhoneHandoverPanel({
                 .join(' ')
             : promptExcerpt;
   const showNextAction = !!(
+    lost ||
     stale ||
     localWorkChanged ||
     pollError ||
@@ -276,27 +289,29 @@ export function PhoneHandoverPanel({
     session?.status === 'ended' ||
     (session?.mode === 'live' && ['ready', 'calling'].includes(session.status))
   );
-  const nextAction = stale
-    ? 'Review and publish the updated instructions before continuing.'
-    : localWorkChanged
-      ? 'Start a new session from the latest board before applying a result.'
-      : pollError
-        ? 'Wait for session updates to resume before applying this result.'
-        : session?.outcome === 'confirmed'
-          ? appliedResult === resultKey
-            ? 'This check is applied. Return to the handover board to review it.'
-            : 'Review the checked plan, then apply this result to the handover board.'
-          : session?.status === 'failed'
-            ? 'Review the error before starting another call or rehearsal.'
-            : session?.status === 'ended'
-              ? 'This session ended without a confirmed plan. Start again when ready.'
-              : session?.mode === 'live' && session.status === 'ready'
-                ? 'Enter the expected receiver’s number and consent, then start the call.'
-                : session?.status === 'calling'
-                  ? 'Waiting for the receiver to answer. The call has not connected yet.'
-                  : session?.outcome === 'awaiting-confirmation'
-                    ? 'The receiver must give the explicit confirmation requested below.'
-                    : 'Explain the complete short plan, including quantities, timing and holds.';
+  const nextAction = lost
+    ? 'The last result is shown below. Start a new session to continue.'
+    : stale
+      ? 'Review and publish the updated instructions before continuing.'
+      : localWorkChanged
+        ? 'Start a new session from the latest board before applying a result.'
+        : pollError
+          ? 'Wait for session updates to resume before applying this result.'
+          : session?.outcome === 'confirmed'
+            ? appliedResult === resultKey
+              ? 'This check is applied. Return to the handover board to review it.'
+              : 'Review the checked plan, then apply this result to the handover board.'
+            : session?.status === 'failed'
+              ? 'Review the error before starting another call or rehearsal.'
+              : session?.status === 'ended'
+                ? 'This session ended without a confirmed plan. Start again when ready.'
+                : session?.mode === 'live' && session.status === 'ready'
+                  ? 'Enter the expected receiver’s number and consent, then start the call.'
+                  : session?.status === 'calling'
+                    ? 'Waiting for the receiver to answer. The call has not connected yet.'
+                    : session?.outcome === 'awaiting-confirmation'
+                      ? 'The receiver must give the explicit confirmation requested below.'
+                      : 'Explain the complete short plan, including quantities, timing and holds.';
 
   const accept = useCallback(
     (next: PhoneSession) => {
@@ -358,7 +373,8 @@ export function PhoneHandoverPanel({
   }, []);
 
   useEffect(() => {
-    if (!access) return;
+    // Typed rehearsal has no server session, so there is nothing to poll.
+    if (access?.mode !== 'live') return;
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
     const controller = new AbortController();
@@ -373,15 +389,17 @@ export function PhoneHandoverPanel({
             timer = setTimeout(poll, 2500);
             return;
           }
+          // A rehearsal saved by an earlier release lived on the server. It cannot continue here.
+          if (next.mode !== 'live') throw new PhoneApiError(SESSION_LOST, 410);
           accept(next);
           setPollError('');
+          setLost('');
         } catch (cause) {
           if (stopped) return;
-          setPollError(
-            cause instanceof PhoneApiError && [401, 403, 404, 410].includes(cause.status)
-              ? 'This session cannot be resumed. Start a new session when the service is available.'
-              : 'Updates paused. The last result is shown; it may be out of date.',
-          );
+          if (cause instanceof PhoneApiError && [401, 403, 404, 410].includes(cause.status)) {
+            setPollError('');
+            setLost(SESSION_LOST);
+          } else setPollError('Updates paused. The last result is shown; it may be out of date.');
         } finally {
           if (!stopped) setLoading(false);
         }
@@ -396,7 +414,8 @@ export function PhoneHandoverPanel({
     };
   }, [access, accept]);
 
-  const remember = (nextAccess: PhoneSessionAccess, updatedAt: string) => {
+  /** Returns false when a reload would lose this session. */
+  const remember = (nextAccess: SessionAccess, updatedAt: string): boolean => {
     setBoardUpdatedAt(updatedAt);
     try {
       sessionStorage.setItem(
@@ -407,8 +426,9 @@ export function PhoneHandoverPanel({
           boardUpdatedAt: updatedAt,
         } satisfies SavedSession),
       );
+      return nextAccess.mode === 'live' || rehearsal.store.survivesReload;
     } catch {
-      setNotice('The session works now, but this browser cannot keep it after a reload.');
+      return false;
     }
   };
 
@@ -422,7 +442,11 @@ export function PhoneHandoverPanel({
     try {
       await action();
     } catch (cause) {
-      if (mounted.current) setError(errorMessage(cause));
+      if (!mounted.current) return;
+      // A 401 here may only mean a wrong operator token; the next update decides that case.
+      if (access && cause instanceof PhoneApiError && [404, 410].includes(cause.status))
+        setLost(SESSION_LOST);
+      else setError(errorMessage(cause));
     } finally {
       busyRef.current = false;
       if (mounted.current) setBusy(false);
@@ -433,23 +457,32 @@ export function PhoneHandoverPanel({
     run(async () => {
       const source = state;
       if (access && session) {
-        const next = await publishPhoneInstructions(access, source, session.version, token);
+        const next =
+          access.mode === 'rehearsal'
+            ? rehearsal.update(access.id, source, session.version)
+            : await publishPhoneInstructions(access, source, session.version, token);
         if (!mounted.current) return;
         accept(next);
-        remember(access, source.updatedAt);
         setNotice(
-          'Updated instructions shared. The receiver must explain the whole current plan again.',
+          remember(access, source.updatedAt)
+            ? 'Updated instructions shared. The receiver must explain the whole current plan again.'
+            : NOT_KEPT,
         );
       } else {
-        const result = await createPhoneSession(source, mode, token);
+        const created =
+          mode === 'rehearsal'
+            ? rehearsal.create(source, 'rehearsal')
+            : await createPhoneSession(source, token);
         if (!mounted.current) return;
-        accept(result.session);
-        setAccess(result.access);
-        remember(result.access, source.updatedAt);
+        const nextAccess = { id: created.session.id, accessKey: created.accessKey, mode };
+        accept(created.session);
+        setAccess(nextAccess);
         setNotice(
-          mode === 'live'
-            ? 'Instructions shared. No call has been placed.'
-            : 'Rehearsal ready. No phone call is placed.',
+          !remember(nextAccess, source.updatedAt)
+            ? NOT_KEPT
+            : mode === 'live'
+              ? 'Instructions shared. No call has been placed.'
+              : 'Rehearsal ready. No phone call is placed.',
         );
       }
       setApproved(false);
@@ -462,8 +495,9 @@ export function PhoneHandoverPanel({
     });
 
   const forget = () => {
-    if (callInProgress || busy) return;
+    if ((callInProgress && !lost) || busy) return;
     operationEpoch.current++;
+    rehearsal.store.clear();
     try {
       sessionStorage.removeItem(STORAGE_PREFIX + state.id);
     } catch {
@@ -479,6 +513,9 @@ export function PhoneHandoverPanel({
     setText('');
     setError('');
     setPollError('');
+    setLost('');
+    turnRequest.current = null;
+    liveRequest.current = null;
     setNotice('Ready for a new session. No call has been placed.');
     focusAfterAction.current = 'review';
   };
@@ -527,10 +564,9 @@ export function PhoneHandoverPanel({
         <p>An explanation match does not prove understanding, identity, or completed work.</p>
         {capabilities && !capabilities.liveConfigured && (
           <p className="phone-availability" data-testid="phone-availability">
-            {capabilities.rehearsalAvailable
+            {capabilities.available
               ? 'Typed rehearsal is available without keys. Live calling: key not set.'
-              : capabilities.reason ||
-                'The phone service is unavailable. The handover board still works.'}
+              : capabilities.reason}
           </p>
         )}
       </div>
@@ -564,7 +600,7 @@ export function PhoneHandoverPanel({
             {!capabilities
               ? 'Checking configuration…'
               : !capabilities.available
-                ? 'Phone service unavailable'
+                ? 'Live calling unavailable'
                 : capabilities.liveConfigured
                   ? 'Server configured'
                   : 'Live calling: key not set'}
@@ -639,8 +675,7 @@ export function PhoneHandoverPanel({
       {capabilities && !capabilities.available && (
         <p className="phone-warning" role="status">
           <AlertCircle size={18} aria-hidden="true" />
-          {capabilities.reason ||
-            'The phone service is unavailable. The handover board still works.'}
+          {capabilities.reason}
         </p>
       )}
       {loading && (
@@ -653,7 +688,7 @@ export function PhoneHandoverPanel({
         <div className="phone-warning" role="status" data-testid="phone-stale">
           <RefreshCw size={18} aria-hidden="true" />
           <div>
-            <strong>Instructions changed—new explanation required.</strong>
+            <strong>Instructions changed. New explanation required.</strong>
             <p>Review and publish the current plan. The previous result cannot be applied.</p>
           </div>
         </div>
@@ -777,10 +812,9 @@ export function PhoneHandoverPanel({
                   !approved ||
                   reviewNeeded ||
                   planSizeInvalid ||
-                  !capabilities?.available ||
-                  (mode === 'rehearsal' && !capabilities.rehearsalAvailable) ||
+                  !!lost ||
                   (mode === 'live' &&
-                    (!capabilities.liveConfigured || (needsToken && !token.trim())))
+                    (!capabilities?.liveConfigured || (needsToken && !token.trim())))
                 }
                 onClick={() => void publish()}
               >
@@ -836,11 +870,18 @@ export function PhoneHandoverPanel({
               )}
             </div>
 
-            {pollError && (
-              <div className="phone-warning" role="status" data-testid="phone-updates-paused">
-                <RefreshCw size={17} aria-hidden="true" />
-                <p>{pollError}</p>
+            {lost ? (
+              <div className="phone-error" role="alert" data-testid="phone-session-lost">
+                <AlertCircle size={18} aria-hidden="true" />
+                <p>{lost}</p>
               </div>
+            ) : (
+              pollError && (
+                <div className="phone-warning" role="status" data-testid="phone-updates-paused">
+                  <RefreshCw size={17} aria-hidden="true" />
+                  <p>{pollError}</p>
+                </div>
+              )
             )}
 
             <div className="phone-current-prompt" data-testid="phone-current-prompt">
@@ -911,7 +952,7 @@ export function PhoneHandoverPanel({
                 className="phone-rehearsal"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  if (!access || stale || localWorkChanged || !text.trim()) return;
+                  if (!access || lost || stale || localWorkChanged || !text.trim()) return;
                   const sentText = text.trim();
                   void run(async () => {
                     if (
@@ -924,14 +965,15 @@ export function PhoneHandoverPanel({
                         utteranceId: crypto.randomUUID(),
                         version: session.version,
                       };
-                    const next = await submitPhoneRehearsal(
-                      access,
+                    const next = await rehearsal.transcript(
+                      access.id,
                       sentText,
-                      session.version,
                       turnRequest.current.utteranceId,
+                      session.version,
                     );
                     if (!mounted.current) return;
                     accept(next);
+                    if (!rehearsal.store.survivesReload) setNotice(NOT_KEPT);
                     setText('');
                     turnRequest.current = null;
                     focusAfterAction.current = 'reply';
@@ -948,7 +990,11 @@ export function PhoneHandoverPanel({
                     data-testid="phone-rehearsal-text"
                     placeholder="Type what the receiver would say."
                     disabled={
-                      !canControl || stale || localWorkChanged || session.status === 'ended'
+                      !canControl ||
+                      !!lost ||
+                      stale ||
+                      localWorkChanged ||
+                      session.status === 'ended'
                     }
                   />
                 </label>
@@ -958,6 +1004,7 @@ export function PhoneHandoverPanel({
                   data-testid="phone-send-rehearsal"
                   disabled={
                     !canControl ||
+                    !!lost ||
                     stale ||
                     localWorkChanged ||
                     !text.trim() ||
@@ -1012,6 +1059,7 @@ export function PhoneHandoverPanel({
                     data-testid="phone-call"
                     disabled={
                       !canControl ||
+                      !!lost ||
                       stale ||
                       localWorkChanged ||
                       !!callInProgress ||
@@ -1078,6 +1126,7 @@ export function PhoneHandoverPanel({
                       data-testid="phone-prepare-inbound"
                       disabled={
                         !canControl ||
+                        !!lost ||
                         stale ||
                         localWorkChanged ||
                         !!callInProgress ||
@@ -1212,6 +1261,7 @@ export function PhoneHandoverPanel({
                   !canControl ||
                   stale ||
                   localWorkChanged ||
+                  !!lost ||
                   !!pollError ||
                   !session.turns.some((turn) => turn.role === 'worker') ||
                   appliedResult === resultKey
@@ -1242,7 +1292,7 @@ export function PhoneHandoverPanel({
               <button
                 type="button"
                 className="text-button phone-new-session"
-                disabled={!canControl || !!callInProgress}
+                disabled={!canControl || (!!callInProgress && !lost)}
                 onClick={forget}
                 data-testid="phone-new-session"
               >
@@ -1283,10 +1333,10 @@ export function PhoneHandoverPanel({
 
       {access && !session && !loading && (
         <div className="phone-resume">
-          {pollError && (
-            <p className="phone-warning" role="status">
+          {(lost || pollError) && (
+            <p className="phone-warning" role="status" data-testid="phone-resume-message">
               <RefreshCw size={17} aria-hidden="true" />
-              {pollError}
+              {lost || pollError}
             </p>
           )}
           {requestError}

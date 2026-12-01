@@ -23,13 +23,21 @@ async function reply(page: Page, text: string) {
   await expect(page.getByTestId('phone-rehearsal-text')).toHaveValue('');
 }
 
+/** Every phone request except the status check. A rehearsal must make none. */
+function watchPhoneRequests(page: Page) {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/api/phone/') && path !== '/api/phone/status')
+      requests.push(request.method() + ' ' + path);
+  });
+  return requests;
+}
+
 test('keyless rehearsal repairs a mismatch and applies a confirmed result without placing calls', async ({
   page,
 }) => {
-  let outboundRequests = 0;
-  page.on('request', (request) => {
-    if (request.url().endsWith('/call')) outboundRequests++;
-  });
+  const phoneRequests = watchPhoneRequests(page);
   await startRehearsal(page);
   await reply(page, 'I will send all ten parcels after 3 PM.');
   await expect(page.getByTestId('phone-latest-reply')).toContainText('Typed rehearsal · no audio');
@@ -55,7 +63,7 @@ test('keyless rehearsal repairs a mismatch and applies a confirmed result withou
   await expect(page.getByTestId('phone-panel')).toBeHidden();
   for (const id of ['NAGPUR', 'J1', 'J2'])
     await expect(page.getByTestId(`item-${id}`)).toHaveAttribute('data-confirmed', 'true');
-  expect(outboundRequests).toBe(0);
+  expect(phoneRequests).toEqual([]);
 });
 
 test('revised instructions block old phone approval until reviewed and republished', async ({
@@ -132,6 +140,132 @@ test('session survives reload and a newer reply in the same instruction version 
     .getByTestId('phone-panel')
     .screenshot({ path: testInfo.outputPath('phone-rehearsal-mobile.png') });
 });
+
+test('rehearsal works with no phone server at all, and after a reload', async ({ page }) => {
+  await page.route('**/api/phone/**', (route) => route.abort());
+  await startRehearsal(page);
+  await expect(page.getByTestId('phone-readiness')).toHaveText('Live calling unavailable');
+  await reply(page, 'I will send all ten parcels after 3 PM.');
+  await expect(page.getByTestId('phone-session-status')).toContainText('Clarification needed');
+  await page.reload();
+  await page.getByTestId('phone-channel').click();
+  await expect(page.getByTestId('phone-session-status')).toContainText('Clarification needed');
+  await reply(page, correct);
+  await reply(page, 'confirm handover');
+  await page.getByTestId('phone-apply').click();
+  await expect(page.getByTestId('phone-apply')).toHaveText('Applied to board');
+  await expect(page.getByTestId('phone-request-error')).toHaveCount(0);
+});
+
+test('two tabs rehearse independently', async ({ page, context }) => {
+  await startRehearsal(page);
+  await reply(page, 'I will send all ten parcels after 3 PM.');
+  const other = await context.newPage();
+  await startRehearsal(other);
+  await expect(other.getByTestId('phone-waiting-reply')).toBeVisible();
+  await reply(other, correct);
+  await expect(other.getByTestId('phone-session-status')).toContainText('confirmation needed');
+  await page.reload();
+  await page.getByTestId('phone-channel').click();
+  await expect(page.getByTestId('phone-session-status')).toContainText('Clarification needed');
+  await expect(page.locator('.phone-transcript')).not.toContainText(correct);
+});
+
+test('a rehearsal that cannot be restored says so and offers a new session', async ({ page }) => {
+  await startRehearsal(page);
+  await page.evaluate(() => {
+    for (const key of Object.keys(sessionStorage))
+      if (key.startsWith('vakya.phone-rehearsal.v1:')) sessionStorage.removeItem(key);
+  });
+  await page.reload();
+  await page.getByTestId('phone-channel').click();
+  await expect(page.getByTestId('phone-resume-message')).toContainText('could not be restored');
+  await expect(page.getByTestId('phone-rehearsal-text')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Start a new session', exact: true }).click();
+  await page.getByTestId('phone-approve').check();
+  await page.getByTestId('phone-publish').click();
+  await reply(page, correct);
+});
+
+test('the app and rehearsal work on plain http, where crypto.randomUUID is missing', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(Crypto.prototype, 'randomUUID');
+  });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await startRehearsal(page);
+  await reply(page, correct);
+  await reply(page, 'confirm handover');
+  await expect(page.getByTestId('phone-session-status')).toContainText(
+    'Explanation matched and confirmed',
+  );
+  expect(errors).toEqual([]);
+});
+
+for (const status of [401, 404, 410]) {
+  test(`a live session lost with ${status} says so and can be replaced`, async ({ page }) => {
+    const source = createDemoHandover();
+    const at = new Date().toISOString();
+    let gone = false;
+    let session: PhoneSession;
+    await page.route('**/api/phone/**', async (route) => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname;
+      if (path.endsWith('/status'))
+        return route.fulfill({
+          json: {
+            provider: 'vobiz',
+            speechProvider: 'sarvam',
+            liveConfigured: true,
+            rehearsalAvailable: true,
+            requiresToken: false,
+            missing: [],
+            invalid: [],
+            inboundNumber: null,
+            parser: 'local-rules',
+          },
+        });
+      if (path === '/api/phone/sessions') {
+        const state = request.postDataJSON().state;
+        session = {
+          id: 'mock-live-session',
+          mode: 'live',
+          version: 1,
+          sourceInstructionKey: instructionKey(state),
+          state,
+          language: 'en-IN',
+          currentPrompt: 'Explain the complete plan in your own words.',
+          status: 'connected',
+          outcome: 'pending',
+          comparisons: compareHandover(source),
+          turns: [],
+          createdAt: at,
+          updatedAt: at,
+        };
+        return route.fulfill({ json: { session, accessKey: 'fixture-session-access-only' } });
+      }
+      return gone
+        ? route.fulfill({ status, json: { error: 'Gone.' } })
+        : route.fulfill({ json: { session } });
+    });
+    await page.goto('/');
+    await page.getByTestId('phone-channel').click();
+    await page.getByRole('button', { name: 'Use live calling', exact: true }).click();
+    await page.getByTestId('phone-approve').check();
+    await page.getByTestId('phone-publish').click();
+    await expect(page.getByTestId('phone-session-status')).toContainText('Call connected');
+    await expect(page.getByTestId('phone-new-session')).toBeDisabled();
+    gone = true;
+    await expect(page.getByTestId('phone-session-lost')).toContainText('no longer available');
+    await expect(page.getByTestId('phone-call')).toBeDisabled();
+    await expect(page.getByTestId('phone-apply')).toBeDisabled();
+    await page.getByTestId('phone-new-session').click();
+    await expect(page.getByTestId('phone-session-lost')).toHaveCount(0);
+    await expect(page.getByTestId('phone-approve')).not.toBeChecked();
+  });
+}
 
 for (const speechProvider of ['sarvam', 'gnani'] as const) {
   test(`live UI with ${speechProvider} never auto-dials, preserves original ASR text, and requires an explicit expected call`, async ({
