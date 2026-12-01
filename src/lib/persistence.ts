@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { handoverStateSchema } from '../domain/schema';
-import { isRestoredHandover, restoreHandover, type RestoreOptions } from '../domain/engine';
-import type { HandoverState } from '../domain/types';
+import { handoverStateSchema } from '../domain/schema.ts';
+import { isRestoredHandover, restoreHandover, type RestoreOptions } from '../domain/engine.ts';
+import type { HandoverState } from '../domain/types.ts';
 
 export const STORAGE_KEY = 'vakya.workspace.v1';
 export const MAX_WORKSPACE_CHARACTERS = 4_000_000;

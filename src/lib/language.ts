@@ -1,4 +1,4 @@
-import { clarificationAttempts, clarificationField, needsFullRestatement } from '../domain/engine';
+import { clarificationAttempts, clarificationField, needsFullRestatement } from '../domain/engine.ts';
 import type {
   ClaimField,
   Finding,
@@ -6,7 +6,7 @@ import type {
   HandoverState,
   ItemComparison,
   Language,
-} from '../domain/types';
+} from '../domain/types.ts';
 
 const copy = {
   heading: [

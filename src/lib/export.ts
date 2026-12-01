@@ -1,6 +1,6 @@
-import { handoverStateSchema } from '../domain/schema';
-import { compareHandover, restoreHandover } from '../domain/engine';
-import type { HandoverState } from '../domain/types';
+import { handoverStateSchema } from '../domain/schema.ts';
+import { compareHandover, restoreHandover } from '../domain/engine.ts';
+import type { HandoverState } from '../domain/types.ts';
 
 /** One ceiling shared by generation and import, including UTF-8 and JSON overhead. */
 export const MAX_HANDOVER_FILE_BYTES = 32_000_000;

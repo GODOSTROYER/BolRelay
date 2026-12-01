@@ -1,7 +1,7 @@
-import { handoverStateSchema } from '../domain/schema';
-import { compareHandover } from '../domain/engine';
-import type { HandoverState } from '../domain/types';
-import type { PhoneCapabilities, PhoneSession } from '../phone/types';
+import { handoverStateSchema } from '../domain/schema.ts';
+import { compareHandover } from '../domain/engine.ts';
+import type { HandoverState } from '../domain/types.ts';
+import type { PhoneCapabilities, PhoneSession } from '../phone/types.ts';
 
 export interface AvailablePhoneCapabilities extends PhoneCapabilities {
   available: boolean;

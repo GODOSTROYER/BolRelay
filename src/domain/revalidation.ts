@@ -1,7 +1,7 @@
-import { markNeedsRestatement, mergeShortAnswer } from './engine';
-import { canonicalCondition, canonicalUnit, normalizeText, parseTranscript } from './parser';
-import { misattributesLocalStatement, modelClaimConflict } from './modelGuard';
-import { INTERPRETATION_RULES_VERSION, suppressesCriticalIssue } from './rulesVersion';
+import { markNeedsRestatement, mergeShortAnswer } from './engine.ts';
+import { canonicalCondition, canonicalUnit, normalizeText, parseTranscript } from './parser.ts';
+import { misattributesLocalStatement, modelClaimConflict } from './modelGuard.ts';
+import { INTERPRETATION_RULES_VERSION, suppressesCriticalIssue } from './rulesVersion.ts';
 import type {
   HandoverEvent,
   HandoverItem,
@@ -11,7 +11,7 @@ import type {
   ParsedTranscript,
   SourceReview,
   Utterance,
-} from './types';
+} from './types.ts';
 
 export interface RevalidationOptions {
   /** Where the state came from. Imported model read-backs are never trusted. */
